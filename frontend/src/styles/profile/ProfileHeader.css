@@ -1,0 +1,782 @@
+/* =====================================================
+   SJR CROWNIA
+   PROFILE HEADER
+===================================================== */
+
+:root {
+  --navy: #071d49;
+  --navy-deep: #07152f;
+
+  --gold: #d4af37;
+  --gold-deep: #8c6818;
+
+  --cream: #f8f6ef;
+
+  --text: #17233c;
+  --muted: #666666;
+
+  --border: #e6e2d6;
+
+  --white: #ffffff;
+
+  --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+}
+
+
+/* =====================================================
+   MAIN CARD
+===================================================== */
+
+.profile-header-card {
+  position: relative;
+
+  width: 100%;
+
+  overflow: hidden;
+
+  background: var(--white);
+
+  border: 1px solid var(--border);
+
+  border-radius: 22px;
+
+  box-shadow: var(--shadow);
+
+  animation: profileHeaderEnter 0.7s ease both;
+}
+
+
+/* =====================================================
+   COVER
+===================================================== */
+
+.profile-cover {
+  position: relative;
+
+  height: 155px;
+
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--navy-deep),
+      var(--navy) 55%,
+      #102d63
+    );
+}
+
+
+/* =====================================================
+   COVER PATTERN
+===================================================== */
+
+.cover-pattern {
+  position: absolute;
+
+  inset: 0;
+
+  opacity: 0.12;
+
+  background-image:
+    linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.15) 25%,
+      transparent 25%
+    ),
+    linear-gradient(
+      -45deg,
+      rgba(255, 255, 255, 0.08) 25%,
+      transparent 25%
+    );
+
+  background-size: 45px 45px;
+
+  animation: patternMove 18s linear infinite;
+}
+
+
+/* =====================================================
+   COVER GLOW
+===================================================== */
+
+.cover-glow {
+  position: absolute;
+
+  width: 240px;
+
+  height: 240px;
+
+  border-radius: 50%;
+
+  background: rgba(212, 175, 55, 0.18);
+
+  filter: blur(30px);
+
+  pointer-events: none;
+}
+
+.cover-glow-one {
+  top: -130px;
+
+  right: 8%;
+
+  animation: glowFloat 6s ease-in-out infinite;
+}
+
+.cover-glow-two {
+  bottom: -170px;
+
+  left: 20%;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  animation: glowFloat 8s ease-in-out infinite reverse;
+}
+
+
+/* =====================================================
+   HEADER CONTENT
+===================================================== */
+
+.profile-header-content {
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 28px;
+
+  min-height: 145px;
+
+  padding: 28px 32px 28px 42px;
+
+  background: var(--white);
+}
+
+
+/* =====================================================
+   AVATAR
+===================================================== */
+
+.profile-avatar-wrapper {
+  position: relative;
+
+  flex: 0 0 auto;
+
+  margin-top: -75px;
+
+  z-index: 5;
+}
+
+
+/* =====================================================
+   AVATAR RING
+===================================================== */
+
+.avatar-ring {
+  width: 126px;
+
+  height: 126px;
+
+  padding: 5px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--gold),
+      #f1d778,
+      var(--gold-deep)
+    );
+
+  box-shadow:
+    0 8px 22px rgba(7, 21, 47, 0.25),
+    0 0 0 5px var(--white);
+
+  animation: avatarEnter 0.8s ease 0.15s both;
+}
+
+
+/* =====================================================
+   AVATAR IMAGE
+===================================================== */
+
+.profile-avatar {
+  width: 100%;
+
+  height: 100%;
+
+  display: block;
+
+  object-fit: cover;
+
+  border-radius: 50%;
+
+  background: var(--cream);
+
+  border: 3px solid var(--white);
+
+  transition:
+    transform 0.35s ease,
+    filter 0.35s ease;
+}
+
+.avatar-ring:hover .profile-avatar {
+  transform: scale(1.05);
+
+  filter: brightness(1.05);
+}
+
+
+/* =====================================================
+   ONLINE STATUS
+===================================================== */
+
+.online-status {
+  position: absolute;
+
+  right: 7px;
+
+  bottom: 7px;
+
+  width: 20px;
+
+  height: 20px;
+
+  border-radius: 50%;
+
+  background: #22c55e;
+
+  border: 4px solid var(--white);
+
+  box-shadow:
+    0 0 0 2px rgba(34, 197, 94, 0.2);
+
+  animation: onlinePulse 2s infinite;
+}
+
+
+/* =====================================================
+   USER INFORMATION
+===================================================== */
+
+.profile-user-info {
+  flex: 1;
+
+  min-width: 0;
+
+  animation: contentEnter 0.7s ease 0.2s both;
+}
+
+
+/* =====================================================
+   SMALL LABEL
+===================================================== */
+
+.profile-small-label {
+  display: inline-block;
+
+  margin-bottom: 5px;
+
+  color: var(--gold-deep);
+
+  font-size: 11px;
+
+  font-weight: 800;
+
+  letter-spacing: 1.8px;
+
+  text-transform: uppercase;
+}
+
+
+/* =====================================================
+   NAME
+===================================================== */
+
+.profile-user-info h1 {
+  margin: 0;
+
+  color: var(--navy);
+
+  font-size: 30px;
+
+  font-weight: 800;
+
+  line-height: 1.2;
+
+  letter-spacing: -0.4px;
+
+  word-break: break-word;
+}
+
+
+/* =====================================================
+   EMAIL
+===================================================== */
+
+.profile-email {
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  margin: 7px 0 13px;
+
+  color: var(--muted);
+
+  font-size: 14px;
+
+  word-break: break-word;
+}
+
+.profile-email i {
+  color: var(--gold-deep);
+
+  font-size: 15px;
+}
+
+
+/* =====================================================
+   STATUS AREA
+===================================================== */
+
+.profile-status {
+  display: flex;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+}
+
+
+/* =====================================================
+   STATUS BADGE
+===================================================== */
+
+.status-badge {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  padding: 7px 12px;
+
+  border-radius: 30px;
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  white-space: nowrap;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.status-badge:hover {
+  transform: translateY(-2px);
+}
+
+
+/* =====================================================
+   REGISTERED
+===================================================== */
+
+.status-badge.registered {
+  color: #155724;
+
+  background: #eaf8ef;
+
+  border: 1px solid #ccebd6;
+}
+
+.status-badge.registered i {
+  color: #1c9b4a;
+}
+
+
+/* =====================================================
+   GUEST
+===================================================== */
+
+.status-badge.guest {
+  color: var(--gold-deep);
+
+  background: #fff9e8;
+
+  border: 1px solid #f0df9f;
+}
+
+.status-badge.guest i {
+  color: var(--gold-deep);
+}
+
+
+/* =====================================================
+   MEMBER SINCE
+===================================================== */
+
+.member-since {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  color: var(--muted);
+
+  font-size: 12px;
+
+  white-space: nowrap;
+}
+
+.member-since i {
+  color: var(--gold-deep);
+
+  font-size: 14px;
+}
+
+
+/* =====================================================
+   RIGHT BADGE
+===================================================== */
+
+.profile-header-badge {
+  width: 48px;
+
+  height: 48px;
+
+  flex: 0 0 auto;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border-radius: 14px;
+
+  color: var(--gold-deep);
+
+  background:
+    linear-gradient(
+      145deg,
+      #fffdf5,
+      #f8f0d8
+    );
+
+  border: 1px solid #ead9a1;
+
+  box-shadow:
+    0 6px 16px rgba(140, 104, 24, 0.12);
+
+  animation: badgeEnter 0.7s ease 0.35s both;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.profile-header-badge i {
+  font-size: 22px;
+}
+
+.profile-header-badge:hover {
+  transform: rotate(5deg) scale(1.05);
+
+  box-shadow:
+    0 10px 22px rgba(140, 104, 24, 0.2);
+}
+
+
+/* =====================================================
+   ANIMATIONS
+===================================================== */
+
+@keyframes profileHeaderEnter {
+  from {
+    opacity: 0;
+
+    transform: translateY(25px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+
+@keyframes avatarEnter {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(25px)
+      scale(0.8);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+
+@keyframes contentEnter {
+  from {
+    opacity: 0;
+
+    transform: translateX(20px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateX(0);
+  }
+}
+
+
+@keyframes badgeEnter {
+  from {
+    opacity: 0;
+
+    transform: scale(0.7)
+      rotate(-10deg);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: scale(1)
+      rotate(0);
+  }
+}
+
+
+@keyframes onlinePulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 2px
+      rgba(34, 197, 94, 0.15);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 7px
+      rgba(34, 197, 94, 0.08);
+  }
+}
+
+
+@keyframes patternMove {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: 90px 90px;
+  }
+}
+
+
+@keyframes glowFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(20px);
+  }
+}
+
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 900px) {
+  .profile-header-content {
+    gap: 22px;
+
+    padding:
+      25px
+      26px
+      25px
+      30px;
+  }
+
+  .profile-user-info h1 {
+    font-size: 26px;
+  }
+
+  .profile-header-badge {
+    display: none;
+  }
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 768px) {
+  .profile-header-card {
+    border-radius: 18px;
+  }
+
+  .profile-cover {
+    height: 125px;
+  }
+
+  .profile-header-content {
+    flex-direction: column;
+
+    align-items: center;
+
+    text-align: center;
+
+    gap: 12px;
+
+    padding:
+      0
+      20px
+      25px;
+  }
+
+  .profile-avatar-wrapper {
+    margin-top: -63px;
+  }
+
+  .avatar-ring {
+    width: 112px;
+
+    height: 112px;
+  }
+
+  .profile-user-info {
+    width: 100%;
+  }
+
+  .profile-small-label {
+    margin-top: 2px;
+  }
+
+  .profile-user-info h1 {
+    font-size: 25px;
+  }
+
+  .profile-email {
+    justify-content: center;
+
+    font-size: 13px;
+  }
+
+  .profile-status {
+    justify-content: center;
+  }
+}
+
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 480px) {
+  .profile-cover {
+    height: 110px;
+  }
+
+  .profile-header-content {
+    padding:
+      0
+      15px
+      22px;
+  }
+
+  .profile-avatar-wrapper {
+    margin-top: -56px;
+  }
+
+  .avatar-ring {
+    width: 100px;
+
+    height: 100px;
+  }
+
+  .online-status {
+    width: 18px;
+
+    height: 18px;
+
+    right: 5px;
+
+    bottom: 5px;
+  }
+
+  .profile-user-info h1 {
+    font-size: 22px;
+  }
+
+  .profile-email {
+    max-width: 100%;
+
+    overflow-wrap: anywhere;
+  }
+
+  .profile-status {
+    flex-direction: column;
+
+    gap: 8px;
+  }
+
+  .status-badge,
+  .member-since {
+    font-size: 11px;
+  }
+}
+
+
+/* =====================================================
+   ACCESSIBILITY
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-header-card,
+  .avatar-ring,
+  .profile-user-info,
+  .profile-header-badge,
+  .cover-pattern,
+  .cover-glow,
+  .online-status {
+    animation: none !important;
+  }
+
+  .profile-avatar,
+  .profile-header-badge,
+  .status-badge {
+    transition: none;
+  }
+}

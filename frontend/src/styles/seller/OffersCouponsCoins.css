@@ -1,0 +1,1137 @@
+/* =========================================================
+   OFFERS, COUPONS & REWARD COINS – SJR CROWNIA SELLER
+   Complete Responsive Stylesheet (with corrections)
+   Breakpoints: ≤900px, ≤768px, ≤520px, ≤380px
+========================================================= */
+
+:root {
+  --navy: #071d49;
+  --navy-deep: #07152f;
+  --gold: #d4af37;
+  --gold-deep: #8c6818;
+  --cream: #f8f6ef;
+  --text: #17233c;
+  --muted: #666666;
+  --border: #e6e2d6;
+  --white: #ffffff;
+  --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+  --danger: #c0392b;
+}
+
+/* =========================================================
+   MAIN SECTION
+========================================================= */
+
+.offers-coupons-section {
+  width: 100%;
+  margin-bottom: 24px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+/* =========================================================
+   SECTION HEADER
+========================================================= */
+
+.seller-form-section-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 26px;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(135deg, #ffffff 0%, #f8f6ef 100%);
+}
+
+.seller-form-section-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: linear-gradient(135deg, var(--navy), var(--navy-deep));
+  color: var(--gold);
+  font-size: 22px;
+  box-shadow: 0 8px 20px rgba(7, 29, 73, 0.25);
+}
+
+.seller-form-section-header-content {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+}
+
+.seller-form-section-number {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--gold-deep);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.seller-form-section-header-content h2 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.seller-form-section-header-content p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   SAVE / EDIT BAR
+========================================================= */
+
+.offers-save-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 26px;
+  border-bottom: 1px solid var(--border);
+  background: var(--cream);
+}
+
+.offers-save-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.offers-save-status > i {
+  font-size: 18px;
+  color: var(--gold-deep);
+}
+
+.offers-save-status strong {
+  display: block;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.offers-save-status span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.offers-save-btn,
+.offers-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+  border: 0;
+  outline: none;
+}
+
+.offers-save-btn {
+  background: linear-gradient(135deg, var(--navy), var(--navy-deep));
+  color: var(--white);
+  border: 1px solid var(--navy-deep);
+  box-shadow: 0 6px 16px rgba(7, 29, 73, 0.25);
+}
+
+.offers-save-btn:hover {
+  background: var(--gold);
+  color: var(--navy-deep);
+  border-color: var(--gold);
+  box-shadow: 0 8px 20px rgba(212, 175, 55, 0.35);
+  transform: translateY(-1px);
+}
+
+.offers-save-btn i {
+  color: inherit;
+}
+
+.offers-edit-btn {
+  background: var(--white);
+  color: var(--navy);
+  border: 1px solid var(--border);
+}
+
+.offers-edit-btn:hover {
+  background: var(--cream);
+  border-color: var(--gold);
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   CONTENT AREA
+========================================================= */
+
+.offers-coupons-content {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 24px 26px;
+}
+
+/* =========================================================
+   OFFER CARD (each block)
+========================================================= */
+
+.offer-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--white);
+  overflow: hidden;
+}
+
+.offer-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--cream);
+}
+
+.offer-card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.offer-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--navy);
+  color: var(--gold);
+  font-size: 17px;
+}
+
+.offer-icon.coin-icon {
+  background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+  color: var(--navy-deep);
+}
+
+.offer-card-title h3 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.offer-card-title p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.offer-card-body {
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* =========================================================
+   SWITCH
+========================================================= */
+
+.seller-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.seller-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.seller-switch-slider {
+  position: absolute;
+  cursor: pointer;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #ccc;
+  transition: 0.3s;
+  border-radius: 24px;
+}
+
+.seller-switch-slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.3s;
+  border-radius: 50%;
+}
+
+.seller-switch input:checked + .seller-switch-slider {
+  background-color: var(--gold);
+}
+
+.seller-switch input:checked + .seller-switch-slider:before {
+  transform: translateX(20px);
+}
+
+.seller-switch input:disabled + .seller-switch-slider {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   FORM GRID
+========================================================= */
+
+.seller-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.seller-form-field {
+  min-width: 0;
+}
+
+.seller-form-field label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.required {
+  color: var(--danger);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.seller-input,
+.seller-form-field select,
+.seller-form-field input[type="date"],
+.seller-form-field textarea {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  outline: none;
+  background: var(--white);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.seller-form-field select {
+  cursor: pointer;
+}
+
+.seller-form-field input[type="date"] {
+  min-height: 42px;
+}
+
+.seller-form-field textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.seller-input:hover,
+.seller-form-field select:hover,
+.seller-form-field input[type="date"]:hover,
+.seller-form-field textarea:hover {
+  border-color: #d5cda9;
+}
+
+.seller-input:focus,
+.seller-form-field select:focus,
+.seller-form-field input[type="date"]:focus,
+.seller-form-field textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+}
+
+.seller-input-error {
+  border-color: var(--danger) !important;
+  background: #fffafa !important;
+  box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.08) !important;
+}
+
+/* =========================================================
+   PREFIX INPUT (₹ / %)
+========================================================= */
+
+.input-with-prefix {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--white);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-with-prefix > span {
+  width: 42px;
+  min-width: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cream);
+  border-right: 1px solid var(--border);
+  color: var(--gold-deep);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.input-with-prefix > input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  padding: 9px 12px;
+  background: var(--white);
+  color: var(--text);
+  font-size: 13px;
+  box-shadow: none !important;
+}
+
+.input-with-prefix:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+}
+
+.input-with-prefix:focus-within > span {
+  background: #f4ecd1;
+}
+
+/* =========================================================
+   CHARACTER COUNT
+========================================================= */
+
+.character-count {
+  display: block;
+  margin-top: 4px;
+  text-align: right;
+  color: #999;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* =========================================================
+   FIELD ERROR
+========================================================= */
+
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  color: var(--danger);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.field-error i {
+  font-size: 11px;
+}
+
+/* =========================================================
+   COUPON OPTIONS
+========================================================= */
+
+.coupon-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.checkbox-option {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.checkbox-option input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+
+/* =========================================================
+   REWARD INFO
+========================================================= */
+
+.reward-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  border-radius: 9px;
+  background: rgba(212, 175, 55, 0.08);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.reward-info i {
+  color: var(--gold-deep);
+  font-size: 14px;
+  margin-top: 1px;
+}
+
+/* =========================================================
+   REDEEM PERSON SECTION
+========================================================= */
+
+.redeem-person-section {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px dashed #d7d1c0;
+  border-radius: 12px;
+  background: var(--cream);
+}
+
+.redeem-person-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 14px;
+}
+
+.redeem-person-header label {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.redeem-person-header p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.redeem-person-limit {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  color: var(--gold-deep);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.redeem-person-empty {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 1px dashed #d7d1c0;
+  border-radius: 9px;
+  background: var(--white);
+  margin-bottom: 12px;
+}
+
+.redeem-person-empty i {
+  font-size: 22px;
+  color: var(--gold-deep);
+}
+
+.redeem-person-empty strong {
+  display: block;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.redeem-person-empty span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.redeem-person-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) minmax(0, 1fr) 38px;
+  align-items: start;
+  gap: 10px;
+  padding: 12px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  margin-bottom: 10px;
+}
+
+.redeem-person-number {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--navy);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.remove-redeem-person-btn {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(192, 57, 43, 0.2);
+  border-radius: 9px;
+  background: rgba(192, 57, 43, 0.05);
+  color: var(--danger);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  align-self: center;
+  margin-top: 22px;
+}
+
+.remove-redeem-person-btn:hover {
+  background: var(--danger);
+  color: var(--white);
+  transform: translateY(-1px);
+}
+
+.redeem-person-main-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0;
+  padding: 8px 10px;
+  background: #fff5f5;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  color: var(--danger);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.redeem-person-main-error i {
+  font-size: 13px;
+}
+
+.redeem-person-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.add-redeem-person-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border: 1px solid var(--gold);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--gold-deep);
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.add-redeem-person-btn:hover:not(:disabled) {
+  background: var(--gold);
+  color: var(--navy-deep);
+  transform: translateY(-1px);
+}
+
+.add-redeem-person-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.redeem-person-footer span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.redeem-person-footer strong {
+  color: var(--navy);
+}
+
+/* =========================================================
+   SAVED SUMMARY
+========================================================= */
+
+.saved-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  background: #f0fdf4;
+  border-top: 1px solid #bbf7d0;
+}
+
+.saved-summary i {
+  font-size: 18px;
+  color: #15803d;
+}
+
+.saved-summary strong {
+  display: block;
+  color: #166534;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.saved-summary span {
+  color: #64748b;
+  font-size: 11px;
+}
+
+/* =========================================================
+   BOTTOM ACTIONS
+========================================================= */
+
+.offers-bottom-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px 26px;
+  border-top: 1px solid var(--border);
+  background: var(--cream);
+}
+
+/* =========================================================
+   ENHANCED STYLES FOR SPECIFIC FIELDS
+   (Offer Description, Maximum Uses, Coupon Code,
+    Reward Coins, Coin Value, Maximum Coins Redeemable)
+========================================================= */
+
+/* Offer Description */
+.offer-description-field {
+  position: relative;
+}
+
+.offer-description-field label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.offer-description-field textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.offer-description-field textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+  background: #fffef9;
+}
+
+.offer-description-field .character-count {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  font-size: 10px;
+  color: #999;
+  pointer-events: none;
+}
+
+/* Maximum Uses – optional field with dashed border */
+.seller-form-field input[type="number"][placeholder="Unlimited if empty"] {
+  border-style: dashed;
+  border-color: #c9c0a5;
+  background: #fefcf7;
+  font-weight: 600;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.seller-form-field input[type="number"][placeholder="Unlimited if empty"]:hover {
+  border-color: #b8ae91;
+  background: #fcfaf5;
+}
+
+.seller-form-field input[type="number"][placeholder="Unlimited if empty"]:focus {
+  border-style: solid;
+  border-color: var(--gold);
+  background: #fffdf5;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+}
+
+.seller-form-field input[placeholder="Unlimited if empty"]::placeholder {
+  color: #9a927a;
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* Coupon Code – exact field using data attribute */
+.seller-form-field input[data-field="coupons.code"] {
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  font-weight: 700;
+  border-color: #d5cda9;
+  background: #fffef9;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.seller-form-field input[data-field="coupons.code"]:hover {
+  border-color: #c9c0a5;
+  background: #fefcf7;
+}
+
+.seller-form-field input[data-field="coupons.code"]:focus {
+  border-color: var(--gold);
+  background: #fffdf5;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.18);
+}
+
+/* Reward Coins */
+.seller-form-field input[data-field="rewardCoins.amount"] {
+  font-weight: 800;
+  color: var(--navy);
+  border-color: #d5cda9;
+  background: #fffef9;
+}
+
+.seller-form-field input[data-field="rewardCoins.amount"]:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+}
+
+/* Coin Value */
+.seller-form-field .input-with-prefix:has(> input[placeholder="Value per coin"]) {
+  border-color: #d5cda9;
+}
+
+.seller-form-field .input-with-prefix:has(> input[placeholder="Value per coin"]) > span {
+  background: #f4ecd1;
+  font-weight: 800;
+}
+
+/* Maximum Coins Redeemable (Optional fields) */
+.seller-form-field input[placeholder="Optional"][type="number"] {
+  border-style: dashed;
+}
+
+/* Highlight required fields */
+.seller-form-field label:has(.required) {
+  color: var(--navy);
+}
+
+/* Improve spacing inside card bodies */
+.offer-card-body .seller-form-field {
+  position: relative;
+}
+
+.offer-card-body .seller-form-field label {
+  margin-bottom: 7px;
+}
+
+/* Hover effect for all inputs inside cards */
+.offer-card-body .seller-form-field input:hover,
+.offer-card-body .seller-form-field select:hover,
+.offer-card-body .seller-form-field textarea:hover {
+  border-color: #c9c0a5;
+  background: #fefcf7;
+}
+
+/* Focus-visible accessibility */
+.offer-card-body .seller-form-field input:focus-visible,
+.offer-card-body .seller-form-field select:focus-visible,
+.offer-card-body .seller-form-field textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+/* =========================================================
+   RESPONSIVE – TABLET (≤900px)
+========================================================= */
+
+@media (max-width: 900px) {
+  .seller-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .redeem-person-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .redeem-person-number {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    font-size: 10px;
+  }
+
+  .remove-redeem-person-btn {
+    width: 100%;
+    margin-top: 0;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE – TABLET (≤768px)
+========================================================= */
+
+@media (max-width: 768px) {
+  .seller-form-section-header {
+    flex-wrap: wrap;
+    padding: 18px 20px;
+  }
+
+  .offers-save-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px 20px;
+  }
+
+  .offers-save-btn,
+  .offers-edit-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .offers-coupons-content {
+    padding: 16px 20px;
+  }
+
+  .offer-card-header,
+  .offers-save-bar {
+    padding: 14px 16px;
+  }
+
+  .offer-card-body {
+    padding: 16px;
+  }
+
+  .redeem-person-section {
+    padding: 14px;
+  }
+
+  .offers-bottom-actions {
+    padding: 14px 20px;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE – MOBILE (≤520px)
+========================================================= */
+
+@media (max-width: 520px) {
+  .offers-coupons-section {
+    border-radius: 14px;
+  }
+
+  .seller-form-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 15px;
+  }
+
+  .seller-form-section-header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .seller-form-section-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    font-size: 19px;
+  }
+
+  .seller-form-section-header-content h2 {
+    font-size: 17px;
+  }
+
+  .seller-form-section-header-content p {
+    display: none;
+  }
+
+  .offers-save-bar {
+    padding: 12px 15px;
+  }
+
+  .offers-coupons-content {
+    padding: 12px 15px;
+    gap: 14px;
+  }
+
+  .offer-card-header,
+  .offers-save-bar {
+    padding: 12px 14px;
+  }
+
+  .offer-card-title h3 {
+    font-size: 14px;
+  }
+
+  .offer-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    font-size: 15px;
+  }
+
+  .offer-card-body {
+    padding: 14px;
+  }
+
+  .seller-form-grid {
+    gap: 14px;
+  }
+
+  .seller-form-field label {
+    font-size: 11px;
+  }
+
+  .input-with-prefix > span {
+    width: 36px;
+    min-width: 36px;
+    font-size: 12px;
+  }
+
+  .coupon-options {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .redeem-person-section {
+    padding: 12px;
+  }
+
+  .redeem-person-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .redeem-person-row {
+    padding: 10px;
+  }
+
+  .offers-bottom-actions {
+    padding: 12px 15px;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE – SMALL MOBILE (≤380px)
+========================================================= */
+
+@media (max-width: 380px) {
+  .seller-form-section-header-content {
+    gap: 6px;
+  }
+
+  .seller-form-section-number {
+    font-size: 8px;
+    padding: 3px 8px;
+  }
+
+  .offer-card-title {
+    gap: 8px;
+  }
+
+  .offer-card-title h3 {
+    font-size: 13px;
+  }
+
+  .offer-card-title p {
+    font-size: 10px;
+  }
+
+  .saved-summary {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .redeem-person-row {
+    grid-template-columns: 1fr;
+  }
+
+  .remove-redeem-person-btn {
+    width: 100%;
+  }
+
+  .input-with-prefix > span {
+    width: 32px;
+    min-width: 32px;
+    font-size: 11px;
+  }
+
+  .add-redeem-person-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

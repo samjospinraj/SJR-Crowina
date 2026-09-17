@@ -1,0 +1,2588 @@
+@import "tailwindcss";
+
+
+/* =========================================================
+   SJR CROWNIA
+   GLOBAL TAILWIND CSS v4
+   ---------------------------------------------------------
+   RESPONSIVE TARGET
+   ---------------------------------------------------------
+   • 320px  Mobile
+   • 375px  Large Mobile
+   • 640px  Small Tablet
+   • 768px  Tablet
+   • 1024px Desktop
+   • 1280px Large Desktop
+   • 1536px XL Desktop
+   • 1920px+ 4K
+========================================================= */
+
+
+/* =========================================================
+   TAILWIND v4 THEME
+========================================================= */
+
+@theme {
+
+  /* =======================================================
+     BRAND COLORS
+  ======================================================= */
+
+  --color-seller-navy:
+    #071d49;
+
+  --color-seller-navy-deep:
+    #07152f;
+
+  --color-seller-navy-light:
+    #0b2c68;
+
+  --color-seller-navy-hover:
+    #0a285e;
+
+
+  /* =======================================================
+     GOLD
+  ======================================================= */
+
+  --color-seller-gold:
+    #d4af37;
+
+  --color-seller-gold-light:
+    #e8c458;
+
+  --color-seller-gold-soft:
+    #f1d878;
+
+  --color-seller-gold-deep:
+    #8c6818;
+
+  --color-seller-gold-dark:
+    #5e4710;
+
+
+  /* =======================================================
+     CREAM / SURFACE
+  ======================================================= */
+
+  --color-seller-cream:
+    #f8f6ef;
+
+  --color-seller-surface:
+    #ffffff;
+
+  --color-seller-surface-soft:
+    #fcfbf7;
+
+  --color-seller-surface-muted:
+    #f4f2eb;
+
+  --color-seller-surface-hover:
+    #f0eee6;
+
+
+  /* =======================================================
+     TEXT
+  ======================================================= */
+
+  --color-seller-text:
+    #17233c;
+
+  --color-seller-text-secondary:
+    #475569;
+
+  --color-seller-muted:
+    #666666;
+
+  --color-seller-text-light:
+    #94a3b8;
+
+  --color-seller-white:
+    #ffffff;
+
+
+  /* =======================================================
+     ROYAL DARK MODE SURFACE SCALE
+     ---------------------------------------------------------
+     Replaces generic gray/slate darks with tinted, royal
+     midnight-navy tones so dark mode reads as "royal", not
+     "default dark theme". All values share the same navy
+     hue family as --color-seller-navy.
+  ======================================================= */
+
+  --color-seller-dark-bg:
+    #05091a;
+
+  --color-seller-dark-surface:
+    #0b1330;
+
+  --color-seller-dark-surface-alt:
+    #101c42;
+
+  --color-seller-dark-surface-hover:
+    #152550;
+
+  --color-seller-dark-border:
+    #1e2c56;
+
+  --color-seller-dark-border-light:
+    #2a3a6b;
+
+  --color-seller-dark-text:
+    #eef1fb;
+
+  --color-seller-dark-muted:
+    #97a3ce;
+
+  --color-seller-dark-muted-soft:
+    #6e7aa8;
+
+
+  /* =======================================================
+     BORDER
+  ======================================================= */
+
+  --color-seller-border:
+    #e6e2d6;
+
+  --color-seller-border-light:
+    #eeeae0;
+
+  --color-seller-border-medium:
+    #d6d1c4;
+
+  --color-seller-border-dark:
+    #b8b1a1;
+
+
+  /* =======================================================
+     GOLD SCALE
+  ======================================================= */
+
+  --color-seller-gold-50:
+    #fdfaf0;
+
+  --color-seller-gold-100:
+    #faf3d9;
+
+  --color-seller-gold-200:
+    #f1d878;
+
+  --color-seller-gold-300:
+    #e8c458;
+
+  --color-seller-gold-400:
+    #d4af37;
+
+  --color-seller-gold-500:
+    #c29d2e;
+
+  --color-seller-gold-600:
+    #ab8726;
+
+  --color-seller-gold-700:
+    #9b7619;
+
+  --color-seller-gold-800:
+    #7c5e14;
+
+  --color-seller-gold-900:
+    #5e4710;
+
+
+  /* =======================================================
+     GRAY SCALE
+  ======================================================= */
+
+  --color-seller-gray-50:
+    #f8fafc;
+
+  --color-seller-gray-100:
+    #f1f5f9;
+
+  --color-seller-gray-200:
+    #e2e8f0;
+
+  --color-seller-gray-300:
+    #cbd5e1;
+
+  --color-seller-gray-400:
+    #94a3b8;
+
+  --color-seller-gray-500:
+    #64748b;
+
+  --color-seller-gray-600:
+    #475569;
+
+  --color-seller-gray-700:
+    #334155;
+
+  --color-seller-gray-800:
+    #1e293b;
+
+  --color-seller-gray-900:
+    #0f172a;
+
+
+  /* =======================================================
+     SUCCESS
+  ======================================================= */
+
+  --color-seller-success:
+    #16a34a;
+
+  --color-seller-success-light:
+    #22c55e;
+
+  --color-seller-success-soft:
+    #dcfce7;
+
+  --color-seller-success-dark:
+    #15803d;
+
+
+  /* =======================================================
+     WARNING
+  ======================================================= */
+
+  --color-seller-warning:
+    #f59e0b;
+
+  --color-seller-warning-light:
+    #fbbf24;
+
+  --color-seller-warning-soft:
+    #fef3c7;
+
+  --color-seller-warning-dark:
+    #d97706;
+
+
+  /* =======================================================
+     DANGER
+  ======================================================= */
+
+  --color-seller-danger:
+    #dc2626;
+
+  --color-seller-danger-light:
+    #ef4444;
+
+  --color-seller-danger-soft:
+    #fee2e2;
+
+  --color-seller-danger-dark:
+    #b91c1c;
+
+
+  /* =======================================================
+     INFO
+  ======================================================= */
+
+  --color-seller-info:
+    #2563eb;
+
+  --color-seller-info-light:
+    #3b82f6;
+
+  --color-seller-info-soft:
+    #dbeafe;
+
+  --color-seller-info-dark:
+    #1d4ed8;
+
+
+  /* =======================================================
+     PURPLE
+  ======================================================= */
+
+  --color-seller-purple:
+    #7c3aed;
+
+  --color-seller-purple-light:
+    #8b5cf6;
+
+  --color-seller-purple-soft:
+    #ede9fe;
+
+  --color-seller-purple-dark:
+    #6d28d9;
+
+
+  /* =======================================================
+     ORANGE
+  ======================================================= */
+
+  --color-seller-orange:
+    #ea580c;
+
+  --color-seller-orange-light:
+    #f97316;
+
+  --color-seller-orange-soft:
+    #ffedd5;
+
+  --color-seller-orange-dark:
+    #c2410c;
+
+
+  /* =======================================================
+     TEAL
+  ======================================================= */
+
+  --color-seller-teal:
+    #0f766e;
+
+  --color-seller-teal-light:
+    #14b8a6;
+
+  --color-seller-teal-soft:
+    #ccfbf1;
+
+  --color-seller-teal-dark:
+    #115e59;
+
+
+  /* =======================================================
+     SHADOWS
+  ======================================================= */
+
+  --shadow-seller:
+    0 12px 30px
+    rgba(7, 21, 47, 0.12);
+
+  --shadow-seller-sm:
+    0 4px 12px
+    rgba(7, 21, 47, 0.08);
+
+  --shadow-seller-lg:
+    0 30px 70px
+    rgba(7, 21, 47, 0.16);
+
+  --shadow-seller-xl:
+    0 30px 80px
+    rgba(7, 29, 73, 0.16);
+
+  --shadow-seller-button:
+    0 8px 20px
+    rgba(7, 21, 47, 0.18);
+
+  --shadow-seller-button-hover:
+    0 12px 26px
+    rgba(7, 21, 47, 0.22);
+
+  --shadow-seller-gold:
+    0 8px 20px
+    rgba(212, 175, 55, 0.22);
+
+  --shadow-seller-modal:
+    0 30px 90px
+    rgba(0, 0, 0, 0.28);
+
+
+  /* =======================================================
+     ANIMATIONS
+  ======================================================= */
+
+  --animate-seller-fade-in:
+    sellerFadeIn 0.6s ease both;
+
+  --animate-seller-fade-up:
+    sellerFadeUp
+    0.7s
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+
+  --animate-seller-fade-left:
+    sellerFadeLeft
+    0.75s
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+
+  --animate-seller-fade-right:
+    sellerFadeRight
+    0.75s
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+
+  --animate-seller-form-reveal:
+    sellerFormReveal
+    0.75s
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+
+  --animate-seller-modal-in:
+    sellerModalIn
+    0.25s
+    ease
+    both;
+
+  --animate-seller-sheet-up:
+    sellerSheetUp
+    0.3s
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+
+  --animate-seller-slide-down:
+    sellerSlideDown
+    0.4s
+    ease
+    both;
+
+  --animate-seller-pop-in:
+    sellerPopIn
+    0.35s
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+
+  --animate-seller-shake:
+    sellerShake
+    0.45s
+    ease
+    both;
+
+  --animate-seller-check-bounce:
+    sellerCheckBounce
+    0.45s
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+
+  --animate-seller-bg-one:
+    sellerBackgroundFloatOne
+    14s
+    ease-in-out
+    infinite;
+
+  --animate-seller-bg-two:
+    sellerBackgroundFloatTwo
+    17s
+    ease-in-out
+    infinite;
+
+  --animate-seller-bg-pulse:
+    sellerBackgroundPulse
+    10s
+    ease-in-out
+    infinite;
+
+  --animate-seller-grid:
+    sellerGridMove
+    22s
+    linear
+    infinite;
+
+  --animate-seller-logo:
+    sellerLogoFloat
+    5s
+    ease-in-out
+    infinite;
+
+  --animate-seller-logo-glow:
+    sellerLogoGlow
+    3s
+    ease-in-out
+    infinite;
+
+  --animate-seller-button-glow:
+    sellerButtonGlow
+    2.5s
+    ease-in-out
+    infinite;
+
+  --animate-seller-button-shine:
+    sellerButtonShine
+    0.8s
+    ease;
+
+  --animate-seller-spinner:
+    sellerSpinner
+    0.7s
+    linear
+    infinite;
+
+  --animate-seller-alert:
+    sellerAlertIn
+    0.35s
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+
+  --animate-seller-alert-pulse:
+    sellerAlertIconPulse
+    1.8s
+    ease-in-out
+    infinite;
+
+  --animate-seller-method-check:
+    sellerMethodCheck
+    0.35s
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+
+  --animate-seller-method-float:
+    sellerMethodIconFloat
+    2.5s
+    ease-in-out
+    infinite;
+
+  --animate-seller-mobile-brand:
+    sellerMobileBrandIn
+    0.5s
+    cubic-bezier(.22, 1, .36, 1)
+    both;
+
+  --animate-seller-eyebrow:
+    sellerEyebrowLine
+    0.6s
+    ease
+    both;
+
+  --animate-seller-gold-shimmer:
+    sellerGoldShimmer
+    1.2s
+    ease;
+
+  --animate-seller-decoration:
+    sellerDecorationFloat
+    6s
+    ease-in-out
+    infinite;
+
+  --animate-seller-pulse-soft:
+    sellerPulseSoft
+    2.2s
+    ease-in-out
+    infinite;
+
+  --animate-seller-float:
+    sellerFloat
+    3.2s
+    ease-in-out
+    infinite;
+
+  --animate-app-fade-in:
+    appFadeIn
+    0.35s
+    ease
+    both;
+}
+
+
+/* =========================================================
+   GLOBAL ROOT
+========================================================= */
+
+:root {
+
+  color-scheme: light;
+
+
+  /* =======================================================
+     BRAND
+  ======================================================= */
+
+  --navy:
+    #071d49;
+
+  --navy-deep:
+    #07152f;
+
+  --navy-light:
+    #0b2c68;
+
+  --navy-hover:
+    #0a285e;
+
+
+  --gold:
+    #d4af37;
+
+  --gold-light:
+    #e8c458;
+
+  --gold-soft:
+    #f1d878;
+
+  --gold-deep:
+    #8c6818;
+
+  --gold-dark:
+    #5e4710;
+
+
+  /* =======================================================
+     BACKGROUND
+  ======================================================= */
+
+  --cream:
+    #f8f6ef;
+
+  --background:
+    #f8f6ef;
+
+  --surface:
+    #ffffff;
+
+  --surface-soft:
+    #fcfbf7;
+
+  --surface-muted:
+    #f4f2eb;
+
+  --surface-hover:
+    #f0eee6;
+
+
+  /* =======================================================
+     TEXT
+  ======================================================= */
+
+  --text:
+    #17233c;
+
+  --text-primary:
+    #17233c;
+
+  --text-secondary:
+    #475569;
+
+  --muted:
+    #666666;
+
+  --text-light:
+    #94a3b8;
+
+  --white:
+    #ffffff;
+
+  --black:
+    #000000;
+
+
+  /* =======================================================
+     BORDER
+  ======================================================= */
+
+  --border:
+    #e6e2d6;
+
+  --border-light:
+    #eeeae0;
+
+  --border-medium:
+    #d6d1c4;
+
+  --border-dark:
+    #b8b1a1;
+
+
+  /* =======================================================
+     STATUS COLORS
+  ======================================================= */
+
+  --success:
+    #16a34a;
+
+  --success-light:
+    #22c55e;
+
+  --success-soft:
+    #dcfce7;
+
+  --success-dark:
+    #15803d;
+
+
+  --warning:
+    #f59e0b;
+
+  --warning-light:
+    #fbbf24;
+
+  --warning-soft:
+    #fef3c7;
+
+  --warning-dark:
+    #d97706;
+
+
+  --danger:
+    #dc2626;
+
+  --danger-light:
+    #ef4444;
+
+  --danger-soft:
+    #fee2e2;
+
+  --danger-dark:
+    #b91c1c;
+
+
+  --info:
+    #2563eb;
+
+  --info-light:
+    #3b82f6;
+
+  --info-soft:
+    #dbeafe;
+
+  --info-dark:
+    #1d4ed8;
+
+
+  --purple:
+    #7c3aed;
+
+  --purple-light:
+    #8b5cf6;
+
+  --purple-soft:
+    #ede9fe;
+
+  --purple-dark:
+    #6d28d9;
+
+
+  --orange:
+    #ea580c;
+
+  --orange-light:
+    #f97316;
+
+  --orange-soft:
+    #ffedd5;
+
+  --orange-dark:
+    #c2410c;
+
+
+  --teal:
+    #0f766e;
+
+  --teal-light:
+    #14b8a6;
+
+  --teal-soft:
+    #ccfbf1;
+
+  --teal-dark:
+    #115e59;
+
+
+  /* =======================================================
+     GRAY
+  ======================================================= */
+
+  --gray-50:
+    #f8fafc;
+
+  --gray-100:
+    #f1f5f9;
+
+  --gray-200:
+    #e2e8f0;
+
+  --gray-300:
+    #cbd5e1;
+
+  --gray-400:
+    #94a3b8;
+
+  --gray-500:
+    #64748b;
+
+  --gray-600:
+    #475569;
+
+  --gray-700:
+    #334155;
+
+  --gray-800:
+    #1e293b;
+
+  --gray-900:
+    #0f172a;
+
+
+  /* =======================================================
+     SHADOWS
+  ======================================================= */
+
+  --shadow:
+    0 12px 30px
+    rgba(7, 21, 47, 0.12);
+
+  --shadow-sm:
+    0 4px 12px
+    rgba(7, 21, 47, 0.08);
+
+  --shadow-md:
+    0 12px 30px
+    rgba(7, 21, 47, 0.12);
+
+  --shadow-lg:
+    0 20px 50px
+    rgba(7, 21, 47, 0.16);
+
+  --shadow-xl:
+    0 30px 80px
+    rgba(7, 29, 73, 0.16);
+
+  --shadow-gold:
+    0 8px 20px
+    rgba(212, 175, 55, 0.22);
+
+
+  /* =======================================================
+     FONT FAMILY
+  ======================================================= */
+
+  --font-primary:
+    Inter,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+
+  --font-heading:
+    Inter,
+    "Segoe UI",
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+
+  --font-mono:
+    "SFMono-Regular",
+    Consolas,
+    "Liberation Mono",
+    Menlo,
+    monospace;
+
+
+  /* =======================================================
+     FONT SIZE
+  ======================================================= */
+
+  --text-xs:
+    0.75rem;
+
+  --text-sm:
+    0.875rem;
+
+  --text-base:
+    1rem;
+
+  --text-lg:
+    1.125rem;
+
+  --text-xl:
+    1.25rem;
+
+  --text-2xl:
+    1.5rem;
+
+  --text-3xl:
+    1.875rem;
+
+  --text-4xl:
+    2.25rem;
+
+  --text-5xl:
+    3rem;
+
+  --text-6xl:
+    3.75rem;
+
+  --text-7xl:
+    4.5rem;
+
+
+  /* =======================================================
+     FONT WEIGHT
+  ======================================================= */
+
+  --font-weight-thin:
+    100;
+
+  --font-weight-extralight:
+    200;
+
+  --font-weight-light:
+    300;
+
+  --font-weight-normal:
+    400;
+
+  --font-weight-medium:
+    500;
+
+  --font-weight-semibold:
+    600;
+
+  --font-weight-bold:
+    700;
+
+  --font-weight-extrabold:
+    800;
+
+  --font-weight-black:
+    900;
+
+
+  /* =======================================================
+     LINE HEIGHT
+  ======================================================= */
+
+  --leading-none:
+    1;
+
+  --leading-tight:
+    1.25;
+
+  --leading-snug:
+    1.375;
+
+  --leading-normal:
+    1.5;
+
+  --leading-relaxed:
+    1.625;
+
+  --leading-loose:
+    2;
+
+
+  /* =======================================================
+     LETTER SPACING
+  ======================================================= */
+
+  --tracking-tighter:
+    -0.05em;
+
+  --tracking-tight:
+    -0.025em;
+
+  --tracking-normal:
+    0;
+
+  --tracking-wide:
+    0.025em;
+
+  --tracking-wider:
+    0.05em;
+
+  --tracking-widest:
+    0.1em;
+
+
+  /* =======================================================
+     RADIUS
+  ======================================================= */
+
+  --radius-sm:
+    0.375rem;
+
+  --radius-md:
+    0.5rem;
+
+  --radius-lg:
+    0.75rem;
+
+  --radius-xl:
+    1rem;
+
+  --radius-2xl:
+    1.25rem;
+
+  --radius-3xl:
+    1.5rem;
+
+  --radius-full:
+    9999px;
+}
+
+
+/* =========================================================
+   DARK MODE ROOT
+========================================================= */
+
+.dark {
+
+  color-scheme:
+    dark;
+
+  --background:
+    #07152f;
+
+  --surface:
+    #0f1f3d;
+
+  --surface-soft:
+    #122544;
+
+  --surface-muted:
+    #172b4d;
+
+  --surface-hover:
+    #1c3359;
+
+  --text:
+    #f8fafc;
+
+  --text-primary:
+    #f8fafc;
+
+  --text-secondary:
+    #cbd5e1;
+
+  --muted:
+    #94a3b8;
+
+  --text-light:
+    #64748b;
+
+  --border:
+    #263957;
+
+  --border-light:
+    #1e304b;
+
+  --border-medium:
+    #344967;
+
+  --border-dark:
+    #475569;
+}
+
+
+/* =========================================================
+   BOX SIZING
+========================================================= */
+
+*,
+*::before,
+*::after {
+
+  box-sizing:
+    border-box;
+}
+
+
+/* =========================================================
+   HTML
+========================================================= */
+
+html {
+
+  width:
+    100%;
+
+  min-width:
+    320px;
+
+  min-height:
+    100%;
+
+  text-size-adjust:
+    100%;
+
+  -webkit-text-size-adjust:
+    100%;
+
+  scroll-behavior:
+    smooth;
+}
+
+
+/* =========================================================
+   BODY
+========================================================= */
+
+body {
+
+  margin:
+    0;
+
+  width:
+    100%;
+
+  min-width:
+    320px;
+
+  min-height:
+    100vh;
+
+  min-height:
+    100dvh;
+
+  background:
+    var(--background);
+
+  color:
+    var(--text);
+
+  font-family:
+    var(--font-primary);
+
+  font-size:
+    var(--text-base);
+
+  font-weight:
+    var(--font-weight-normal);
+
+  line-height:
+    var(--leading-normal);
+
+  letter-spacing:
+    var(--tracking-normal);
+
+  -webkit-font-smoothing:
+    antialiased;
+
+  -moz-osx-font-smoothing:
+    grayscale;
+
+  overflow-x:
+    hidden;
+}
+
+
+/* =========================================================
+   ROOT APPLICATION
+========================================================= */
+
+#root {
+
+  width:
+    100%;
+
+  min-width:
+    320px;
+
+  min-height:
+    100vh;
+
+  min-height:
+    100dvh;
+}
+
+
+/* =========================================================
+   HEADINGS
+========================================================= */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+
+  margin:
+    0;
+
+  font-family:
+    var(--font-heading);
+
+  color:
+    var(--text-primary);
+
+  font-weight:
+    var(--font-weight-bold);
+
+  line-height:
+    var(--leading-tight);
+
+  letter-spacing:
+    var(--tracking-tight);
+}
+
+
+/* =========================================================
+   H1
+========================================================= */
+
+h1 {
+
+  font-size:
+    clamp(
+      2rem,
+      4vw,
+      3rem
+    );
+
+  font-weight:
+    800;
+
+  line-height:
+    1.1;
+
+  letter-spacing:
+    -0.035em;
+
+  color: #ffffff;
+}
+
+
+/* =========================================================
+   H2
+========================================================= */
+
+h2 {
+
+  font-size:
+    clamp(
+      1.75rem,
+      3.5vw,
+      2.25rem
+    );
+
+  font-weight:
+    750;
+
+  line-height:
+    1.15;
+
+  letter-spacing:
+    -0.03em;
+}
+
+
+/* =========================================================
+   H3
+========================================================= */
+
+h3 {
+
+  font-size:
+    clamp(
+      1.5rem,
+      3vw,
+      1.875rem
+    );
+
+  font-weight:
+    700;
+
+  line-height:
+    1.2;
+
+  letter-spacing:
+    -0.025em;
+
+  /* color: #ffffff; */
+}
+
+
+/* =========================================================
+   H4
+========================================================= */
+
+h4 {
+
+  font-size:
+    clamp(
+      1.25rem,
+      2.5vw,
+      1.5rem
+    );
+
+  font-weight:
+    700;
+
+  line-height:
+    1.25;
+}
+
+
+/* =========================================================
+   H5
+========================================================= */
+
+h5 {
+
+  font-size:
+    clamp(
+      1.125rem,
+      2vw,
+      1.25rem
+    );
+
+  font-weight:
+    600;
+
+  line-height:
+    1.3;
+}
+
+
+/* =========================================================
+   H6
+========================================================= */
+
+h6 {
+
+  font-size:
+    1rem;
+
+  font-weight:
+    600;
+
+  line-height:
+    1.4;
+
+  letter-spacing:
+    0;
+}
+
+
+/* =========================================================
+   PARAGRAPH
+========================================================= */
+
+p {
+
+  margin:
+    0;
+
+  color:
+    var(--text-secondary);
+
+  font-size:
+    var(--text-base);
+
+  font-weight:
+    400;
+
+  line-height:
+    var(--leading-relaxed);
+}
+
+
+/* =========================================================
+   SMALL TEXT
+========================================================= */
+
+small {
+
+  font-size:
+    var(--text-sm);
+
+  line-height:
+    var(--leading-normal);
+}
+
+
+/* =========================================================
+   STRONG / BOLD
+========================================================= */
+
+strong,
+b {
+
+  font-weight:
+    700;
+}
+
+
+/* =========================================================
+   EMPHASIS
+========================================================= */
+
+em,
+i {
+
+  font-style:
+    italic;
+}
+
+
+/* =========================================================
+   FORM ELEMENTS
+========================================================= */
+
+button,
+input,
+textarea,
+select {
+
+  font:
+    inherit;
+}
+
+
+/* =========================================================
+   BUTTON
+========================================================= */
+
+button {
+
+  border:
+    0;
+
+  -webkit-tap-highlight-color:
+    transparent;
+
+  touch-action:
+    manipulation;
+
+  cursor:
+    pointer;
+}
+
+
+button:disabled {
+
+  cursor:
+    not-allowed;
+
+  opacity:
+    0.6;
+}
+
+
+/* =========================================================
+   INPUT
+========================================================= */
+
+input,
+textarea,
+select {
+
+  color:
+    var(--text);
+
+  background:
+    var(--surface);
+
+  border-color:
+    var(--border);
+}
+
+
+/* =========================================================
+   PLACEHOLDER
+========================================================= */
+
+::placeholder {
+
+  color:
+    var(--text-light);
+
+  opacity:
+    1;
+}
+
+
+/* =========================================================
+   SELECTION
+========================================================= */
+
+::selection {
+
+  background:
+    rgba(212, 175, 55, 0.28);
+
+  color:
+    var(--navy-deep);
+}
+
+
+/* =========================================================
+   MEDIA
+========================================================= */
+
+img,
+svg,
+video,
+canvas {
+
+  max-width:
+    100%;
+}
+
+
+img {
+
+  display:
+    block;
+
+  height:
+    auto;
+}
+
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+table {
+
+  width:
+    100%;
+
+  border-collapse:
+    collapse;
+}
+
+
+/* =========================================================
+   LINKS
+========================================================= */
+
+a {
+
+  color:
+    inherit;
+
+  text-decoration:
+    none;
+}
+
+
+/* =========================================================
+   FOCUS
+========================================================= */
+
+:focus-visible {
+
+  outline:
+    3px solid
+    rgba(212, 175, 55, 0.45);
+
+  outline-offset:
+    3px;
+}
+
+
+/* =========================================================
+   HR
+========================================================= */
+
+hr {
+
+  margin:
+    0;
+
+  border:
+    0;
+
+  border-top:
+    1px solid var(--border);
+}
+
+
+/* =========================================================
+   CODE
+========================================================= */
+
+code,
+kbd,
+pre,
+samp {
+
+  font-family:
+    var(--font-mono);
+}
+
+
+/* =========================================================
+   CODE
+========================================================= */
+
+code {
+
+  font-size:
+    0.875em;
+
+  color:
+    var(--navy);
+}
+
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+* {
+
+  scrollbar-width:
+    thin;
+
+  scrollbar-color:
+    var(--gold)
+    var(--surface-muted);
+}
+
+
+/* =========================================================
+   WEBKIT SCROLLBAR
+========================================================= */
+
+::-webkit-scrollbar {
+
+  width:
+    8px;
+
+  height:
+    8px;
+}
+
+
+::-webkit-scrollbar-track {
+
+  background:
+    var(--surface-muted);
+}
+
+
+::-webkit-scrollbar-thumb {
+
+  background:
+    var(--gold);
+
+  border-radius:
+    999px;
+}
+
+
+::-webkit-scrollbar-thumb:hover {
+
+  background:
+    var(--gold-deep);
+}
+
+
+/* =========================================================
+   SELLER KEYFRAMES
+========================================================= */
+
+
+/* ---------------------------------------------------------
+   FADE IN
+--------------------------------------------------------- */
+
+@keyframes sellerFadeIn {
+
+  from {
+
+    opacity:
+      0;
+  }
+
+  to {
+
+    opacity:
+      1;
+  }
+}
+
+
+/* ---------------------------------------------------------
+   FADE UP
+--------------------------------------------------------- */
+
+@keyframes sellerFadeUp {
+
+  from {
+
+    opacity:
+      0;
+
+    transform:
+      translate3d(
+        0,
+        28px,
+        0
+      );
+  }
+
+  to {
+
+    opacity:
+      1;
+
+    transform:
+      translate3d(
+        0,
+        0,
+        0
+      );
+  }
+}
+
+
+/* ---------------------------------------------------------
+   FADE LEFT
+--------------------------------------------------------- */
+
+@keyframes sellerFadeLeft {
+
+  from {
+
+    opacity:
+      0;
+
+    transform:
+      translate3d(
+        -30px,
+        0,
+        0
+      );
+  }
+
+  to {
+
+    opacity:
+      1;
+
+    transform:
+      translate3d(
+        0,
+        0,
+        0
+      );
+  }
+}
+
+
+/* ---------------------------------------------------------
+   FADE RIGHT
+--------------------------------------------------------- */
+
+@keyframes sellerFadeRight {
+
+  from {
+
+    opacity:
+      0;
+
+    transform:
+      translate3d(
+        30px,
+        0,
+        0
+      );
+  }
+
+  to {
+
+    opacity:
+      1;
+
+    transform:
+      translate3d(
+        0,
+        0,
+        0
+      );
+  }
+}
+
+
+/* ---------------------------------------------------------
+   FORM REVEAL
+--------------------------------------------------------- */
+
+@keyframes sellerFormReveal {
+
+  from {
+
+    opacity:
+      0;
+
+    transform:
+      translate3d(
+        0,
+        22px,
+        0
+      )
+      scale(.985);
+  }
+
+  to {
+
+    opacity:
+      1;
+
+    transform:
+      translate3d(
+        0,
+        0,
+        0
+      )
+      scale(1);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   MODAL
+--------------------------------------------------------- */
+
+@keyframes sellerModalIn {
+
+  from {
+
+    opacity:
+      0;
+
+    transform:
+      translateY(10px)
+      scale(.98);
+  }
+
+  to {
+
+    opacity:
+      1;
+
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   MOBILE SHEET
+--------------------------------------------------------- */
+
+@keyframes sellerSheetUp {
+
+  from {
+
+    opacity:
+      0;
+
+    transform:
+      translateY(100%);
+  }
+
+  to {
+
+    opacity:
+      1;
+
+    transform:
+      translateY(0);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   SLIDE DOWN
+--------------------------------------------------------- */
+
+@keyframes sellerSlideDown {
+
+  from {
+
+    opacity:
+      0;
+
+    transform:
+      translateY(-10px);
+  }
+
+  to {
+
+    opacity:
+      1;
+
+    transform:
+      translateY(0);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   POP IN
+--------------------------------------------------------- */
+
+@keyframes sellerPopIn {
+
+  0% {
+
+    opacity:
+      0;
+
+    transform:
+      scale(.85);
+  }
+
+  70% {
+
+    transform:
+      scale(1.04);
+  }
+
+  100% {
+
+    opacity:
+      1;
+
+    transform:
+      scale(1);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   SHAKE
+--------------------------------------------------------- */
+
+@keyframes sellerShake {
+
+  0%,
+  100% {
+
+    transform:
+      translateX(0);
+  }
+
+  20% {
+
+    transform:
+      translateX(-6px);
+  }
+
+  40% {
+
+    transform:
+      translateX(6px);
+  }
+
+  60% {
+
+    transform:
+      translateX(-4px);
+  }
+
+  80% {
+
+    transform:
+      translateX(4px);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   CHECK BOUNCE
+--------------------------------------------------------- */
+
+@keyframes sellerCheckBounce {
+
+  0% {
+
+    transform:
+      scale(.6);
+
+    opacity:
+      0;
+  }
+
+  60% {
+
+    transform:
+      scale(1.15);
+  }
+
+  100% {
+
+    transform:
+      scale(1);
+
+    opacity:
+      1;
+  }
+}
+
+
+/* ---------------------------------------------------------
+   BACKGROUND FLOAT ONE
+--------------------------------------------------------- */
+
+@keyframes sellerBackgroundFloatOne {
+
+  0%,
+  100% {
+
+    transform:
+      translate3d(
+        0,
+        0,
+        0
+      )
+      scale(1);
+  }
+
+  50% {
+
+    transform:
+      translate3d(
+        35px,
+        25px,
+        0
+      )
+      scale(1.05);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   BACKGROUND FLOAT TWO
+--------------------------------------------------------- */
+
+@keyframes sellerBackgroundFloatTwo {
+
+  0%,
+  100% {
+
+    transform:
+      translate3d(
+        0,
+        0,
+        0
+      )
+      scale(1);
+  }
+
+  50% {
+
+    transform:
+      translate3d(
+        -30px,
+        -25px,
+        0
+      )
+      scale(1.04);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   BACKGROUND PULSE
+--------------------------------------------------------- */
+
+@keyframes sellerBackgroundPulse {
+
+  0%,
+  100% {
+
+    opacity:
+      .12;
+  }
+
+  50% {
+
+    opacity:
+      .22;
+  }
+}
+
+
+/* ---------------------------------------------------------
+   GRID MOVE
+--------------------------------------------------------- */
+
+@keyframes sellerGridMove {
+
+  from {
+
+    background-position:
+      0 0;
+  }
+
+  to {
+
+    background-position:
+      36px 36px;
+  }
+}
+
+
+/* ---------------------------------------------------------
+   LOGO FLOAT
+--------------------------------------------------------- */
+
+@keyframes sellerLogoFloat {
+
+  0%,
+  100% {
+
+    transform:
+      translateY(0);
+  }
+
+  50% {
+
+    transform:
+      translateY(-4px);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   LOGO GLOW
+--------------------------------------------------------- */
+
+@keyframes sellerLogoGlow {
+
+  0%,
+  100% {
+
+    box-shadow:
+      0 8px 20px
+      rgba(212, 175, 55, .18);
+  }
+
+  50% {
+
+    box-shadow:
+      0 12px 30px
+      rgba(212, 175, 55, .32);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   BUTTON GLOW
+--------------------------------------------------------- */
+
+@keyframes sellerButtonGlow {
+
+  0%,
+  100% {
+
+    box-shadow:
+      0 8px 20px
+      rgba(7, 21, 47, .18);
+  }
+
+  50% {
+
+    box-shadow:
+      0 12px 28px
+      rgba(7, 21, 47, .26);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   BUTTON SHINE
+--------------------------------------------------------- */
+
+@keyframes sellerButtonShine {
+
+  from {
+
+    transform:
+      translateX(-130%);
+  }
+
+  to {
+
+    transform:
+      translateX(130%);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   SPINNER
+--------------------------------------------------------- */
+
+@keyframes sellerSpinner {
+
+  to {
+
+    transform:
+      rotate(360deg);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   ALERT
+--------------------------------------------------------- */
+
+@keyframes sellerAlertIn {
+
+  from {
+
+    opacity:
+      0;
+
+    transform:
+      translateY(-8px)
+      scale(.985);
+  }
+
+  to {
+
+    opacity:
+      1;
+
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   ALERT ICON PULSE
+--------------------------------------------------------- */
+
+@keyframes sellerAlertIconPulse {
+
+  0%,
+  100% {
+
+    transform:
+      scale(1);
+  }
+
+  50% {
+
+    transform:
+      scale(1.08);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   METHOD CHECK
+--------------------------------------------------------- */
+
+@keyframes sellerMethodCheck {
+
+  from {
+
+    opacity:
+      0;
+
+    transform:
+      scale(.6);
+  }
+
+  to {
+
+    opacity:
+      1;
+
+    transform:
+      scale(1);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   METHOD ICON FLOAT
+--------------------------------------------------------- */
+
+@keyframes sellerMethodIconFloat {
+
+  0%,
+  100% {
+
+    transform:
+      translateY(0);
+  }
+
+  50% {
+
+    transform:
+      translateY(-2px);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   MOBILE BRAND
+--------------------------------------------------------- */
+
+@keyframes sellerMobileBrandIn {
+
+  from {
+
+    opacity:
+      0;
+
+    transform:
+      translateY(-10px);
+  }
+
+  to {
+
+    opacity:
+      1;
+
+    transform:
+      translateY(0);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   EYEBROW
+--------------------------------------------------------- */
+
+@keyframes sellerEyebrowLine {
+
+  from {
+
+    width:
+      0;
+
+    opacity:
+      0;
+  }
+
+  to {
+
+    width:
+      28px;
+
+    opacity:
+      1;
+  }
+}
+
+
+/* ---------------------------------------------------------
+   GOLD SHIMMER
+--------------------------------------------------------- */
+
+@keyframes sellerGoldShimmer {
+
+  from {
+
+    transform:
+      translateX(-130%);
+  }
+
+  to {
+
+    transform:
+      translateX(130%);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   DECORATION FLOAT
+--------------------------------------------------------- */
+
+@keyframes sellerDecorationFloat {
+
+  0%,
+  100% {
+
+    transform:
+      translateY(0)
+      rotate(0deg);
+  }
+
+  50% {
+
+    transform:
+      translateY(-8px)
+      rotate(2deg);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   PULSE SOFT
+   (status dots, "active" indicators, badges)
+--------------------------------------------------------- */
+
+@keyframes sellerPulseSoft {
+
+  0%,
+  100% {
+
+    opacity:
+      1;
+
+    transform:
+      scale(1);
+  }
+
+  50% {
+
+    opacity:
+      .55;
+
+    transform:
+      scale(1.18);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   FLOAT
+   (generic gentle float for icons/illustrations)
+--------------------------------------------------------- */
+
+@keyframes sellerFloat {
+
+  0%,
+  100% {
+
+    transform:
+      translateY(0);
+  }
+
+  50% {
+
+    transform:
+      translateY(-6px);
+  }
+}
+
+
+/* ---------------------------------------------------------
+   APP FADE
+--------------------------------------------------------- */
+
+@keyframes appFadeIn {
+
+  from {
+
+    opacity:
+      0;
+  }
+
+  to {
+
+    opacity:
+      1;
+  }
+}
+
+
+/* =========================================================
+   RESPONSIVE TYPOGRAPHY
+========================================================= */
+
+
+/* ---------------------------------------------------------
+   SMALL MOBILE
+   320px – 374px
+--------------------------------------------------------- */
+
+@media (max-width: 374px) {
+
+  body {
+
+    font-size:
+      15px;
+  }
+
+  h1 {
+
+    font-size:
+      1.875rem;
+  }
+
+  h2 {
+
+    font-size:
+      1.5rem;
+  }
+
+  h3 {
+
+    font-size:
+      1.35rem;
+  }
+
+}
+
+
+/* ---------------------------------------------------------
+   MOBILE
+   375px – 639px
+--------------------------------------------------------- */
+
+@media (min-width: 375px) and (max-width: 639px) {
+
+  body {
+
+    font-size:
+      16px;
+  }
+
+}
+
+
+/* ---------------------------------------------------------
+   TABLET
+   640px – 1023px
+--------------------------------------------------------- */
+
+@media (min-width: 640px) and (max-width: 1023px) {
+
+  body {
+
+    font-size:
+      16px;
+  }
+
+}
+
+
+/* ---------------------------------------------------------
+   DESKTOP
+   1024px+
+--------------------------------------------------------- */
+
+@media (min-width: 1024px) {
+
+  body {
+
+    font-size:
+      16px;
+  }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  html {
+
+    scroll-behavior:
+      auto;
+  }
+
+
+  *,
+  *::before,
+  *::after {
+
+    animation-duration:
+      .01ms !important;
+
+    animation-iteration-count:
+      1 !important;
+
+    transition-duration:
+      .01ms !important;
+
+    scroll-behavior:
+      auto !important;
+  }
+
+}

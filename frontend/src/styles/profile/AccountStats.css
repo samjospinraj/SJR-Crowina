@@ -1,0 +1,203 @@
+:root{
+  --navy:#071d49;
+  --navy-deep:#07152f;
+  --gold:#d4af37;
+  --gold-deep:#8c6818;
+  --cream:#f8f6ef;
+  --text:#17233c;
+  --muted:#666666;
+  --border:#e6e2d6;
+  --white:#ffffff;
+  --shadow:0 12px 30px rgba(7,21,47,.12);
+}
+
+/* PAGE CARD */
+
+.account-summary-card{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius:22px;
+  padding:28px;
+  box-shadow:var(--shadow);
+  display:flex;
+  flex-direction:column;
+  gap:24px;
+}
+
+/* HEADER */
+
+.summary-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+}
+
+.summary-tag{
+  display:inline-block;
+  background:rgba(212,175,55,.15);
+  color:var(--gold-deep);
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:1.5px;
+  padding:6px 12px;
+  border-radius:30px;
+  margin-bottom:10px;
+}
+
+.summary-header h2{
+  margin:0;
+  color:var(--navy);
+  font-size:1.6rem;
+}
+
+.summary-header p{
+  margin:6px 0 0;
+  color:var(--muted);
+  font-size:.95rem;
+}
+
+/* GRID */
+
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:18px;
+}
+
+/* ITEM */
+
+.summary-item{
+  position:relative;
+  overflow:hidden;
+  background:var(--cream);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:20px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+  transition:.3s ease;
+}
+
+.summary-item:hover{
+  transform:translateY(-4px);
+  box-shadow:0 14px 28px rgba(7,29,73,.12);
+}
+
+.summary-item::after{
+  content:"";
+  position:absolute;
+  right:-30px;
+  top:-30px;
+  width:90px;
+  height:90px;
+  border-radius:50%;
+  opacity:.08;
+}
+
+/* ICON */
+
+.summary-icon{
+  width:58px;
+  height:58px;
+  border-radius:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-size:1.45rem;
+  flex-shrink:0;
+}
+
+.summary-content{
+  display:flex;
+  flex-direction:column;
+}
+
+.summary-content h3{
+  margin:0;
+  color:var(--navy);
+  font-size:1.55rem;
+  font-weight:800;
+}
+
+.summary-content span{
+  margin-top:4px;
+  color:var(--muted);
+  font-size:.88rem;
+  font-weight:600;
+}
+
+/* ORDERS */
+
+.summary-item.orders .summary-icon{
+  background:var(--navy);
+}
+
+.summary-item.orders::after{
+  background:var(--navy);
+}
+
+/* WISHLIST */
+
+.summary-item.wishlist .summary-icon{
+  background:#d63384;
+}
+
+.summary-item.wishlist::after{
+  background:#d63384;
+}
+
+/* CART */
+
+.summary-item.cart .summary-icon{
+  background:#198754;
+}
+
+.summary-item.cart::after{
+  background:#198754;
+}
+
+/* MEMBER */
+
+.summary-item.member .summary-icon{
+  background:var(--gold);
+  color:var(--navy);
+}
+
+.summary-item.member::after{
+  background:var(--gold);
+}
+
+/* RESPONSIVE */
+
+@media (max-width:768px){
+
+  .account-summary-card{
+    padding:20px;
+    border-radius:18px;
+  }
+
+  .summary-grid{
+    grid-template-columns:1fr;
+  }
+
+  .summary-header h2{
+    font-size:1.35rem;
+  }
+
+  .summary-item{
+    padding:18px;
+  }
+
+  .summary-icon{
+    width:52px;
+    height:52px;
+    font-size:1.25rem;
+  }
+
+  .summary-content h3{
+    font-size:1.35rem;
+  }
+
+}

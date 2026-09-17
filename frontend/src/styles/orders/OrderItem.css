@@ -1,0 +1,516 @@
+/* =========================================================
+   SJR CROWNIA — SHARED THEME TOKENS
+   (safe to repeat across files; identical values)
+========================================================= */
+:root{
+  --navy:#071d49;
+  --navy-deep:#07152f;
+  --navy-soft:#123a7a;
+  --navy-pale:#eef1f8;
+  --gold:#d4af37;
+  --gold-deep:#8c6818;
+  --gold-soft:#e3c766;
+  --gold-pale:#faf3df;
+  --cream:#f8f6ef;
+  --surface-alt:#fbfaf5;
+  --text:#17233c;
+  --text-soft:#3d4a63;
+  --muted:#666666;
+  --muted-light:#8b93a3;
+  --border:#e6e2d6;
+  --white:#ffffff;
+  --shadow:0 12px 30px rgba(7,21,47,.12);
+  --shadow-lg:0 20px 48px rgba(7,21,47,.16);
+  --shadow-gold:0 10px 26px rgba(140,104,24,.18);
+
+  --success:#2f6f4f;
+  --success-deep:#1f4d36;
+  --success-bg:#eef6f0;
+  --success-border:#cfe4d6;
+
+  --danger:#8c2f2f;
+  --danger-deep:#651f1f;
+  --danger-bg:#fbeeee;
+  --danger-border:#e8c9c9;
+
+  --warning:#97671b;
+  --warning-deep:#6e4b10;
+  --warning-bg:#fdf6e6;
+  --warning-border:#eddcae;
+
+  --ease-out: cubic-bezier(.16,.8,.24,1);
+}
+
+@keyframes crownia-fade-up{
+  from{ opacity:0; transform:translateY(16px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+@keyframes crownia-fade-in{
+  from{ opacity:0; }
+  to{ opacity:1; }
+}
+@keyframes crownia-pop{
+  0%{ opacity:0; transform:scale(.94); }
+  100%{ opacity:1; transform:scale(1); }
+}
+@keyframes crownia-shimmer{
+  0%{ background-position:-200px 0; }
+  100%{ background-position:calc(200px + 100%) 0; }
+}
+@keyframes crownia-pulse-gold{
+  0%,100%{ box-shadow:0 0 0 0 rgba(212,175,55,.45); }
+  50%{ box-shadow:0 0 0 7px rgba(212,175,55,0); }
+}
+@keyframes crownia-spin{
+  to{ transform:rotate(360deg); }
+}
+@keyframes crownia-sheen{
+  0%{ transform:translateX(-120%) skewX(-12deg); }
+  100%{ transform:translateX(220%) skewX(-12deg); }
+}
+
+/* =====================================================
+   ORDER ITEM
+===================================================== */
+
+.order-item {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr) auto auto;
+    gap: 18px;
+    align-items: center;
+
+    width: 100%;
+    padding: 18px;
+
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.order-item:hover {
+    transform: translateY(-1px);
+    border-color: var(--border);
+    box-shadow: 0 8px 24px rgba(7, 21, 47, 0.07);
+}
+
+/* =====================================================
+   IMAGE
+===================================================== */
+
+.order-item-image-wrapper {
+    width: 92px;
+}
+
+.order-item-image {
+    position: relative;
+
+    width: 92px;
+    height: 92px;
+
+    overflow: hidden;
+
+    border-radius: 14px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+}
+
+.order-item-image img {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+}
+
+/* =====================================================
+   QUANTITY
+===================================================== */
+
+.order-item-quantity {
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+
+    min-width: 26px;
+    height: 26px;
+
+    padding: 0 7px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 999px;
+
+    background: var(--navy);
+    color: var(--white);
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* =====================================================
+   CONTENT
+===================================================== */
+
+.order-item-content {
+    min-width: 0;
+}
+
+.order-item-name {
+    margin: 0 0 5px;
+
+    color: var(--navy);
+
+    font-size: 16px;
+    line-height: 1.35;
+    font-weight: 700;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.order-item-category {
+    display: block;
+
+    margin-bottom: 8px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* =====================================================
+   VARIANT
+===================================================== */
+
+.order-item-variant {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-bottom: 7px;
+
+    font-size: 13px;
+}
+
+.order-item-variant span {
+    color: var(--muted);
+}
+
+.order-item-variant strong {
+    color: var(--navy);
+}
+
+/* =====================================================
+   ITEM ID
+===================================================== */
+
+.order-item-id {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-bottom: 9px;
+
+    max-width: 100%;
+}
+
+.order-item-id span {
+    color: var(--muted-light);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.order-item-id strong {
+    max-width: 260px;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    color: var(--text-soft);
+
+    font-family: monospace;
+    font-size: 11px;
+}
+
+/* =====================================================
+   SELLER
+===================================================== */
+
+.order-item-seller {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-bottom: 8px;
+
+    color: var(--text-soft);
+
+    font-size: 12px;
+}
+
+.order-item-seller i {
+    color: var(--muted);
+}
+
+/* =====================================================
+   PRICE
+===================================================== */
+
+.order-item-price-row {
+    display: flex;
+    align-items: center;
+}
+
+.order-item-unit-price {
+    color: var(--navy);
+
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.order-item-unit-price small {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+/* =====================================================
+   TOTAL
+===================================================== */
+
+.order-item-total {
+    min-width: 110px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+}
+
+.order-item-total span {
+    color: var(--muted-light);
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.order-item-total strong {
+    color: var(--navy);
+
+    font-size: 16px;
+    font-weight: 800;
+}
+
+/* =====================================================
+   CANCEL BUTTON
+===================================================== */
+
+.order-item-cancel-button {
+    min-height: 40px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    padding: 0 14px;
+
+    border: 1px solid var(--danger-border);
+    border-radius: 10px;
+
+    background: var(--danger-bg);
+    color: var(--danger);
+
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.order-item-cancel-button:hover {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: var(--white);
+    transform: translateY(-1px);
+}
+
+.order-item-cancel-button:active {
+    transform: translateY(0);
+}
+
+/* =====================================================
+   STATUS
+===================================================== */
+
+.order-item-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    margin-top: 10px;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.order-item-status.cancelled {
+    color: var(--danger);
+}
+
+.order-item-status.returned {
+    color: var(--warning);
+}
+
+.order-item-status.delivered {
+    color: var(--success);
+}
+
+/* =====================================================
+   CANCELLED
+===================================================== */
+
+.order-item-cancelled {
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
+}
+
+.order-item-cancelled .order-item-name {
+    color: var(--muted);
+}
+
+/* =====================================================
+   RETURNED
+===================================================== */
+
+.order-item-returned {
+    background: var(--warning-bg);
+    border-color: var(--warning-border);
+}
+
+/* =====================================================
+   DELIVERED
+===================================================== */
+
+.order-item-delivered {
+    border-color: var(--success-border);
+}
+
+/* =====================================================
+   COMPACT
+===================================================== */
+
+.order-item-compact {
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+
+    gap: 12px;
+    padding: 12px;
+}
+
+.order-item-compact .order-item-image,
+.order-item-compact .order-item-image-wrapper {
+    width: 64px;
+    height: 64px;
+}
+
+.order-item-compact .order-item-name {
+    font-size: 14px;
+}
+
+.order-item-compact .order-item-total {
+    min-width: auto;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 768px) {
+    .order-item {
+        grid-template-columns: 72px minmax(0, 1fr);
+        gap: 14px;
+    }
+
+    .order-item-image-wrapper,
+    .order-item-image {
+        width: 72px;
+        height: 72px;
+    }
+
+    .order-item-total {
+        grid-column: 2;
+        align-items: flex-start;
+    }
+
+    .order-item-cancel-button {
+        grid-column: 2;
+        width: fit-content;
+    }
+}
+
+@media (max-width: 480px) {
+    .order-item {
+        grid-template-columns: 62px minmax(0, 1fr);
+        padding: 12px;
+    }
+
+    .order-item-image-wrapper,
+    .order-item-image {
+        width: 62px;
+        height: 62px;
+    }
+
+    .order-item-name {
+        font-size: 14px;
+    }
+
+    .order-item-id strong {
+        max-width: 150px;
+    }
+
+    .order-item-total {
+        grid-column: 1 / -1;
+        padding-left: 76px;
+    }
+
+    .order-item-cancel-button {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+}
+
+
+/* =========================================================
+   CROWNIA ANIMATIONS — Order Item
+========================================================= */
+.order-item{
+  animation: crownia-fade-up .4s var(--ease-out) both;
+}
+.order-item-cancel-button{
+  transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+}
+.order-item-quantity{
+  transition: transform .2s ease;
+}
+.order-item:hover .order-item-quantity{
+  transform: scale(1.06);
+}
+@media (prefers-reduced-motion: reduce){
+  .order-item{ animation: none !important; }
+  .order-item, .order-item-cancel-button, .order-item-quantity{ transition: none !important; }
+}

@@ -1,0 +1,282 @@
+/* =====================================================
+   ORDER SUMMARY CARD
+===================================================== */
+
+.order-summary-card {
+    width: 100%;
+
+    overflow: hidden;
+
+    background: #ffffff;
+
+    border: 1px solid #e7ebf0;
+    border-radius: 18px;
+
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.order-summary-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 20px 22px;
+
+    border-bottom: 1px solid #edf0f4;
+}
+
+.order-summary-label {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: #94a3b8;
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.order-summary-title h3 {
+    margin: 0;
+
+    color: #111827;
+
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.order-summary-icon {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    background: #f1f5f9;
+    color: #334155;
+
+    font-size: 19px;
+}
+
+/* =====================================================
+   LIST
+===================================================== */
+
+.summary-list {
+    padding: 20px 22px;
+}
+
+/* =====================================================
+   ROW
+===================================================== */
+
+.summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding: 9px 0;
+
+    color: #64748b;
+
+    font-size: 14px;
+}
+
+.summary-row strong {
+    color: #1e293b;
+    font-weight: 700;
+}
+
+.summary-row .free {
+    color: #16a34a;
+    font-weight: 800;
+}
+
+/* =====================================================
+   DISCOUNT
+===================================================== */
+
+.summary-row.discount {
+    color: #16a34a;
+}
+
+.summary-row.discount span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.summary-row.discount strong {
+    color: #16a34a;
+}
+
+/* =====================================================
+   SAVINGS
+===================================================== */
+
+.discount-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-top: 10px;
+    padding: 11px 12px;
+
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+
+    background: #f0fdf4;
+    color: #15803d;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.discount-message i {
+    font-size: 14px;
+}
+
+.discount-message strong {
+    font-weight: 800;
+}
+
+/* =====================================================
+   DIVIDER
+===================================================== */
+
+.summary-divider {
+    height: 1px;
+
+    margin: 15px 0;
+
+    background: #e5e7eb;
+}
+
+/* =====================================================
+   TOTAL
+===================================================== */
+
+.summary-row.total {
+    align-items: flex-end;
+
+    padding-top: 5px;
+}
+
+.summary-total-label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.summary-total-label > span {
+    color: #111827;
+
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.summary-total-label small {
+    color: #94a3b8;
+
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.summary-final-total {
+    color: #111827 !important;
+
+    font-size: 22px !important;
+    font-weight: 900 !important;
+}
+
+/* =====================================================
+   SECURE
+===================================================== */
+
+.summary-secure {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    margin: 0 22px 22px;
+    padding: 13px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+
+    background: #f8fafc;
+}
+
+.summary-secure-icon {
+    width: 36px;
+    height: 36px;
+
+    flex: 0 0 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    background: #ecfdf5;
+    color: #16a34a;
+}
+
+.summary-secure-content {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+
+    min-width: 0;
+}
+
+.summary-secure-content strong {
+    color: #334155;
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.summary-secure-content span {
+    color: #94a3b8;
+
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 480px) {
+    .order-summary-header {
+        padding: 17px;
+    }
+
+    .summary-list {
+        padding: 16px 17px;
+    }
+
+    .summary-secure {
+        margin: 0 17px 17px;
+    }
+
+    .summary-final-total {
+        font-size: 19px !important;
+    }
+
+    .summary-row {
+        font-size: 13px;
+    }
+}

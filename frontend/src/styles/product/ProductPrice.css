@@ -1,0 +1,45 @@
+.product-price-wrapper {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.product-current-price {
+  font-size: 24px;
+  font-weight: 700;
+  color: #222;
+}
+
+.product-old-price {
+  font-size: 16px;
+  color: #888;
+  text-decoration: line-through;
+}
+
+.product-discount {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: #e8f5e9;
+  color: #218838;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Mobile */
+
+@media (max-width: 576px) {
+  .product-current-price {
+    font-size: 21px;
+  }
+
+  .product-old-price {
+    font-size: 14px;
+  }
+
+  .product-discount {
+    font-size: 11px;
+  }
+}

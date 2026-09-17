@@ -1,0 +1,461 @@
+/* =========================================================
+   PROFILE PAGE
+   SJR CROWNIA
+========================================================= */
+
+:root {
+  --navy: #071d49;
+  --navy-deep: #07152f;
+  --gold: #d4af37;
+  --gold-deep: #8c6818;
+  --cream: #f8f6ef;
+  --text: #17233c;
+  --muted: #666666;
+  --border: #e6e2d6;
+  --white: #ffffff;
+
+  --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+  --shadow-soft: 0 8px 22px rgba(7, 21, 47, 0.08);
+}
+
+
+/* =========================================================
+   RESET
+========================================================= */
+
+.profile-wrapper {
+  width: 100%;
+  min-height: 100vh;
+  background: var(--cream);
+  color: var(--text);
+}
+
+.profile-wrapper *,
+.profile-wrapper *::before,
+.profile-wrapper *::after {
+  box-sizing: border-box;
+}
+
+
+/* =========================================================
+   MAIN PAGE
+========================================================= */
+
+.profile-page {
+  width: 100%;
+  background: #faf9f5;
+  padding: 28px 24px 50px;
+}
+
+
+/* =========================================================
+   MAIN CONTAINER
+========================================================= */
+
+.profile-container {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+
+/* =========================================================
+   PROFILE LAYOUT
+========================================================= */
+
+.profile-layout {
+  display: grid;
+
+  /*
+    Sidebar fixed width
+    Content takes remaining space
+  */
+  grid-template-columns: 360px minmax(0, 1fr);
+
+  gap: 24px;
+
+  width: 100%;
+
+  align-items: start;
+}
+
+
+/* =========================================================
+   SIDEBAR AREA
+========================================================= */
+
+.profile-layout > aside,
+.profile-layout > div:first-child {
+  min-width: 0;
+}
+
+
+/*
+  If ProfileSidebar root is not aside,
+  this makes it stay at the top.
+*/
+
+.profile-layout > * {
+  min-width: 0;
+}
+
+
+/* =========================================================
+   CONTENT
+========================================================= */
+
+.profile-content {
+  width: 100%;
+  min-width: 0;
+
+  /*
+    Prevent content from becoming too tall/strange
+    because of parent flex/grid behavior.
+  */
+  align-self: start;
+}
+
+
+/* =========================================================
+   CONTENT INNER
+========================================================= */
+
+.profile-content-inner {
+  width: 100%;
+  min-width: 0;
+}
+
+
+/* =========================================================
+   CONTENT ANIMATION
+========================================================= */
+
+.profile-content-animation {
+  animation: profileContentIn 0.35s ease both;
+}
+
+@keyframes profileContentIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* =========================================================
+   PERSONAL / COMMON CARD
+========================================================= */
+
+.profile-content-inner > section {
+  width: 100%;
+  max-width: 100%;
+}
+
+
+/* =========================================================
+   PROFILE CARD TOP BORDER
+========================================================= */
+
+.personal-card,
+.address-book-card,
+.account-summary-card,
+.security-card {
+  position: relative;
+
+  width: 100%;
+
+  background: var(--white);
+
+  border: 1px solid var(--border);
+
+  border-radius: 22px;
+
+  box-shadow: var(--shadow);
+
+  overflow: hidden;
+}
+
+
+/*
+  Premium top line
+*/
+
+.personal-card::before,
+.address-book-card::before,
+.account-summary-card::before,
+.security-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+  right: 0;
+
+  height: 5px;
+
+  background: linear-gradient(
+    90deg,
+    var(--navy),
+    var(--gold),
+    var(--navy)
+  );
+
+  z-index: 2;
+}
+
+
+/* =========================================================
+   PAGE TITLE
+========================================================= */
+
+.profile-page-title {
+  margin-bottom: 22px;
+}
+
+.profile-page-title .eyebrow {
+  display: block;
+
+  margin-bottom: 5px;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  letter-spacing: 0.12em;
+
+  color: var(--gold-deep);
+
+  text-transform: uppercase;
+}
+
+.profile-page-title h1 {
+  margin: 0;
+
+  color: var(--navy);
+
+  font-size: 32px;
+  line-height: 1.15;
+
+  font-weight: 800;
+}
+
+.profile-page-title p {
+  margin: 8px 0 0;
+
+  color: var(--muted);
+
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+
+/* =========================================================
+   REMOVE UNWANTED LARGE GAPS
+========================================================= */
+
+.profile-page h1,
+.profile-page h2,
+.profile-page h3,
+.profile-page p {
+  max-width: 100%;
+}
+
+
+/*
+  Important:
+  Prevent children from adding unexpected top margins.
+*/
+
+.profile-layout {
+  margin-top: 0;
+}
+
+.profile-content {
+  margin-top: 0;
+}
+
+.profile-content-inner {
+  margin-top: 0;
+}
+
+
+/* =========================================================
+   SIDEBAR STICKY
+========================================================= */
+
+.profile-layout > .profile-sidebar {
+  position: sticky;
+  top: 20px;
+  align-self: start;
+}
+
+
+/* =========================================================
+   SIDEBAR CARD SUPPORT
+========================================================= */
+
+.profile-sidebar {
+  width: 100%;
+  min-width: 0;
+}
+
+
+/* =========================================================
+   LINKS / BUTTONS
+========================================================= */
+
+.profile-wrapper button {
+  font-family: inherit;
+}
+
+.profile-wrapper button:focus-visible {
+  outline: 3px solid rgba(212, 175, 55, 0.35);
+  outline-offset: 3px;
+}
+
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+.profile-page::-webkit-scrollbar {
+  width: 8px;
+}
+
+.profile-page::-webkit-scrollbar-track {
+  background: var(--cream);
+}
+
+.profile-page::-webkit-scrollbar-thumb {
+  background: var(--gold);
+  border-radius: 20px;
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1200px) {
+  .profile-page {
+    padding: 24px 18px 40px;
+  }
+
+  .profile-layout {
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+
+
+/* =========================================================
+   SMALL TABLET
+========================================================= */
+
+@media (max-width: 992px) {
+  .profile-layout {
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .profile-page-title h1 {
+    font-size: 28px;
+  }
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+  .profile-page {
+    padding: 18px 14px 35px;
+  }
+
+  .profile-container {
+    max-width: 100%;
+  }
+
+  .profile-layout {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 18px;
+  }
+
+  .profile-layout > * {
+    width: 100%;
+  }
+
+  .profile-layout > .profile-sidebar {
+    position: static;
+  }
+
+  .profile-content {
+    width: 100%;
+  }
+
+  .profile-content-inner {
+    width: 100%;
+  }
+
+  .personal-card,
+  .address-book-card,
+  .account-summary-card,
+  .security-card {
+    border-radius: 18px;
+  }
+
+  .profile-page-title {
+    margin-bottom: 18px;
+  }
+
+  .profile-page-title h1 {
+    font-size: 25px;
+  }
+
+  .profile-page-title p {
+    font-size: 14px;
+  }
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+  .profile-page {
+    padding: 14px 10px 30px;
+  }
+
+  .profile-layout {
+    gap: 14px;
+  }
+
+  .profile-page-title h1 {
+    font-size: 23px;
+  }
+
+  .profile-page-title p {
+    font-size: 13px;
+  }
+}
+
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-content-animation {
+    animation: none;
+  }
+}

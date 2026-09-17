@@ -1,0 +1,165 @@
+/* =========================================
+   NUTRITION SECTION
+========================================= */
+
+.nutrition-section {
+    width: 100%;
+    margin-top: 10px;
+}
+
+
+/* =========================================
+   HEADER
+========================================= */
+
+.nutrition-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.nutrition-header h3 {
+    margin: 0;
+    color: #183426;
+    font-size: 21px;
+    font-weight: 700;
+}
+
+.nutrition-header span {
+    color: #777066;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* =========================================
+   TABLE
+========================================= */
+
+.nutrition-table {
+    width: 100%;
+    border: 1px solid #e8e1d6;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+
+/* =========================================
+   ROW
+========================================= */
+
+.nutrition-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    min-height: 50px;
+    border-bottom: 1px solid #eee8df;
+}
+
+.nutrition-row:last-child {
+    border-bottom: none;
+}
+
+
+/* =========================================
+   LABEL
+========================================= */
+
+.nutrition-label {
+    padding: 14px 18px;
+    color: #706a62;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+
+/* =========================================
+   VALUE
+========================================= */
+
+.nutrition-value {
+    padding: 14px 18px;
+    color: #183426;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: right;
+}
+
+
+/* =========================================
+   NOTE
+========================================= */
+
+.nutrition-note {
+    margin: 15px 0 0;
+    color: #999;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 768px) {
+
+    .nutrition-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .nutrition-header h3 {
+        font-size: 19px;
+    }
+
+    .nutrition-row {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .nutrition-label,
+    .nutrition-value {
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+
+    .nutrition-header h3 {
+        font-size: 18px;
+    }
+
+    .nutrition-header span {
+        font-size: 12px;
+    }
+
+    .nutrition-row {
+        grid-template-columns: 1fr;
+        padding: 0;
+    }
+
+    .nutrition-label {
+        padding: 10px 14px 4px;
+        font-size: 13px;
+    }
+
+    .nutrition-value {
+        padding: 4px 14px 10px;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    .nutrition-note {
+        font-size: 11px;
+    }
+}

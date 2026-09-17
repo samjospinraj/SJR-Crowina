@@ -1,0 +1,735 @@
+/* =========================================================
+   SJR CROWNIA
+   SUB-SUBCATEGORY CARD
+========================================================= */
+
+:root {
+  --sss-navy: #071d49;
+  --sss-navy-deep: #06152f;
+
+  --sss-gold: #d4af37;
+  --sss-gold-dark: #967319;
+
+  --sss-white: #ffffff;
+  --sss-cream: #f8f6ef;
+
+  --sss-text: #17233c;
+  --sss-muted: #6b7280;
+
+  --sss-border: #e5e7eb;
+
+  --sss-success: #15803d;
+  --sss-success-bg: #ecfdf3;
+
+  --sss-danger: #dc2626;
+  --sss-danger-bg: #fef2f2;
+
+  --sss-radius: 18px;
+}
+
+
+/* =========================================================
+   CARD
+========================================================= */
+
+.subsubcategory-card {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  overflow: hidden;
+
+  background: var(--sss-white);
+
+  border: 1px solid var(--sss-border);
+
+  border-radius: var(--sss-radius);
+
+  box-shadow:
+    0 4px 16px rgba(7, 29, 73, 0.05);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+
+  cursor: default;
+}
+
+.subsubcategory-card[role="button"] {
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   HOVER
+========================================================= */
+
+.subsubcategory-card:hover {
+  transform: translateY(-4px);
+
+  border-color:
+    rgba(212, 175, 55, 0.55);
+
+  box-shadow:
+    0 14px 34px rgba(7, 29, 73, 0.11);
+}
+
+
+/* =========================================================
+   FOCUS
+========================================================= */
+
+.subsubcategory-card:focus-visible {
+  outline: 3px solid rgba(212, 175, 55, 0.32);
+  outline-offset: 3px;
+}
+
+
+/* =========================================================
+   IMAGE
+========================================================= */
+
+.subsubcategory-card-image-wrapper {
+  position: relative;
+
+  width: 100%;
+  height: 190px;
+
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      135deg,
+      #f8f6ef,
+      #edf1f6
+    );
+}
+
+.subsubcategory-card-image {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  transition:
+    transform 0.4s ease;
+}
+
+.subsubcategory-card:hover
+.subsubcategory-card-image {
+  transform: scale(1.05);
+}
+
+
+/* =========================================================
+   IMAGE FALLBACK
+========================================================= */
+
+.subsubcategory-card-image-fallback {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  color: var(--sss-navy);
+
+  background:
+    linear-gradient(
+      135deg,
+      #f8f6ef,
+      #e9edf4
+    );
+}
+
+.subsubcategory-card-image-fallback i {
+  font-size: 52px;
+
+  opacity: 0.3;
+}
+
+
+/* =========================================================
+   STATUS
+========================================================= */
+
+.subsubcategory-card-status {
+  position: absolute;
+
+  top: 14px;
+  right: 14px;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  padding: 7px 11px;
+
+  border-radius: 999px;
+
+  font-size: 11px;
+  font-weight: 800;
+
+  letter-spacing: 0.04em;
+
+  backdrop-filter: blur(8px);
+}
+
+.subsubcategory-status-active {
+  color: var(--sss-success);
+
+  background:
+    rgba(236, 253, 243, 0.94);
+
+  border:
+    1px solid rgba(21, 128, 61, 0.12);
+}
+
+.subsubcategory-status-inactive {
+  color: var(--sss-danger);
+
+  background:
+    rgba(254, 242, 242, 0.94);
+
+  border:
+    1px solid rgba(220, 38, 38, 0.12);
+}
+
+.subsubcategory-status-dot {
+  width: 7px;
+  height: 7px;
+
+  flex: 0 0 7px;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+
+/* =========================================================
+   CONTENT
+========================================================= */
+
+.subsubcategory-card-content {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+
+  min-width: 0;
+
+  padding: 20px;
+}
+
+
+/* =========================================================
+   CATEGORY PATH
+========================================================= */
+
+.subsubcategory-card-path {
+  display: flex;
+
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 6px;
+
+  margin-bottom: 9px;
+
+  color: var(--sss-gold-dark);
+
+  font-size: 10px;
+  font-weight: 800;
+
+  letter-spacing: 0.05em;
+
+  text-transform: uppercase;
+}
+
+.subsubcategory-card-path span {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 5px;
+
+  min-width: 0;
+}
+
+.subsubcategory-card-path i {
+  font-size: 12px;
+}
+
+.subsubcategory-card-path
+.path-arrow {
+  color: #9ca3af;
+
+  font-size: 9px;
+}
+
+
+/* =========================================================
+   TITLE
+========================================================= */
+
+.subsubcategory-card-title {
+  margin: 0 0 8px;
+
+  color: var(--sss-navy);
+
+  font-size: 20px;
+  line-height: 1.25;
+
+  font-weight: 800;
+
+  word-break: break-word;
+}
+
+
+/* =========================================================
+   DESCRIPTION
+========================================================= */
+
+.subsubcategory-card-description {
+  display: -webkit-box;
+
+  min-height: 44px;
+
+  margin: 0;
+
+  overflow: hidden;
+
+  color: var(--sss-muted);
+
+  font-size: 13px;
+  line-height: 1.65;
+
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+
+/* =========================================================
+   STATS
+========================================================= */
+
+.subsubcategory-card-stats {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 10px;
+
+  margin-top: 20px;
+}
+
+.subsubcategory-stat {
+  display: flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  min-width: 0;
+
+  padding: 10px;
+
+  background: #f8fafc;
+
+  border: 1px solid #edf0f4;
+
+  border-radius: 12px;
+}
+
+.subsubcategory-stat-icon {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 34px;
+
+  width: 34px;
+  height: 34px;
+
+  color: var(--sss-navy);
+
+  background: var(--sss-white);
+
+  border: 1px solid #e7ebf1;
+
+  border-radius: 9px;
+}
+
+.subsubcategory-stat-icon i {
+  font-size: 15px;
+}
+
+.subsubcategory-stat-info {
+  display: flex;
+
+  flex-direction: column;
+
+  min-width: 0;
+}
+
+.subsubcategory-stat-info strong {
+  color: var(--sss-text);
+
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.subsubcategory-stat-info small {
+  margin-top: 2px;
+
+  color: var(--sss-muted);
+
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+
+.subsubcategory-card-actions {
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  margin-top: 18px;
+  padding-top: 15px;
+
+  border-top:
+    1px solid #edf0f4;
+}
+
+.subsubcategory-card-actions button {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  min-height: 38px;
+
+  border-radius: 10px;
+
+  font-family: inherit;
+
+  font-size: 12px;
+
+  font-weight: 750;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+
+/* =========================================================
+   EDIT
+========================================================= */
+
+.subsubcategory-card-edit {
+  flex: 1;
+
+  padding: 0 12px;
+
+  color: var(--sss-navy);
+
+  background: #f5f7fa;
+
+  border: 1px solid #e4e8ee;
+}
+
+.subsubcategory-card-edit:hover {
+  color: var(--sss-navy);
+
+  background: #e9edf3;
+
+  border-color: #d7dde7;
+
+  transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   DELETE
+========================================================= */
+
+.subsubcategory-card-delete {
+  flex: 1;
+
+  padding: 0 12px;
+
+  color: var(--sss-danger);
+
+  background: var(--sss-danger-bg);
+
+  border: 1px solid #fee2e2;
+}
+
+.subsubcategory-card-delete:hover {
+  color: #b91c1c;
+
+  background: #fee2e2;
+
+  border-color: #fecaca;
+
+  transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   VIEW
+========================================================= */
+
+.subsubcategory-card-view {
+  flex: 0 0 38px;
+
+  width: 38px;
+
+  color: var(--sss-white);
+
+  background: var(--sss-navy);
+
+  border: 1px solid var(--sss-navy);
+}
+
+.subsubcategory-card-view:hover {
+  background: var(--sss-navy-deep);
+
+  border-color: var(--sss-navy-deep);
+
+  transform: translateX(2px);
+}
+
+
+/* =========================================================
+   INACTIVE CARD
+========================================================= */
+
+.subsubcategory-card-inactive {
+  opacity: 0.78;
+}
+
+.subsubcategory-card-inactive
+.subsubcategory-card-image {
+  filter: grayscale(20%);
+}
+
+
+/* =========================================================
+   LARGE DESKTOP
+========================================================= */
+
+@media (min-width: 1400px) {
+  .subsubcategory-card-image-wrapper {
+    height: 210px;
+  }
+
+  .subsubcategory-card-content {
+    padding: 22px;
+  }
+
+  .subsubcategory-card-title {
+    font-size: 21px;
+  }
+}
+
+
+/* =========================================================
+   DESKTOP
+========================================================= */
+
+@media (max-width: 1199px) {
+  .subsubcategory-card-image-wrapper {
+    height: 175px;
+  }
+
+  .subsubcategory-card-content {
+    padding: 17px;
+  }
+
+  .subsubcategory-card-title {
+    font-size: 18px;
+  }
+
+  .subsubcategory-card-actions button {
+    font-size: 11px;
+  }
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 991px) {
+  .subsubcategory-card-image-wrapper {
+    height: 185px;
+  }
+
+  .subsubcategory-card-content {
+    padding: 18px;
+  }
+
+  .subsubcategory-card-title {
+    font-size: 19px;
+  }
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 767px) {
+  .subsubcategory-card {
+    border-radius: 15px;
+  }
+
+  .subsubcategory-card-image-wrapper {
+    height: 180px;
+  }
+
+  .subsubcategory-card-content {
+    padding: 16px;
+  }
+
+  .subsubcategory-card-title {
+    font-size: 18px;
+  }
+
+  .subsubcategory-card-description {
+    font-size: 13px;
+  }
+
+  .subsubcategory-card-stats {
+    gap: 8px;
+  }
+
+  .subsubcategory-stat {
+    padding: 9px;
+  }
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+  .subsubcategory-card-image-wrapper {
+    height: 165px;
+  }
+
+  .subsubcategory-card-content {
+    padding: 14px;
+  }
+
+  .subsubcategory-card-title {
+    font-size: 17px;
+  }
+
+  .subsubcategory-card-description {
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .subsubcategory-card-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .subsubcategory-card-actions {
+    flex-wrap: wrap;
+  }
+
+  .subsubcategory-card-edit,
+  .subsubcategory-card-delete {
+    flex: 1 1 calc(50% - 5px);
+  }
+
+  .subsubcategory-card-view {
+    flex: 0 0 100%;
+    width: 100%;
+  }
+}
+
+
+/* =========================================================
+   VERY SMALL MOBILE
+========================================================= */
+
+@media (max-width: 360px) {
+  .subsubcategory-card-image-wrapper {
+    height: 145px;
+  }
+
+  .subsubcategory-card-status {
+    top: 10px;
+    right: 10px;
+
+    padding: 6px 8px;
+
+    font-size: 10px;
+  }
+
+  .subsubcategory-card-content {
+    padding: 12px;
+  }
+
+  .subsubcategory-card-path {
+    font-size: 9px;
+  }
+
+  .subsubcategory-card-actions button {
+    min-height: 36px;
+  }
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .subsubcategory-card,
+  .subsubcategory-card-image,
+  .subsubcategory-card-actions button {
+    transition: none;
+  }
+
+  .subsubcategory-card:hover {
+    transform: none;
+  }
+
+  .subsubcategory-card:hover
+  .subsubcategory-card-image {
+    transform: none;
+  }
+}

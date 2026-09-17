@@ -1,0 +1,116 @@
+/* ============================================================
+   PRODUCT GRID
+   SJR CROWNIA
+============================================================ */
+
+.product-grid {
+    width: 100%;
+    display: grid;
+
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    gap: 24px;
+
+    padding: 0;
+}
+
+/* ============================================================
+   EMPTY PRODUCTS
+============================================================ */
+
+.product-grid-empty {
+    width: 100%;
+
+    min-height: 250px;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 40px 20px;
+
+    text-align: center;
+
+    border: 1px solid #eeeeee;
+    border-radius: 16px;
+
+    background: #ffffff;
+}
+
+.product-grid-empty h3 {
+    margin: 0 0 8px;
+
+    color: #222222;
+
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.product-grid-empty p {
+    margin: 0;
+
+    color: #777777;
+
+    font-size: 14px;
+}
+
+/* ============================================================
+   LARGE TABLET / SMALL DESKTOP
+============================================================ */
+
+@media (max-width: 1100px) {
+    .product-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        gap: 20px;
+    }
+}
+
+/* ============================================================
+   TABLET
+============================================================ */
+
+@media (max-width: 768px) {
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 16px;
+    }
+}
+
+/* ============================================================
+   MOBILE
+   ONE PRODUCT CARD PER ROW
+============================================================ */
+
+@media (max-width: 600px) {
+    .product-grid {
+        grid-template-columns: 1fr;
+
+        gap: 16px;
+    }
+}
+
+/* ============================================================
+   SMALL MOBILE
+============================================================ */
+
+@media (max-width: 380px) {
+    .product-grid {
+        gap: 12px;
+    }
+
+    .product-grid-empty {
+        padding: 30px 15px;
+    }
+
+    .product-grid-empty h3 {
+        font-size: 18px;
+    }
+
+    .product-grid-empty p {
+        font-size: 13px;
+    }
+}

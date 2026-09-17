@@ -1,0 +1,1212 @@
+/* =========================================================
+   SJR CROWNIA
+   SELLER SIDEBAR
+   NAVY / GOLD / CREAM
+   FULL RESPONSIVE
+========================================================= */
+
+:root {
+  --navy: #071d49;
+  --navy-deep: #07152f;
+
+  --gold: #d4af37;
+  --gold-deep: #8c6818;
+
+  --cream: #f8f6ef;
+
+  --text: #17233c;
+  --muted: #666666;
+
+  --border: #e6e2d6;
+  --white: #ffffff;
+
+  --shadow:
+    0 12px 30px rgba(7, 21, 47, 0.12);
+
+  --seller-sidebar-width: 280px;
+}
+
+/* =========================================================
+   RESET
+========================================================= */
+
+.seller-sidebar,
+.seller-sidebar * {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   SIDEBAR
+========================================================= */
+
+.seller-sidebar {
+  position: fixed;
+
+  top: 0;
+  left: 0;
+
+  width: var(--seller-sidebar-width);
+
+  height: 100vh;
+  height: 100dvh;
+
+  display: flex;
+  flex-direction: column;
+
+  margin: 0;
+  padding: 0;
+
+  background:
+    linear-gradient(
+      180deg,
+      var(--navy-deep) 0%,
+      var(--navy) 100%
+    );
+
+  color: var(--white);
+
+  border-right:
+    1px solid
+    rgba(212, 175, 55, 0.22);
+
+  box-shadow:
+    8px 0 30px
+    rgba(7, 21, 47, 0.18);
+
+  overflow: hidden;
+
+  transform: translateX(0);
+
+  z-index: 1100;
+
+  transition:
+    transform 0.3s ease;
+}
+
+/* =========================================================
+   LOGO
+========================================================= */
+
+.seller-logo {
+  width: 100%;
+  min-height: 82px;
+  height: 82px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  padding:
+    17px 20px;
+
+  flex-shrink: 0;
+
+  border-bottom:
+    1px solid
+    rgba(255, 255, 255, 0.08);
+}
+
+.seller-logo-icon {
+  width: 46px;
+  height: 46px;
+
+  min-width: 46px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 14px;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--gold),
+      #efd36c
+    );
+
+  color: var(--navy-deep);
+
+  font-size: 21px;
+
+  box-shadow:
+    0 8px 20px
+    rgba(212, 175, 55, 0.25);
+}
+
+.seller-logo-text {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.seller-logo-text h2 {
+  margin: 0;
+
+  color: var(--white);
+
+  font-size: 23px;
+  font-weight: 800;
+
+  line-height: 1;
+
+  letter-spacing: 2px;
+}
+
+.seller-logo-text span {
+  display: block;
+
+  margin-top: 6px;
+
+  color: var(--gold);
+
+  font-size: 9px;
+  font-weight: 800;
+
+  letter-spacing: 3px;
+
+  line-height: 1;
+}
+
+/* =========================================================
+   PROFILE
+========================================================= */
+
+.seller-profile {
+  position: relative;
+
+  width: calc(100% - 28px);
+
+  min-height: 125px;
+
+  margin:
+    15px 14px;
+
+  padding: 14px;
+
+  flex-shrink: 0;
+
+  border:
+    1px solid
+    rgba(212, 175, 55, 0.18);
+
+  border-radius: 16px;
+
+  background:
+    rgba(255, 255, 255, 0.055);
+
+  color: var(--white);
+
+  text-align: left;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.seller-profile:hover {
+  background:
+    rgba(212, 175, 55, 0.1);
+
+  border-color:
+    rgba(212, 175, 55, 0.4);
+
+  transform: translateY(-1px);
+}
+
+.seller-profile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 10px;
+}
+
+.seller-profile-avatar {
+  width: 48px;
+  height: 48px;
+
+  min-width: 48px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+
+  border-radius: 50%;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--gold),
+      #efd36c
+    );
+
+  color: var(--navy-deep);
+
+  font-size: 20px;
+
+  border:
+    2px solid
+    rgba(255, 255, 255, 0.85);
+}
+
+.seller-profile-avatar img {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: cover;
+}
+
+.seller-avatar-fallback {
+  background: var(--gold);
+}
+
+.seller-profile-arrow {
+  width: 28px;
+  height: 28px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color:
+    rgba(255, 255, 255, 0.45);
+
+  font-size: 11px;
+}
+
+.seller-profile-info {
+  width: 100%;
+  min-width: 0;
+
+  display: block;
+}
+
+.seller-profile-info h4 {
+  margin: 0;
+
+  color: var(--white);
+
+  font-size: 14px;
+  font-weight: 700;
+
+  line-height: 1.4;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seller-profile-info p {
+  margin: 3px 0 0;
+
+  color:
+    rgba(255, 255, 255, 0.55);
+
+  font-size: 11px;
+
+  line-height: 1.4;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seller-status {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  margin-top: 9px;
+
+  padding:
+    5px 8px;
+
+  border-radius: 20px;
+
+  background:
+    rgba(212, 175, 55, 0.12);
+
+  color: var(--gold);
+
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.seller-status i {
+  font-size: 11px;
+}
+
+/* =========================================================
+   NAVIGATION
+========================================================= */
+
+.seller-sidebar-navigation {
+  width: 100%;
+
+  flex: 1 1 auto;
+
+  min-height: 0;
+
+  padding:
+    4px 13px 15px;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  scrollbar-width: thin;
+
+  scrollbar-color:
+    rgba(212, 175, 55, 0.4)
+    transparent;
+}
+
+.seller-sidebar-navigation::-webkit-scrollbar {
+  width: 5px;
+}
+
+.seller-sidebar-navigation::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.seller-sidebar-navigation::-webkit-scrollbar-thumb {
+  background:
+    rgba(212, 175, 55, 0.35);
+
+  border-radius: 20px;
+}
+
+/* =========================================================
+   SECTION
+========================================================= */
+
+.seller-nav-section {
+  width: 100%;
+
+  margin:
+    0 0 18px;
+
+  padding: 0;
+}
+
+.seller-nav-section:last-child {
+  margin-bottom: 4px;
+}
+
+.seller-nav-section-title {
+  width: 100%;
+
+  display: block;
+
+  padding:
+    0 10px 7px;
+
+  color:
+    rgba(255, 255, 255, 0.38);
+
+  font-size: 9px;
+  font-weight: 800;
+
+  letter-spacing: 1.5px;
+
+  text-transform: uppercase;
+
+  line-height: 1.2;
+}
+
+/* =========================================================
+   NAV LIST
+========================================================= */
+
+.seller-nav-list {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* =========================================================
+   NAV LINK
+========================================================= */
+
+.seller-nav-link {
+  position: relative;
+
+  width: 100%;
+  min-height: 43px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding:
+    6px 10px;
+
+  border:
+    1px solid transparent;
+
+  border-radius: 10px;
+
+  background: transparent;
+
+  color:
+    rgba(255, 255, 255, 0.68);
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.seller-nav-link:hover {
+  color: var(--white);
+
+  background:
+    rgba(255, 255, 255, 0.06);
+
+  transform:
+    translateX(2px);
+}
+
+.seller-nav-link-active {
+  color: var(--white);
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(212, 175, 55, 0.2),
+      rgba(212, 175, 55, 0.05)
+    );
+
+  border-color:
+    rgba(212, 175, 55, 0.2);
+
+  box-shadow:
+    inset 3px 0 0
+    var(--gold);
+}
+
+/* =========================================================
+   NAV ICON
+========================================================= */
+
+.seller-nav-icon {
+  width: 32px;
+  height: 32px;
+
+  min-width: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 8px;
+
+  background:
+    rgba(255, 255, 255, 0.045);
+
+  color:
+    rgba(255, 255, 255, 0.58);
+
+  font-size: 15px;
+
+  flex-shrink: 0;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.seller-nav-link:hover .seller-nav-icon {
+  color: var(--gold);
+
+  background:
+    rgba(212, 175, 55, 0.1);
+}
+
+.seller-nav-link-active .seller-nav-icon {
+  color: var(--gold);
+
+  background:
+    rgba(212, 175, 55, 0.14);
+}
+
+/* =========================================================
+   LABEL
+========================================================= */
+
+.seller-nav-label {
+  flex: 1 1 auto;
+
+  min-width: 0;
+
+  color: inherit;
+
+  font-size: 12.5px;
+  font-weight: 600;
+
+  line-height: 1.3;
+
+  white-space: nowrap;
+}
+
+/* =========================================================
+   ARROW
+========================================================= */
+
+.seller-nav-arrow {
+  flex-shrink: 0;
+
+  color:
+    rgba(255, 255, 255, 0.22);
+
+  font-size: 8px;
+
+  transition:
+    color 0.2s ease;
+}
+
+.seller-nav-link:hover .seller-nav-arrow {
+  color: var(--gold);
+}
+
+.seller-nav-link-active .seller-nav-arrow {
+  color:
+    rgba(212, 175, 55, 0.7);
+}
+
+/* =========================================================
+   BOTTOM
+========================================================= */
+
+.seller-sidebar-bottom {
+  position: relative;
+
+  width: 100%;
+
+  flex-shrink: 0;
+
+  padding:
+    10px 13px 15px;
+
+  background:
+    var(--navy-deep);
+
+  z-index: 10;
+}
+
+.seller-sidebar-divider {
+  height: 1px;
+
+  margin:
+    0 0 10px;
+
+  background:
+    rgba(255, 255, 255, 0.08);
+}
+
+/* =========================================================
+   LOGOUT
+========================================================= */
+
+.seller-logout {
+  width: 100%;
+  min-height: 43px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  margin: 0;
+  padding:
+    6px 10px;
+
+  border:
+    1px solid transparent;
+
+  border-radius: 10px;
+
+  background: transparent;
+
+  color:
+    rgba(255, 255, 255, 0.65);
+
+  cursor: pointer;
+
+  text-align: left;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.seller-logout:hover {
+  color: var(--gold);
+
+  background:
+    rgba(212, 175, 55, 0.08);
+
+  border-color:
+    rgba(212, 175, 55, 0.12);
+}
+
+.seller-logout-icon {
+  width: 32px;
+  height: 32px;
+
+  min-width: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 8px;
+
+  background:
+    rgba(255, 255, 255, 0.045);
+
+  font-size: 15px;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.seller-logout:hover .seller-logout-icon {
+  color: var(--gold);
+
+  background:
+    rgba(212, 175, 55, 0.12);
+}
+
+.seller-logout-label {
+  flex: 1;
+
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.seller-logout-arrow {
+  color:
+    rgba(255, 255, 255, 0.22);
+
+  font-size: 8px;
+}
+
+.seller-logout:hover .seller-logout-arrow {
+  color: var(--gold);
+}
+
+/* =========================================================
+   CLOSE BUTTON
+========================================================= */
+
+.seller-sidebar-close {
+  display: none;
+
+  position: absolute;
+
+  top: 14px;
+  right: 14px;
+
+  width: 38px;
+  height: 38px;
+
+  align-items: center;
+  justify-content: center;
+
+  border:
+    1px solid
+    rgba(255, 255, 255, 0.15);
+
+  border-radius: 10px;
+
+  background:
+    rgba(255, 255, 255, 0.08);
+
+  color: var(--white);
+
+  cursor: pointer;
+
+  z-index: 30;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.seller-sidebar-close:hover {
+  background: var(--gold);
+
+  color: var(--navy-deep);
+}
+
+/* =========================================================
+   DESKTOP
+   1025px+
+========================================================= */
+
+@media (min-width: 1025px) {
+
+  .seller-sidebar {
+    width: var(--seller-sidebar-width);
+
+    transform: translateX(0) !important;
+  }
+
+  .seller-sidebar-close {
+    display: none !important;
+  }
+}
+
+/* =========================================================
+   LAPTOP
+   1025px - 1199px
+========================================================= */
+
+@media (min-width: 1025px) and (max-width: 1199px) {
+
+  :root {
+    --seller-sidebar-width: 260px;
+  }
+
+  .seller-logo {
+    padding-left: 17px;
+    padding-right: 17px;
+  }
+
+  .seller-profile {
+    width: calc(100% - 22px);
+
+    margin-left: 11px;
+    margin-right: 11px;
+  }
+
+  .seller-sidebar-navigation {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .seller-sidebar-bottom {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+/* =========================================================
+   TABLET + MOBILE
+   0 - 1024px
+========================================================= */
+
+@media (max-width: 1024px) {
+
+  .seller-sidebar {
+    width:
+      min(300px, 86vw);
+
+    max-width: 300px;
+
+    transform:
+      translateX(-105%);
+
+    box-shadow:
+      12px 0 35px
+      rgba(7, 21, 47, 0.3);
+  }
+
+  .seller-sidebar.seller-sidebar-open {
+    transform:
+      translateX(0);
+  }
+
+  .seller-sidebar-close {
+    display: flex;
+  }
+
+  .seller-logo {
+    min-height: 76px;
+    height: 76px;
+
+    padding-right: 62px;
+  }
+}
+
+/* =========================================================
+   TABLET
+   768px - 1024px
+========================================================= */
+
+@media (min-width: 768px) and (max-width: 1024px) {
+
+  .seller-sidebar {
+    width: 290px;
+    max-width: 290px;
+  }
+
+  .seller-logo {
+    min-height: 76px;
+    height: 76px;
+  }
+
+  .seller-profile {
+    min-height: 120px;
+  }
+
+  .seller-nav-link {
+    min-height: 44px;
+  }
+
+  .seller-nav-label {
+    font-size: 13px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+   481px - 767px
+========================================================= */
+
+@media (min-width: 481px) and (max-width: 767px) {
+
+  .seller-sidebar {
+    width:
+      min(290px, 88vw);
+  }
+
+  .seller-logo {
+    min-height: 70px;
+    height: 70px;
+
+    padding:
+      12px 58px 12px 16px;
+  }
+
+  .seller-logo-icon {
+    width: 42px;
+    height: 42px;
+
+    min-width: 42px;
+
+    border-radius: 12px;
+
+    font-size: 19px;
+  }
+
+  .seller-logo-text h2 {
+    font-size: 21px;
+  }
+
+  .seller-profile {
+    width: calc(100% - 24px);
+
+    margin:
+      12px;
+
+    min-height: 116px;
+
+    padding: 13px;
+  }
+
+  .seller-sidebar-navigation {
+    padding:
+      3px 11px 12px;
+  }
+
+  .seller-nav-section {
+    margin-bottom: 15px;
+  }
+
+  .seller-nav-link {
+    min-height: 44px;
+  }
+
+  .seller-sidebar-bottom {
+    padding:
+      9px 11px 12px;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+   0 - 480px
+========================================================= */
+
+@media (max-width: 480px) {
+
+  .seller-sidebar {
+    width: 88vw;
+
+    max-width: 300px;
+  }
+
+  .seller-sidebar-close {
+    top: 11px;
+    right: 11px;
+
+    width: 36px;
+    height: 36px;
+
+    border-radius: 9px;
+  }
+
+  .seller-logo {
+    min-height: 68px;
+    height: 68px;
+
+    padding:
+      11px 55px 11px 14px;
+
+    gap: 10px;
+  }
+
+  .seller-logo-icon {
+    width: 40px;
+    height: 40px;
+
+    min-width: 40px;
+
+    border-radius: 11px;
+
+    font-size: 18px;
+  }
+
+  .seller-logo-text h2 {
+    font-size: 20px;
+  }
+
+  .seller-logo-text span {
+    margin-top: 5px;
+
+    font-size: 8px;
+
+    letter-spacing: 2.5px;
+  }
+
+  .seller-profile {
+    width: calc(100% - 20px);
+
+    margin:
+      10px;
+
+    min-height: 112px;
+
+    padding: 12px;
+
+    border-radius: 14px;
+  }
+
+  .seller-profile-avatar {
+    width: 44px;
+    height: 44px;
+
+    min-width: 44px;
+
+    font-size: 18px;
+  }
+
+  .seller-profile-info h4 {
+    font-size: 13px;
+  }
+
+  .seller-profile-info p {
+    font-size: 10px;
+  }
+
+  .seller-status {
+    margin-top: 7px;
+
+    padding:
+      4px 7px;
+
+    font-size: 8px;
+  }
+
+  .seller-sidebar-navigation {
+    padding:
+      2px 9px 10px;
+  }
+
+  .seller-nav-section {
+    margin-bottom: 14px;
+  }
+
+  .seller-nav-section-title {
+    padding:
+      0 9px 6px;
+
+    font-size: 8px;
+
+    letter-spacing: 1.3px;
+  }
+
+  .seller-nav-list {
+    gap: 2px;
+  }
+
+  .seller-nav-link {
+    min-height: 42px;
+
+    gap: 9px;
+
+    padding:
+      5px 9px;
+
+    border-radius: 9px;
+  }
+
+  .seller-nav-icon {
+    width: 30px;
+    height: 30px;
+
+    min-width: 30px;
+
+    border-radius: 7px;
+
+    font-size: 14px;
+  }
+
+  .seller-nav-label {
+    font-size: 12px;
+  }
+
+  .seller-nav-arrow {
+    font-size: 7px;
+  }
+
+  .seller-sidebar-bottom {
+    padding:
+      8px 9px 11px;
+  }
+
+  .seller-sidebar-divider {
+    margin-bottom: 8px;
+  }
+
+  .seller-logout {
+    min-height: 42px;
+
+    padding:
+      5px 9px;
+  }
+
+  .seller-logout-icon {
+    width: 30px;
+    height: 30px;
+
+    min-width: 30px;
+
+    font-size: 14px;
+  }
+
+  .seller-logout-label {
+    font-size: 12px;
+  }
+}
+
+/* =========================================================
+   VERY SMALL MOBILE
+   360px and below
+========================================================= */
+
+@media (max-width: 360px) {
+
+  .seller-sidebar {
+    width: 91vw;
+  }
+
+  .seller-logo {
+    padding-left: 12px;
+  }
+
+  .seller-profile {
+    width: calc(100% - 16px);
+
+    margin:
+      8px;
+  }
+
+  .seller-sidebar-navigation {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+
+  .seller-nav-link {
+    min-height: 40px;
+
+    gap: 8px;
+
+    padding:
+      4px 8px;
+  }
+
+  .seller-nav-icon {
+    width: 28px;
+    height: 28px;
+
+    min-width: 28px;
+
+    font-size: 13px;
+  }
+
+  .seller-nav-label {
+    font-size: 11.5px;
+  }
+
+  .seller-sidebar-bottom {
+    padding-left: 7px;
+    padding-right: 7px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.seller-nav-link:focus-visible,
+.seller-profile:focus-visible,
+.seller-logout:focus-visible,
+.seller-sidebar-close:focus-visible {
+  outline:
+    2px solid
+    var(--gold);
+
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .seller-sidebar,
+  .seller-nav-link,
+  .seller-profile,
+  .seller-logout {
+    transition: none;
+  }
+}

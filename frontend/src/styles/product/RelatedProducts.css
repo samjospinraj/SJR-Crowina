@@ -1,0 +1,184 @@
+/* ============================================================
+   RELATED PRODUCTS
+   SJR CROWNIA
+============================================================ */
+
+.related-products {
+    width: 100%;
+    max-width: 1200px;
+
+    margin: 0 auto;
+
+    padding: 45px 20px 60px;
+}
+
+/* ============================================================
+   HEADER
+============================================================ */
+
+.related-products-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    margin-bottom: 25px;
+}
+
+.related-products-label {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #777777;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+
+    letter-spacing: 1px;
+}
+
+.related-products-header h2 {
+    margin: 0;
+
+    color: #183426;
+
+    font-size: 27px;
+    font-weight: 800;
+}
+
+/* ============================================================
+   VIEW ALL
+============================================================ */
+
+.related-products-view-all {
+    flex-shrink: 0;
+
+    color: #183426;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    border-bottom: 1px solid #183426;
+
+    transition: opacity 0.2s ease;
+}
+
+.related-products-view-all:hover {
+    opacity: 0.65;
+}
+
+/* ============================================================
+   GRID
+============================================================ */
+
+.related-products-grid {
+    width: 100%;
+
+    display: grid;
+
+    grid-template-columns: repeat(
+        4,
+        minmax(0, 1fr)
+    );
+
+    gap: 24px;
+}
+
+/* ============================================================
+   TABLET
+============================================================ */
+
+@media (max-width: 900px) {
+    .related-products {
+        padding: 40px 18px 50px;
+    }
+
+    .related-products-grid {
+        grid-template-columns: repeat(
+            3,
+            minmax(0, 1fr)
+        );
+
+        gap: 18px;
+    }
+}
+
+/* ============================================================
+   TABLET / MOBILE
+============================================================ */
+
+@media (max-width: 768px) {
+    .related-products-grid {
+        grid-template-columns: repeat(
+            2,
+            minmax(0, 1fr)
+        );
+
+        gap: 15px;
+    }
+
+    .related-products-header h2 {
+        font-size: 23px;
+    }
+}
+
+/* ============================================================
+   MOBILE
+============================================================ */
+
+@media (max-width: 600px) {
+    .related-products {
+        padding: 35px 15px 45px;
+    }
+
+    .related-products-header {
+        align-items: flex-start;
+
+        margin-bottom: 18px;
+    }
+
+    .related-products-label {
+        font-size: 9px;
+    }
+
+    .related-products-header h2 {
+        font-size: 20px;
+    }
+
+    .related-products-view-all {
+        font-size: 11px;
+    }
+
+    .related-products-grid {
+        grid-template-columns: 1fr;
+
+        gap: 16px;
+    }
+}
+
+/* ============================================================
+   SMALL MOBILE
+============================================================ */
+
+@media (max-width: 380px) {
+
+    
+    .related-products {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .related-products-header h2 {
+        font-size: 18px;
+    }
+
+    .related-products-grid {
+        gap: 12px;
+    }
+}

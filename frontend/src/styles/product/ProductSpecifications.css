@@ -1,0 +1,109 @@
+.product-specifications {
+    width: 100%;
+    margin-top: 10px;
+}
+
+/* =========================================
+   TABLE
+========================================= */
+
+.specifications-table {
+    width: 100%;
+    border: 1px solid #e8e1d6;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+/* =========================================
+   ROW
+========================================= */
+
+.specification-row {
+    display: grid;
+    grid-template-columns: 35% 65%;
+    min-height: 52px;
+    align-items: stretch;
+    border-bottom: 1px solid #eee8df;
+}
+
+.specification-row:last-child {
+    border-bottom: none;
+}
+
+/* =========================================
+   LABEL
+========================================= */
+
+.specification-label {
+    display: flex;
+    align-items: center;
+    padding: 14px 18px;
+    background: #faf8f4;
+    color: #706a62;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* =========================================
+   VALUE
+========================================= */
+
+.specification-value {
+    display: flex;
+    align-items: center;
+    padding: 14px 18px;
+    color: #183426;
+    font-size: 14px;
+    font-weight: 500;
+    word-break: break-word;
+}
+
+/* =========================================
+   HOVER
+========================================= */
+
+.specification-row:hover .specification-label {
+    color: #183426;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 768px) {
+
+    .specification-row {
+        grid-template-columns: 40% 60%;
+    }
+
+    .specification-label,
+    .specification-value {
+        padding: 12px 14px;
+        font-size: 13px;
+    }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+
+    .specification-row {
+        grid-template-columns: 1fr;
+    }
+
+    .specification-label {
+        min-height: auto;
+        padding: 10px 14px 5px;
+        background: #faf8f4;
+        font-size: 12px;
+    }
+
+    .specification-value {
+        min-height: auto;
+        padding: 5px 14px 12px;
+        font-size: 13px;
+    }
+}

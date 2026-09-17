@@ -1,0 +1,374 @@
+:root {
+    --navy: #071d49;
+    --navy-deep: #07152f;
+    --gold: #d4af37;
+    --gold-deep: #8c6818;
+    --cream: #f8f6ef;
+    --text: #17233c;
+    --muted: #666666;
+    --border: #e6e2d6;
+    --white: #ffffff;
+    --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+}
+
+
+/* =====================================================
+   MAIN CARD
+===================================================== */
+
+.gift-card-balance {
+    width: 100%;
+    padding: 28px;
+    margin-bottom: 24px;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--navy),
+            var(--navy-deep)
+        );
+
+    border: 1px solid
+        rgba(212, 175, 55, 0.35);
+
+    border-radius: 20px;
+
+    color: var(--white);
+
+    box-shadow: var(--shadow);
+
+    position: relative;
+
+    overflow: hidden;
+}
+
+
+/* =====================================================
+   GOLD DECORATION
+===================================================== */
+
+.gift-card-balance::before {
+    content: "";
+
+    position: absolute;
+
+    width: 180px;
+    height: 180px;
+
+    right: -70px;
+    top: -80px;
+
+    border-radius: 50%;
+
+    border: 30px solid
+        rgba(212, 175, 55, 0.08);
+
+    pointer-events: none;
+}
+
+
+.gift-card-balance::after {
+    content: "";
+
+    position: absolute;
+
+    width: 120px;
+    height: 120px;
+
+    right: 80px;
+    bottom: -80px;
+
+    border-radius: 50%;
+
+    background:
+        rgba(212, 175, 55, 0.06);
+
+    pointer-events: none;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.gift-card-balance-header {
+    display: flex;
+
+    align-items: center;
+
+    gap: 14px;
+
+    position: relative;
+
+    z-index: 1;
+}
+
+
+/* =====================================================
+   ICON
+===================================================== */
+
+.gift-card-balance-icon {
+    width: 52px;
+    height: 52px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 14px;
+
+    background:
+        linear-gradient(
+            135deg,
+            var(--gold),
+            var(--gold-deep)
+        );
+
+    color: var(--navy-deep);
+
+    font-size: 24px;
+
+    box-shadow:
+        0 6px 18px
+        rgba(212, 175, 55, 0.25);
+}
+
+
+.gift-card-balance-title {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 3px;
+}
+
+
+.gift-card-balance-title span {
+    font-size: 16px;
+
+    font-weight: 700;
+
+    letter-spacing: 0.2px;
+}
+
+
+.gift-card-balance-title small {
+    color:
+        rgba(255, 255, 255, 0.65);
+
+    font-size: 13px;
+}
+
+
+/* =====================================================
+   BALANCE AMOUNT
+===================================================== */
+
+.gift-card-balance-amount {
+    display: flex;
+
+    align-items: baseline;
+
+    gap: 5px;
+
+    margin-top: 24px;
+
+    position: relative;
+
+    z-index: 1;
+}
+
+
+.gift-card-balance-amount .currency {
+    color: var(--gold);
+
+    font-size: 28px;
+
+    font-weight: 700;
+}
+
+
+.gift-card-balance-amount strong {
+    color: var(--white);
+
+    font-size: 42px;
+
+    line-height: 1;
+
+    font-weight: 800;
+
+    letter-spacing: -1px;
+}
+
+
+/* =====================================================
+   NO DATA
+===================================================== */
+
+.gift-card-no-data {
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    margin-top: 14px;
+
+    color:
+        rgba(255, 255, 255, 0.68);
+
+    font-size: 13px;
+
+    position: relative;
+
+    z-index: 1;
+}
+
+
+.gift-card-no-data i {
+    color: var(--gold);
+
+    font-size: 15px;
+}
+
+
+/* =====================================================
+   FOOTER
+===================================================== */
+
+.gift-card-balance-footer {
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 18px;
+
+    margin-top: 28px;
+
+    padding-top: 18px;
+
+    border-top:
+        1px solid
+        rgba(255, 255, 255, 0.12);
+
+    position: relative;
+
+    z-index: 1;
+}
+
+
+/* =====================================================
+   FOOTER ITEMS
+===================================================== */
+
+.gift-card-count,
+.gift-card-updated,
+.gift-card-secure {
+    display: flex;
+
+    align-items: center;
+
+    gap: 7px;
+
+    color:
+        rgba(255, 255, 255, 0.75);
+
+    font-size: 13px;
+}
+
+
+.gift-card-count i,
+.gift-card-updated i,
+.gift-card-secure i {
+    color: var(--gold);
+
+    font-size: 15px;
+}
+
+
+/* =====================================================
+   UPDATED TIME
+===================================================== */
+
+.gift-card-updated {
+    color:
+        rgba(255, 255, 255, 0.6);
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 768px) {
+
+    .gift-card-balance {
+        padding: 22px;
+
+        border-radius: 16px;
+    }
+
+
+    .gift-card-balance-amount {
+        margin-top: 20px;
+    }
+
+
+    .gift-card-balance-amount strong {
+        font-size: 34px;
+    }
+
+
+    .gift-card-balance-amount .currency {
+        font-size: 23px;
+    }
+
+
+    .gift-card-balance-footer {
+        flex-direction: column;
+
+        align-items: flex-start;
+
+        gap: 12px;
+    }
+}
+
+
+@media (max-width: 480px) {
+
+    .gift-card-balance {
+        padding: 18px;
+    }
+
+
+    .gift-card-balance-icon {
+        width: 46px;
+        height: 46px;
+
+        font-size: 20px;
+    }
+
+
+    .gift-card-balance-title span {
+        font-size: 15px;
+    }
+
+
+    .gift-card-balance-title small {
+        font-size: 12px;
+    }
+
+
+    .gift-card-balance-amount strong {
+        font-size: 30px;
+    }
+
+
+    .gift-card-balance-amount .currency {
+        font-size: 20px;
+    }
+}

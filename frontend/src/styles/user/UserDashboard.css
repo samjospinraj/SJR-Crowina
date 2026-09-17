@@ -1,0 +1,806 @@
+:root {
+    --navy: #071d49;
+    --navy-deep: #07152f;
+    --gold: #d4af37;
+    --gold-deep: #8c6818;
+    --cream: #f8f6ef;
+    --text: #17233c;
+    --muted: #666666;
+    --border: #e6e2d6;
+    --white: #ffffff;
+    --success: #198754;
+    --danger: #dc3545;
+    --warning: #d28b00;
+    --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+}
+
+
+/* =====================================================
+   PAGE
+===================================================== */
+
+.user-dashboard {
+    min-height: calc(100vh - 160px);
+    background: var(--cream);
+    padding: 35px 20px 60px;
+}
+
+
+.user-dashboard-container {
+    width: 100%;
+    max-width: 1250px;
+    margin: 0 auto;
+}
+
+
+/* =====================================================
+   WELCOME
+===================================================== */
+
+.user-dashboard-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+
+    padding: 30px;
+    margin-bottom: 25px;
+
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+
+    box-shadow: var(--shadow);
+}
+
+
+.user-welcome-label {
+    display: inline-block;
+
+    margin-bottom: 7px;
+
+    color: var(--gold-deep);
+
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+
+.user-welcome-content h1 {
+    margin: 0 0 8px;
+
+    color: var(--navy);
+
+    font-size: 30px;
+    font-weight: 800;
+}
+
+
+.user-welcome-content p {
+    margin: 0;
+
+    color: var(--muted);
+
+    font-size: 15px;
+}
+
+
+.user-profile-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 12px 18px;
+
+    color: var(--white);
+    background: var(--navy);
+
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition: 0.25s ease;
+}
+
+
+.user-profile-button:hover {
+    color: var(--white);
+    background: var(--navy-deep);
+    transform: translateY(-2px);
+}
+
+
+/* =====================================================
+   STATISTICS
+===================================================== */
+
+.user-dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+
+    margin-bottom: 25px;
+}
+
+
+.user-stat-card {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    min-height: 115px;
+
+    padding: 20px;
+
+    background: var(--white);
+
+    border: 1px solid var(--border);
+    border-radius: 15px;
+
+    box-shadow: 0 7px 20px rgba(7, 21, 47, 0.07);
+
+    text-decoration: none;
+
+    transition: 0.25s ease;
+}
+
+
+.user-stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+}
+
+
+.user-stat-icon {
+    width: 52px;
+    height: 52px;
+
+    flex: 0 0 52px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 13px;
+
+    font-size: 21px;
+}
+
+
+.user-stat-icon.orders {
+    color: var(--navy);
+    background: rgba(7, 29, 73, 0.09);
+}
+
+
+.user-stat-icon.pending {
+    color: var(--warning);
+    background: rgba(210, 139, 0, 0.12);
+}
+
+
+.user-stat-icon.wallet {
+    color: var(--gold-deep);
+    background: rgba(212, 175, 55, 0.15);
+}
+
+
+.user-stat-icon.coins {
+    color: var(--gold-deep);
+    background: rgba(212, 175, 55, 0.2);
+}
+
+
+.user-stat-content {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+
+.user-stat-content span {
+    color: var(--muted);
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+.user-stat-content strong {
+    color: var(--navy);
+
+    font-size: 22px;
+    font-weight: 800;
+
+    white-space: nowrap;
+}
+
+
+.user-stat-arrow {
+    margin-left: auto;
+
+    color: #a0a0a0;
+
+    font-size: 13px;
+}
+
+
+/* =====================================================
+   MAIN GRID
+===================================================== */
+
+.user-dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+    gap: 22px;
+
+    margin-bottom: 25px;
+}
+
+
+.user-dashboard-card {
+    background: var(--white);
+
+    border: 1px solid var(--border);
+    border-radius: 18px;
+
+    box-shadow: 0 7px 20px rgba(7, 21, 47, 0.07);
+
+    overflow: hidden;
+}
+
+
+.user-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 22px 24px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+
+.user-card-label {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: var(--gold-deep);
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+
+
+.user-card-header h2 {
+    margin: 0;
+
+    color: var(--navy);
+
+    font-size: 20px;
+    font-weight: 800;
+}
+
+
+.user-view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--gold-deep);
+
+    font-size: 13px;
+    font-weight: 700;
+
+    text-decoration: none;
+}
+
+
+.user-view-all:hover {
+    color: var(--navy);
+}
+
+
+/* =====================================================
+   EMPTY
+===================================================== */
+
+.user-dashboard-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 45px 25px;
+
+    text-align: center;
+}
+
+
+.user-empty-icon {
+    width: 60px;
+    height: 60px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 15px;
+
+    color: var(--gold-deep);
+    background: rgba(212, 175, 55, 0.13);
+
+    border-radius: 50%;
+
+    font-size: 24px;
+}
+
+
+.user-dashboard-empty h3 {
+    margin: 0 0 7px;
+
+    color: var(--navy);
+
+    font-size: 17px;
+}
+
+
+.user-dashboard-empty p {
+    margin: 0 0 18px;
+
+    color: var(--muted);
+
+    font-size: 13px;
+}
+
+
+.user-empty-button {
+    padding: 10px 17px;
+
+    color: var(--white);
+    background: var(--navy);
+
+    border-radius: 8px;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    text-decoration: none;
+}
+
+
+/* =====================================================
+   ORDER LIST
+===================================================== */
+
+.user-order-list {
+    display: flex;
+    flex-direction: column;
+}
+
+
+.user-order-row {
+    display: grid;
+    grid-template-columns: 42px minmax(100px, 1fr) auto auto 15px;
+    align-items: center;
+    gap: 12px;
+
+    padding: 16px 24px;
+
+    color: inherit;
+
+    border-bottom: 1px solid #f0eee7;
+
+    text-decoration: none;
+
+    transition: 0.2s ease;
+}
+
+
+.user-order-row:last-child {
+    border-bottom: 0;
+}
+
+
+.user-order-row:hover {
+    background: #fcfbf7;
+}
+
+
+.user-order-icon {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--navy);
+    background: rgba(7, 29, 73, 0.08);
+
+    border-radius: 10px;
+}
+
+
+.user-order-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+
+.user-order-info strong {
+    color: var(--navy);
+
+    font-size: 13px;
+}
+
+
+.user-order-info span {
+    color: var(--muted);
+
+    font-size: 11px;
+}
+
+
+.user-order-price strong {
+    color: var(--text);
+
+    font-size: 13px;
+}
+
+
+.user-order-status {
+    padding: 5px 9px;
+
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+
+.user-order-status.delivered {
+    color: var(--success);
+    background: rgba(25, 135, 84, 0.1);
+}
+
+
+.user-order-status.cancelled {
+    color: var(--danger);
+    background: rgba(220, 53, 69, 0.1);
+}
+
+
+.user-order-status.pending,
+.user-order-status.processing {
+    color: var(--warning);
+    background: rgba(210, 139, 0, 0.1);
+}
+
+
+.user-order-status.shipped {
+    color: var(--navy);
+    background: rgba(7, 29, 73, 0.08);
+}
+
+
+.user-order-row > i {
+    color: #aaa;
+    font-size: 11px;
+}
+
+
+/* =====================================================
+   QUICK ACTIONS
+===================================================== */
+
+.user-quick-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+
+    padding: 22px;
+}
+
+
+.user-quick-action {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 13px;
+
+    color: var(--text);
+
+    background: #fcfbf7;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition: 0.2s ease;
+}
+
+
+.user-quick-action:hover {
+    color: var(--navy);
+
+    border-color: var(--gold);
+
+    transform: translateY(-2px);
+}
+
+
+.user-quick-action > div,
+.notification-action-icon {
+    position: relative;
+
+    width: 34px;
+    height: 34px;
+
+    flex: 0 0 34px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--gold-deep);
+    background: rgba(212, 175, 55, 0.13);
+
+    border-radius: 8px;
+}
+
+
+.notification-action-icon span {
+    position: absolute;
+
+    top: -5px;
+    right: -5px;
+
+    min-width: 16px;
+    height: 16px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 2px 4px;
+
+    color: var(--white);
+    background: var(--danger);
+
+    border-radius: 20px;
+
+    font-size: 8px;
+}
+
+
+/* =====================================================
+   REWARDS
+===================================================== */
+
+.user-rewards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+
+.user-reward-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    padding: 20px;
+
+    color: inherit;
+    background: var(--white);
+
+    border: 1px solid var(--border);
+    border-radius: 15px;
+
+    box-shadow: 0 7px 20px rgba(7, 21, 47, 0.07);
+
+    text-decoration: none;
+
+    transition: 0.25s ease;
+}
+
+
+.user-reward-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+}
+
+
+.user-reward-icon {
+    width: 48px;
+    height: 48px;
+
+    flex: 0 0 48px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: var(--gold-deep);
+    background: rgba(212, 175, 55, 0.13);
+
+    border-radius: 12px;
+
+    font-size: 20px;
+}
+
+
+.user-reward-card > div:nth-child(2) {
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+
+.user-reward-card span {
+    color: var(--muted);
+
+    font-size: 11px;
+    font-weight: 600;
+}
+
+
+.user-reward-card strong {
+    color: var(--navy);
+
+    font-size: 19px;
+    font-weight: 800;
+}
+
+
+.user-reward-card small {
+    color: #888;
+
+    font-size: 10px;
+}
+
+
+.user-reward-card > i {
+    margin-left: auto;
+
+    color: #aaa;
+
+    font-size: 14px;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1050px) {
+
+    .user-dashboard-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .user-dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+@media (max-width: 800px) {
+
+    .user-rewards-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .user-dashboard {
+        padding: 20px 12px 40px;
+    }
+
+
+    .user-dashboard-welcome {
+        flex-direction: column;
+        align-items: flex-start;
+
+        padding: 22px;
+    }
+
+
+    .user-welcome-content h1 {
+        font-size: 24px;
+    }
+
+
+    .user-profile-button {
+        width: 100%;
+    }
+
+
+    .user-dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+
+
+    .user-card-header {
+        padding: 18px;
+    }
+
+
+    .user-order-row {
+        grid-template-columns: 38px 1fr auto;
+        gap: 9px;
+
+        padding: 14px 16px;
+    }
+
+
+    .user-order-price {
+        display: none;
+    }
+
+
+    .user-order-status {
+        grid-column: 2;
+        justify-self: start;
+    }
+
+
+    .user-order-row > i {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+    }
+
+
+    .user-quick-actions {
+        padding: 16px;
+    }
+
+
+    .user-reward-card {
+        padding: 17px;
+    }
+
+}
+
+
+@media (max-width: 400px) {
+
+    .user-welcome-content h1 {
+        font-size: 21px;
+    }
+
+
+    .user-stat-card {
+        padding: 16px;
+    }
+
+
+    .user-quick-actions {
+        grid-template-columns: 1fr;
+    }
+
+}

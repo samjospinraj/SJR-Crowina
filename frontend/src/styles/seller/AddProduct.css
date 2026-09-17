@@ -1,0 +1,600 @@
+:root {
+  --navy: #071d49;
+  --navy-deep: #07152f;
+  --gold: #d4af37;
+  --gold-deep: #8c6818;
+  --cream: #f8f6ef;
+  --text: #17233c;
+  --muted: #666666;
+  --border: #e6e2d6;
+  --white: #ffffff;
+  --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+}
+
+
+/* =========================================================
+   PAGE
+========================================================= */
+
+.add-product-page {
+  min-height: 100vh;
+  padding: 28px;
+  background: var(--cream);
+  color: var(--text);
+}
+
+
+/* =========================================================
+   FORM
+========================================================= */
+
+.add-product-form {
+  width: min(1500px, 100%);
+  margin: 24px auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+
+/* =========================================================
+   COMMON SECTION
+========================================================= */
+
+.add-product-section {
+  width: 100%;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+
+/* =========================================================
+   SECTION HEADER
+========================================================= */
+
+.add-product-section-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 24px;
+  background: linear-gradient(
+    135deg,
+    var(--navy),
+    var(--navy-deep)
+  );
+  color: var(--white);
+}
+
+
+.add-product-section-number {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 12px;
+
+  background: var(--gold);
+  color: var(--navy-deep);
+
+  font-size: 17px;
+  font-weight: 800;
+}
+
+
+.add-product-section-title {
+  margin: 0;
+
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+
+.add-product-section-subtitle {
+  margin: 4px 0 0;
+
+  color: rgba(255, 255, 255, 0.72);
+
+  font-size: 13px;
+}
+
+
+/* =========================================================
+   SECTION BODY
+========================================================= */
+
+.add-product-section-body {
+  padding: 26px;
+}
+
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+
+.add-product-actions {
+  position: sticky;
+  bottom: 0;
+
+  z-index: 20;
+
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 14px;
+
+  padding: 18px 22px;
+
+  background: rgba(255, 255, 255, 0.96);
+
+  border: 1px solid var(--border);
+
+  border-radius: 18px 18px 0 0;
+
+  box-shadow: 0 -10px 30px rgba(7, 21, 47, 0.08);
+
+  backdrop-filter: blur(10px);
+}
+
+
+/* =========================================================
+   CANCEL
+========================================================= */
+
+.cancel-product-btn,
+.submit-product-btn {
+  min-height: 48px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  padding: 0 22px;
+
+  border-radius: 10px;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+
+.cancel-product-btn {
+  background: var(--white);
+  color: var(--navy);
+
+  border: 1px solid var(--border);
+}
+
+
+.cancel-product-btn:hover:not(:disabled) {
+  border-color: var(--navy);
+  background: #f7f8fb;
+  transform: translateY(-1px);
+}
+
+
+.submit-product-btn {
+  border: 1px solid var(--navy);
+
+  background: var(--navy);
+  color: var(--white);
+}
+
+
+.submit-product-btn:hover:not(:disabled) {
+  background: var(--navy-deep);
+
+  box-shadow:
+    0 8px 20px rgba(7, 29, 73, 0.22);
+
+  transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   DISABLED
+========================================================= */
+
+.cancel-product-btn:disabled,
+.submit-product-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+
+/* =========================================================
+   SPINNER
+========================================================= */
+
+.product-spinner {
+  width: 17px;
+  height: 17px;
+
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: var(--gold);
+
+  border-radius: 50%;
+
+  animation: productSpinner 0.75s linear infinite;
+}
+
+
+@keyframes productSpinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =========================================================
+   COMMON INPUT
+========================================================= */
+
+.add-product-page input,
+.add-product-page select,
+.add-product-page textarea {
+  font-family: inherit;
+}
+
+
+/* =========================================================
+   ERROR
+========================================================= */
+
+.product-field-error {
+  margin-top: 6px;
+
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  color: #c62828;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+
+.product-field-error i {
+  font-size: 13px;
+}
+
+
+/* =========================================================
+   INVALID FIELD
+========================================================= */
+
+.product-input-error,
+.add-product-page
+  input[aria-invalid="true"],
+.add-product-page
+  select[aria-invalid="true"],
+.add-product-page
+  textarea[aria-invalid="true"] {
+  border-color: #c62828 !important;
+
+  box-shadow:
+    0 0 0 3px rgba(198, 40, 40, 0.08);
+}
+
+
+/* =========================================================
+   REQUIRED STAR
+========================================================= */
+
+.required-star {
+  color: #c62828;
+  margin-left: 3px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 1200px) {
+  .add-product-page {
+    padding: 22px;
+  }
+
+  .add-product-section-body {
+    padding: 22px;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .add-product-page {
+    padding: 14px;
+  }
+
+  .add-product-form {
+    margin-top: 16px;
+    gap: 16px;
+  }
+
+  .add-product-section-header {
+    padding: 16px;
+  }
+
+  .add-product-section-body {
+    padding: 16px;
+  }
+
+  .add-product-actions {
+    position: static;
+
+    flex-direction: column-reverse;
+
+    align-items: stretch;
+
+    border-radius: 14px;
+  }
+
+  .cancel-product-btn,
+  .submit-product-btn {
+    width: 100%;
+  }
+}
+
+
+@media (max-width: 480px) {
+  .add-product-page {
+    padding: 10px;
+  }
+
+  .add-product-section-title {
+    font-size: 16px;
+  }
+
+  .add-product-section-number {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+    font-size: 14px;
+  }
+}
+
+
+/* =========================================================
+   SAVED / HIDDEN PRODUCT SECTIONS
+========================================================= */
+
+.product-section-hidden {
+  display: none;
+}
+
+
+/* =========================================================
+   FORM ACTIONS
+========================================================= */
+
+.add-product-actions {
+  width: 100%;
+  margin-top: 28px;
+  padding: 20px 24px;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+
+  box-sizing: border-box;
+
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+
+  box-shadow: var(--shadow);
+}
+
+
+/* =========================================================
+   COMMON BUTTON
+========================================================= */
+
+.cancel-product-btn,
+.submit-product-btn,
+.edit-product-btn {
+  min-height: 48px;
+  padding: 0 22px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  border-radius: 11px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+
+/* =========================================================
+   CANCEL
+========================================================= */
+
+.cancel-product-btn {
+  min-width: 120px;
+
+  background: var(--white);
+  color: var(--danger);
+
+  border: 1px solid #e4c4c4;
+}
+
+.cancel-product-btn:hover:not(:disabled) {
+  background: var(--danger-bg);
+  border-color: var(--danger);
+
+  transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   SAVE
+========================================================= */
+
+.submit-product-btn {
+  min-width: 175px;
+
+  background: var(--navy);
+  color: var(--white);
+
+  border: 1px solid var(--navy);
+
+  box-shadow:
+    0 6px 16px rgba(7, 29, 73, 0.16);
+}
+
+.submit-product-btn:hover:not(:disabled) {
+  background: var(--navy-deep);
+
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 8px 20px rgba(7, 29, 73, 0.22);
+}
+
+.submit-product-btn i {
+  color: var(--gold);
+}
+
+
+/* =========================================================
+   EDIT
+========================================================= */
+
+.edit-product-btn {
+  min-width: 175px;
+
+  background: var(--gold);
+  color: var(--navy-deep);
+
+  border: 1px solid var(--gold);
+
+  box-shadow:
+    0 6px 16px rgba(212, 175, 55, 0.18);
+}
+
+.edit-product-btn:hover:not(:disabled) {
+  background: var(--gold-deep);
+  color: var(--white);
+
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 8px 20px rgba(140, 104, 24, 0.22);
+}
+
+.edit-product-btn i {
+  font-size: 15px;
+}
+
+
+/* =========================================================
+   DISABLED
+========================================================= */
+
+.cancel-product-btn:disabled,
+.submit-product-btn:disabled,
+.edit-product-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+
+/* =========================================================
+   SPINNER
+========================================================= */
+
+.product-spinner {
+  width: 16px;
+  height: 16px;
+
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: var(--white);
+
+  border-radius: 50%;
+
+  animation:
+    productSpin 0.7s linear infinite;
+}
+
+@keyframes productSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 700px) {
+
+  .add-product-actions {
+    padding: 16px;
+
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cancel-product-btn,
+  .submit-product-btn,
+  .edit-product-btn {
+    width: 100%;
+  }
+}
+
+
+@media (max-width: 480px) {
+
+  .add-product-actions {
+    margin-top: 20px;
+    padding: 14px;
+
+    border-radius: 12px;
+  }
+
+  .cancel-product-btn,
+  .submit-product-btn,
+  .edit-product-btn {
+    min-height: 46px;
+    font-size: 12px;
+  }
+}

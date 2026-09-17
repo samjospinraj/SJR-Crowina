@@ -1,0 +1,243 @@
+/* =========================================================
+   SJR CROWNIA
+   SELLER DASHBOARD
+   NAVY / GOLD / CREAM
+   FULL RESPONSIVE
+========================================================= */
+
+:root {
+  --navy: #071d49;
+  --navy-deep: #07152f;
+
+  --gold: #d4af37;
+  --gold-deep: #8c6818;
+
+  --cream: #f8f6ef;
+
+  --text: #17233c;
+  --muted: #666666;
+
+  --border: #e6e2d6;
+
+  --white: #ffffff;
+
+  --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+
+  --seller-sidebar-width: 280px;
+  --seller-header-height: 76px;
+
+  --dashboard-max-width: 1800px;
+}
+
+/* =========================================================
+   GLOBAL DASHBOARD BOX SIZING
+========================================================= */
+
+.seller-dashboard,
+.seller-dashboard *,
+.seller-dashboard *::before,
+.seller-dashboard *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   MAIN DASHBOARD
+========================================================= */
+
+.seller-dashboard {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+
+  margin: 0;
+  padding: 0;
+
+  background: var(--cream);
+
+  color: var(--text);
+
+  overflow-x: hidden;
+}
+
+/* =========================================================
+   DASHBOARD CONTAINER
+========================================================= */
+
+.seller-dashboard-container {
+  width: 100%;
+  max-width: var(--dashboard-max-width);
+
+  margin: 0 auto;
+
+  min-width: 0;
+
+  padding: 0;
+}
+
+/* =========================================================
+   REMOVE UNWANTED FIRST / LAST MARGINS
+========================================================= */
+
+.seller-dashboard h1,
+.seller-dashboard h2,
+.seller-dashboard h3,
+.seller-dashboard h4,
+.seller-dashboard h5,
+.seller-dashboard h6,
+.seller-dashboard p {
+  max-width: 100%;
+}
+
+/* =========================================================
+   RESPONSIVE - LARGE DESKTOP
+   1440px+
+========================================================= */
+
+@media (min-width: 1440px) {
+  .seller-dashboard-container {
+    padding: 0;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE - DESKTOP
+   1200px - 1439px
+========================================================= */
+
+@media (min-width: 1200px) and (max-width: 1439px) {
+  .seller-dashboard-container {
+    padding: 0;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE - LAPTOP
+   992px - 1199px
+========================================================= */
+
+@media (min-width: 992px) and (max-width: 1199px) {
+  .seller-dashboard-container {
+    padding: 0;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE - TABLET
+   768px - 991px
+========================================================= */
+
+@media (min-width: 768px) and (max-width: 991px) {
+  .seller-dashboard {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .seller-dashboard-container {
+    width: 100%;
+    padding: 0;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE - MOBILE
+   576px - 767px
+========================================================= */
+
+@media (min-width: 576px) and (max-width: 767px) {
+  .seller-dashboard {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .seller-dashboard-container {
+    width: 100%;
+    padding: 0;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE - SMALL MOBILE
+   480px - 575px
+========================================================= */
+
+@media (min-width: 480px) and (max-width: 575px) {
+  .seller-dashboard {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .seller-dashboard-container {
+    width: 100%;
+    padding: 0;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE - VERY SMALL MOBILE
+   BELOW 480px
+========================================================= */
+
+@media (max-width: 479px) {
+  .seller-dashboard {
+    width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
+  }
+
+  .seller-dashboard-container {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+  }
+}
+
+/* =========================================================
+   VERY SMALL DEVICES
+   BELOW 360px
+========================================================= */
+
+@media (max-width: 359px) {
+  .seller-dashboard {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .seller-dashboard-container {
+    width: 100%;
+    padding: 0;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+.seller-dashboard button,
+.seller-dashboard a,
+.seller-dashboard select,
+.seller-dashboard input {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.seller-dashboard button:focus-visible,
+.seller-dashboard a:focus-visible,
+.seller-dashboard select:focus-visible,
+.seller-dashboard input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   REDUCE MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .seller-dashboard *,
+  .seller-dashboard *::before,
+  .seller-dashboard *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

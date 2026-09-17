@@ -1,0 +1,141 @@
+/* ============================================================
+   SJR CROWNIA • EMPTY WISHLIST
+============================================================ */
+
+.empty-wishlist {
+    width: 100%;
+    min-height: 420px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 50px 20px;
+
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+
+    text-align: center;
+    box-sizing: border-box;
+}
+
+/* ============================================================
+   ICON
+============================================================ */
+
+.empty-wishlist__icon {
+    width: 90px;
+    height: 90px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 22px;
+
+    border-radius: 50%;
+
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+
+    font-size: 42px;
+}
+
+/* ============================================================
+   TITLE
+============================================================ */
+
+.empty-wishlist__title {
+    margin: 0 0 10px;
+
+    color: #111827;
+
+    font-size: 28px;
+    font-weight: 800;
+}
+
+/* ============================================================
+   DESCRIPTION
+============================================================ */
+
+.empty-wishlist__text {
+    max-width: 420px;
+
+    margin: 0 0 26px;
+
+    color: #6b7280;
+
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* ============================================================
+   BUTTON
+============================================================ */
+
+.empty-wishlist__button {
+    min-height: 46px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 0 24px;
+
+    border-radius: 10px;
+
+    background: #111827;
+    color: #ffffff;
+
+    text-decoration: none;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    transition: all 0.25s ease;
+}
+
+.empty-wishlist__button:hover {
+    background: #000000;
+
+    transform: translateY(-2px);
+}
+
+.empty-wishlist__button i {
+    font-size: 16px;
+}
+
+/* ============================================================
+   MOBILE
+============================================================ */
+
+@media (max-width: 600px) {
+    .empty-wishlist {
+        min-height: 340px;
+        padding: 40px 16px;
+        border-radius: 14px;
+    }
+
+    .empty-wishlist__icon {
+        width: 74px;
+        height: 74px;
+        font-size: 34px;
+    }
+
+    .empty-wishlist__title {
+        font-size: 23px;
+    }
+
+    .empty-wishlist__text {
+        font-size: 13px;
+    }
+
+    .empty-wishlist__button {
+        min-height: 42px;
+        padding: 0 20px;
+        font-size: 13px;
+    }
+}

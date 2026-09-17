@@ -1,0 +1,978 @@
+:root {
+  --navy: #071d49;
+  --navy-deep: #07152f;
+  --gold: #d4af37;
+  --gold-deep: #8c6818;
+  --cream: #f8f6ef;
+  --text: #17233c;
+  --muted: #666666;
+  --border: #e6e2d6;
+  --white: #ffffff;
+
+  --danger: #b42318;
+  --danger-bg: #fff4f2;
+  --danger-border: #f3b7b0;
+
+  --success: #146c43;
+  --success-bg: #f1faf5;
+  --success-border: #b7dfc7;
+
+  --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+}
+
+/* =========================================================
+   MAIN SECTION
+========================================================= */
+
+.product-specifications-section {
+  width: 100%;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  color: var(--text);
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.product-specifications-section
+  .product-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 28px 30px;
+  background: linear-gradient(
+    135deg,
+    var(--navy-deep),
+    var(--navy)
+  );
+  color: var(--white);
+}
+
+.product-section-heading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.product-section-number {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gold);
+  color: var(--navy-deep);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.product-section-label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.product-section-heading h2 {
+  margin: 0;
+  color: var(--white);
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.product-section-heading p {
+  margin: 7px 0 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 720px;
+}
+
+/* =========================================================
+   HEADER ACTIONS
+========================================================= */
+
+.spec-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.spec-total-badge {
+  min-width: 110px;
+  padding: 10px 14px;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.spec-total-badge i {
+  color: var(--gold);
+  font-size: 17px;
+}
+
+.spec-total-badge span {
+  color: var(--white);
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.spec-total-badge small {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   SAVE BUTTON
+========================================================= */
+
+.spec-save-btn,
+.spec-bottom-save-btn {
+  border: 1px solid var(--gold);
+  background: var(--gold);
+  color: var(--navy-deep);
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.spec-save-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spec-save-btn:hover,
+.spec-bottom-save-btn:hover {
+  background: #e4c24f;
+  border-color: #e4c24f;
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   EDIT BUTTON
+========================================================= */
+
+.spec-edit-btn {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.spec-edit-btn:hover {
+  background: var(--gold);
+  color: var(--navy-deep);
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   SAVED STATUS
+========================================================= */
+
+.spec-saved-status {
+  margin: 22px 30px 0;
+  padding: 16px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--success-border);
+  border-radius: 12px;
+  background: var(--success-bg);
+}
+
+.spec-saved-icon {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--success);
+  color: var(--white);
+}
+
+.spec-saved-status strong {
+  color: var(--navy);
+  font-size: 14px;
+}
+
+.spec-saved-status p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.spec-saved-status button {
+  margin-left: auto;
+  border: 1px solid var(--navy);
+  border-radius: 8px;
+  background: var(--navy);
+  color: var(--white);
+  padding: 9px 13px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.spec-saved-status button:hover {
+  background: var(--navy-deep);
+}
+
+/* =========================================================
+   AUTOMATIC VALIDATION
+========================================================= */
+
+.spec-validation-box {
+  margin: 24px 30px 0;
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  border-radius: 13px;
+  background: linear-gradient(
+    135deg,
+    #fffdf5,
+    #f8f6ef
+  );
+}
+
+.spec-validation-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 11px;
+  background: var(--navy);
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.spec-validation-content {
+  flex: 1;
+}
+
+.spec-validation-content strong {
+  display: block;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.spec-validation-content p {
+  margin: 5px 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.spec-validation-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.spec-validation-rules span {
+  padding: 6px 9px;
+  border-radius: 7px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.spec-validation-rules i {
+  margin-right: 5px;
+  color: var(--gold-deep);
+}
+
+/* =========================================================
+   INFO BOX
+========================================================= */
+
+.spec-info-box {
+  margin: 24px 30px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
+  border-radius: 12px;
+}
+
+.spec-info-icon {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--navy);
+  color: var(--gold);
+}
+
+.spec-info-box strong {
+  color: var(--navy);
+  font-size: 14px;
+}
+
+.spec-info-box p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   GROUP WRAPPER
+========================================================= */
+
+.spec-group-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 0 30px;
+}
+
+/* =========================================================
+   GROUP
+========================================================= */
+
+.spec-group {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--white);
+}
+
+.spec-group-header {
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: var(--cream);
+  border-bottom: 1px solid var(--border);
+}
+
+.spec-group-title {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.spec-group-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.spec-group-title h3 {
+  margin: 0;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.spec-group-title p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   ADD BUTTON
+========================================================= */
+
+.spec-add-btn,
+.spec-add-inline {
+  border: 1px solid var(--navy);
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.spec-add-btn {
+  padding: 9px 14px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+}
+
+.spec-add-btn:hover,
+.spec-add-inline:hover {
+  background: var(--navy-deep);
+}
+
+/* =========================================================
+   REQUIRED NOTE
+========================================================= */
+
+.spec-required-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 20px;
+  background: #fffdf7;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.spec-required-note strong {
+  color: var(--gold-deep);
+  font-size: 14px;
+}
+
+.spec-required-note span:last-child {
+  color: var(--navy);
+  font-weight: 700;
+}
+
+/* =========================================================
+   ROW LIST
+========================================================= */
+
+.spec-row-list {
+  padding: 15px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.spec-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) minmax(0, 1fr) 42px;
+  gap: 12px;
+  align-items: start;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--white);
+  transition: 0.2s ease;
+}
+
+.spec-row:hover {
+  border-color: rgba(212, 175, 55, 0.65);
+  box-shadow: 0 5px 16px rgba(7, 21, 47, 0.06);
+}
+
+.spec-row.has-validation-error {
+  border-color: var(--danger-border);
+  background: #fffafa;
+}
+
+/* =========================================================
+   INDEX
+========================================================= */
+
+.spec-index {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--navy);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+/* =========================================================
+   INPUT
+========================================================= */
+
+.spec-input {
+  min-width: 0;
+}
+
+.spec-input label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.spec-input label small {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.spec-required {
+  color: var(--gold-deep);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.spec-input input {
+  width: 100%;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  color: var(--text);
+  background: var(--white);
+  font-size: 12px;
+  transition: 0.2s ease;
+}
+
+.spec-input input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+}
+
+.spec-input input::placeholder {
+  color: #999;
+}
+
+/* =========================================================
+   READ ONLY
+========================================================= */
+
+.spec-readonly-value {
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 10px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* =========================================================
+   ERROR INPUT
+========================================================= */
+
+.spec-input input.input-error {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+
+.spec-input input.input-error:focus {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.1);
+}
+
+/* =========================================================
+   VALIDATION ERROR
+========================================================= */
+
+.spec-error {
+  margin-top: 5px;
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  color: var(--danger);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.spec-error i {
+  margin-top: 1px;
+}
+
+/* =========================================================
+   REMOVE
+========================================================= */
+
+.spec-remove-btn {
+  width: 38px;
+  height: 38px;
+  margin-top: 22px;
+  border: 1px solid #ead2cf;
+  border-radius: 8px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.spec-remove-btn:hover {
+  background: var(--danger);
+  color: var(--white);
+  border-color: var(--danger);
+}
+
+/* =========================================================
+   EMPTY
+========================================================= */
+
+.spec-empty {
+  padding: 34px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.spec-empty-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 10px;
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.spec-empty strong {
+  display: block;
+  color: var(--navy);
+  font-size: 13px;
+}
+
+.spec-empty p {
+  margin: 5px 0 12px;
+  font-size: 11px;
+}
+
+.spec-add-inline {
+  padding: 9px 13px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+}
+
+/* =========================================================
+   GROUP FOOTER
+========================================================= */
+
+.spec-group-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fcfbf7;
+}
+
+.spec-group-footer span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--success);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.spec-group-footer span i {
+  color: var(--gold-deep);
+}
+
+.spec-group-footer button {
+  border: 0;
+  background: transparent;
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.spec-group-footer button:hover {
+  color: var(--gold-deep);
+}
+
+/* =========================================================
+   BOTTOM NOTE
+========================================================= */
+
+.spec-bottom-note {
+  margin: 22px 30px;
+  padding: 18px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 12px;
+  background: var(--cream);
+}
+
+.spec-bottom-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.spec-bottom-note strong {
+  color: var(--navy);
+  font-size: 13px;
+}
+
+.spec-bottom-note p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   BOTTOM ACTIONS
+========================================================= */
+
+.spec-bottom-actions {
+  padding: 18px 30px 28px;
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid var(--border);
+  background: #fcfbf7;
+}
+
+.spec-bottom-save-btn,
+.spec-bottom-edit-btn {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.spec-bottom-edit-btn {
+  border: 1px solid var(--navy);
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.spec-bottom-edit-btn:hover {
+  background: var(--navy-deep);
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 900px) {
+  .product-specifications-section
+    .product-section-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .spec-header-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .spec-row {
+    grid-template-columns: 38px 1fr 42px;
+  }
+
+  .spec-row .spec-input:nth-child(3) {
+    grid-column: 2 / 4;
+  }
+}
+
+@media (max-width: 650px) {
+  .product-specifications-section
+    .product-section-header {
+    padding: 22px 18px;
+  }
+
+  .product-section-heading {
+    align-items: flex-start;
+  }
+
+  .product-section-heading h2 {
+    font-size: 20px;
+  }
+
+  .spec-header-actions {
+    flex-wrap: wrap;
+  }
+
+  .spec-total-badge {
+    flex: 1;
+  }
+
+  .spec-save-btn,
+  .spec-edit-btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .spec-validation-box,
+  .spec-info-box {
+    margin-left: 18px;
+    margin-right: 18px;
+  }
+
+  .spec-group-wrapper {
+    padding: 0 18px;
+  }
+
+  .spec-bottom-note {
+    margin-left: 18px;
+    margin-right: 18px;
+  }
+
+  .spec-bottom-actions {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .spec-group-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .spec-add-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .spec-row {
+    grid-template-columns: 36px 1fr 40px;
+  }
+
+  .spec-row .spec-input {
+    grid-column: 2 / 4;
+  }
+
+  .spec-row .spec-remove-btn {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .spec-index {
+    grid-row: 1;
+  }
+
+  .spec-saved-status {
+    margin-left: 18px;
+    margin-right: 18px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .spec-saved-status button {
+    width: 100%;
+    margin-left: 0;
+    justify-content: center;
+  }
+
+  .spec-validation-rules {
+    flex-direction: column;
+  }
+
+  .spec-required-note {
+    gap: 8px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 450px) {
+  .product-section-heading {
+    flex-direction: column;
+  }
+
+  .spec-header-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .spec-total-badge,
+  .spec-save-btn,
+  .spec-edit-btn {
+    width: 100%;
+  }
+
+  .spec-group-title {
+    align-items: flex-start;
+  }
+
+  .spec-row-list {
+    padding: 12px;
+  }
+
+  .spec-row {
+    padding: 10px;
+  }
+
+  .spec-bottom-save-btn,
+  .spec-bottom-edit-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

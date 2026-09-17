@@ -1,0 +1,270 @@
+/* =====================================================
+   WISHLIST BUTTON
+===================================================== */
+
+.wishlist-button {
+    --wishlist-size: 42px;
+
+    width: var(--wishlist-size);
+    height: var(--wishlist-size);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+    margin: 0;
+
+    border: none;
+    border-radius: 50%;
+
+    background: rgba(255, 255, 255, 0.95);
+
+    color: #777;
+
+    cursor: pointer;
+
+    position: relative;
+    z-index: 10;
+
+    font-size: 20px;
+    line-height: 1;
+
+    box-shadow:
+        0 3px 10px rgba(0, 0, 0, 0.12);
+
+    transition:
+        color 0.25s ease,
+        background 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+
+/* =====================================================
+   ICON
+===================================================== */
+
+.wishlist-button i {
+    display: block;
+
+    line-height: 1;
+
+    transition:
+        transform 0.25s ease,
+        color 0.25s ease;
+}
+
+
+/* =====================================================
+   HOVER
+===================================================== */
+
+.wishlist-button:hover {
+    color: #e63946;
+
+    background: #ffffff;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.16);
+}
+
+
+.wishlist-button:hover i {
+    transform: scale(1.12);
+}
+
+
+/* =====================================================
+   ACTIVE / WISHLISTED
+===================================================== */
+
+.wishlist-button.active {
+    color: #e63946;
+
+    background: #fff;
+
+    box-shadow:
+        0 4px 14px rgba(230, 57, 70, 0.20);
+}
+
+
+.wishlist-button.active i {
+    color: #e63946;
+}
+
+
+/* =====================================================
+   ACTIVE HOVER
+===================================================== */
+
+.wishlist-button.active:hover {
+    color: #d62839;
+
+    background: #fff5f6;
+
+    box-shadow:
+        0 6px 18px rgba(230, 57, 70, 0.28);
+}
+
+
+.wishlist-button.active:hover i {
+    color: #d62839;
+
+    transform: scale(1.12);
+}
+
+
+/* =====================================================
+   BOUNCE ANIMATION
+===================================================== */
+
+.wishlist-button.wishlist-bounce {
+    animation: wishlistBounce 450ms ease;
+}
+
+
+@keyframes wishlistBounce {
+
+    0% {
+        transform: scale(1);
+    }
+
+    25% {
+        transform: scale(0.82);
+    }
+
+    50% {
+        transform: scale(1.18);
+    }
+
+    70% {
+        transform: scale(0.94);
+    }
+
+    85% {
+        transform: scale(1.06);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+
+/* =====================================================
+   PRODUCT CARD POSITION
+===================================================== */
+
+.product-card-wishlist {
+    position: absolute;
+
+    top: 12px;
+    right: 12px;
+}
+
+
+/* =====================================================
+   FOCUS
+===================================================== */
+
+.wishlist-button:focus {
+    outline: none;
+}
+
+
+.wishlist-button:focus-visible {
+    outline: 3px solid rgba(230, 57, 70, 0.30);
+
+    outline-offset: 3px;
+}
+
+
+/* =====================================================
+   ACTIVE CLICK
+===================================================== */
+
+.wishlist-button:active {
+    transform: scale(0.92);
+}
+
+
+/* =====================================================
+   DISABLED
+===================================================== */
+
+.wishlist-button:disabled {
+    opacity: 0.55;
+
+    cursor: not-allowed;
+
+    pointer-events: none;
+}
+
+
+/* =====================================================
+   SMALL PRODUCT CARDS
+===================================================== */
+
+.product-card .wishlist-button {
+    --wishlist-size: 40px;
+
+    font-size: 19px;
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 768px) {
+
+    .wishlist-button {
+        --wishlist-size: 40px;
+
+        font-size: 19px;
+    }
+
+    .product-card-wishlist {
+        top: 10px;
+        right: 10px;
+    }
+}
+
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 480px) {
+
+    .wishlist-button {
+        --wishlist-size: 38px;
+
+        font-size: 18px;
+    }
+
+    .product-card-wishlist {
+        top: 8px;
+        right: 8px;
+    }
+}
+
+
+/* =====================================================
+   REDUCED MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .wishlist-button,
+    .wishlist-button i {
+        transition: none;
+    }
+
+    .wishlist-button.wishlist-bounce {
+        animation: none;
+    }
+}

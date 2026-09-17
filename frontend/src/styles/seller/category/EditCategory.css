@@ -1,0 +1,563 @@
+/* =========================================================
+   EDIT CATEGORY PAGE
+========================================================= */
+
+.edit-category-page {
+  width: 100%;
+  min-height: 100%;
+  padding: 32px;
+  background: #f7f8fb;
+  color: #17233c;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.edit-category-header {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto 24px;
+
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.edit-category-eyebrow {
+  display: inline-block;
+  margin-bottom: 8px;
+
+  color: #8c6818;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.edit-category-header h1 {
+  margin: 0;
+
+  color: #071d49;
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 800;
+}
+
+.edit-category-header p {
+  margin: 10px 0 0;
+
+  color: #666;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.edit-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  min-height: 42px;
+  padding: 0 16px;
+
+  border: 1px solid #dfe3ea;
+  border-radius: 10px;
+
+  background: #fff;
+  color: #071d49;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.edit-back-button:hover {
+  border-color: #d4af37;
+  color: #8c6818;
+  transform: translateX(-2px);
+}
+
+
+/* =========================================================
+   FORM
+========================================================= */
+
+.edit-category-form {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+
+/* =========================================================
+   FORM CARD
+========================================================= */
+
+.edit-form-card {
+  margin-bottom: 20px;
+  padding: 26px;
+
+  border: 1px solid #e5e8ee;
+  border-radius: 16px;
+
+  background: #fff;
+
+  box-shadow:
+    0 8px 25px rgba(7, 29, 73, 0.05);
+}
+
+.edit-form-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding-bottom: 20px;
+  margin-bottom: 22px;
+
+  border-bottom: 1px solid #edf0f4;
+}
+
+.edit-form-icon {
+  width: 46px;
+  height: 46px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 12px;
+
+  background: #f8f3df;
+  color: #8c6818;
+
+  font-size: 20px;
+}
+
+.edit-form-card-header span {
+  display: block;
+
+  margin-bottom: 4px;
+
+  color: #8c6818;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.edit-form-card-header h2 {
+  margin: 0;
+
+  color: #071d49;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   GRID
+========================================================= */
+
+.edit-form-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 20px;
+}
+
+
+/* =========================================================
+   FIELD
+========================================================= */
+
+.edit-field {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.edit-field:last-child {
+  margin-bottom: 0;
+}
+
+.edit-field label {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: #17233c;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.edit-field label span {
+  margin-left: 4px;
+  color: #c62828;
+}
+
+.edit-field input,
+.edit-field textarea {
+  width: 100%;
+
+  border: 1px solid #dfe3ea;
+  border-radius: 10px;
+
+  background: #fff;
+  color: #17233c;
+
+  font-family: inherit;
+  font-size: 14px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.edit-field input {
+  height: 48px;
+  padding: 0 14px;
+}
+
+.edit-field textarea {
+  min-height: 140px;
+  padding: 13px 14px;
+
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.edit-field input:focus,
+.edit-field textarea:focus {
+  border-color: #d4af37;
+
+  box-shadow:
+    0 0 0 3px rgba(212, 175, 55, 0.12);
+}
+
+.edit-field input::placeholder,
+.edit-field textarea::placeholder {
+  color: #9aa1ad;
+}
+
+.edit-field small {
+  display: block;
+  margin-top: 7px;
+
+  color: #858b96;
+  font-size: 12px;
+}
+
+
+/* =========================================================
+   IMAGE
+========================================================= */
+
+.edit-image-section {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.edit-image-preview {
+  width: 150px;
+  height: 150px;
+
+  flex: 0 0 150px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+
+  border: 1px dashed #cfd5de;
+  border-radius: 14px;
+
+  background: #f7f8fa;
+
+  color: #a0a6b0;
+  font-size: 38px;
+}
+
+.edit-image-preview img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+.edit-image-content h3 {
+  margin: 0 0 7px;
+
+  color: #17233c;
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.edit-image-content p {
+  margin: 0 0 16px;
+
+  color: #777;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.edit-image-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  min-height: 42px;
+  padding: 0 15px;
+
+  border-radius: 9px;
+
+  background: #071d49;
+  color: #fff;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.edit-image-button:hover {
+  background: #0d2c68;
+  transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   ERROR
+========================================================= */
+
+.edit-form-error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  margin-bottom: 20px;
+  padding: 13px 15px;
+
+  border: 1px solid #f1caca;
+  border-radius: 10px;
+
+  background: #fff4f4;
+  color: #b42318;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+
+.edit-category-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+
+  padding: 20px 0 10px;
+}
+
+.edit-cancel-button,
+.edit-save-button {
+  min-height: 46px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 0 20px;
+
+  border-radius: 10px;
+
+  font-size: 13px;
+  font-weight: 800;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.edit-cancel-button {
+  border: 1px solid #dfe3ea;
+  background: #fff;
+  color: #4c5565;
+}
+
+.edit-cancel-button:hover {
+  border-color: #b8bec8;
+  background: #f7f8fa;
+}
+
+.edit-save-button {
+  border: 1px solid #071d49;
+  background: #071d49;
+  color: #fff;
+}
+
+.edit-save-button:hover {
+  border-color: #0d2c68;
+  background: #0d2c68;
+  transform: translateY(-1px);
+}
+
+.edit-save-button:disabled,
+.edit-cancel-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+
+/* =========================================================
+   SPINNER
+========================================================= */
+
+.edit-spinner {
+  width: 15px;
+  height: 15px;
+
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+
+  border-radius: 50%;
+
+  animation: edit-category-spin 0.7s linear infinite;
+}
+
+@keyframes edit-category-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =========================================================
+   NOT FOUND
+========================================================= */
+
+.edit-category-not-found {
+  width: 100%;
+  max-width: 520px;
+
+  margin: 100px auto;
+  padding: 40px;
+
+  border: 1px solid #e5e8ee;
+  border-radius: 16px;
+
+  background: #fff;
+
+  text-align: center;
+
+  box-shadow:
+    0 8px 25px rgba(7, 29, 73, 0.05);
+}
+
+.not-found-icon {
+  width: 64px;
+  height: 64px;
+
+  margin: 0 auto 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #f8f3df;
+  color: #8c6818;
+
+  font-size: 28px;
+}
+
+.edit-category-not-found h2 {
+  margin: 0 0 8px;
+
+  color: #071d49;
+  font-size: 22px;
+}
+
+.edit-category-not-found p {
+  margin: 0 0 22px;
+
+  color: #777;
+  font-size: 14px;
+}
+
+.edit-category-not-found button {
+  min-height: 42px;
+  padding: 0 16px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  border: 0;
+  border-radius: 9px;
+
+  background: #071d49;
+  color: #fff;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+  .edit-category-page {
+    padding: 20px 15px;
+  }
+
+  .edit-category-header {
+    flex-direction: column;
+  }
+
+  .edit-category-header h1 {
+    font-size: 27px;
+  }
+
+  .edit-back-button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .edit-form-card {
+    padding: 20px;
+  }
+
+  .edit-form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .edit-image-section {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .edit-category-actions {
+    flex-direction: column-reverse;
+  }
+
+  .edit-cancel-button,
+  .edit-save-button {
+    width: 100%;
+  }
+}

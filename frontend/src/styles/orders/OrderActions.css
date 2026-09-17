@@ -1,0 +1,719 @@
+/* =========================================================
+   SJR CROWNIA — SHARED THEME TOKENS
+   (safe to repeat across files; identical values)
+========================================================= */
+:root{
+  --navy:#071d49;
+  --navy-deep:#07152f;
+  --navy-soft:#123a7a;
+  --navy-pale:#eef1f8;
+  --gold:#d4af37;
+  --gold-deep:#8c6818;
+  --gold-soft:#e3c766;
+  --gold-pale:#faf3df;
+  --cream:#f8f6ef;
+  --surface-alt:#fbfaf5;
+  --text:#17233c;
+  --text-soft:#3d4a63;
+  --muted:#666666;
+  --muted-light:#8b93a3;
+  --border:#e6e2d6;
+  --white:#ffffff;
+  --shadow:0 12px 30px rgba(7,21,47,.12);
+  --shadow-lg:0 20px 48px rgba(7,21,47,.16);
+  --shadow-gold:0 10px 26px rgba(140,104,24,.18);
+
+  --success:#2f6f4f;
+  --success-deep:#1f4d36;
+  --success-bg:#eef6f0;
+  --success-border:#cfe4d6;
+
+  --danger:#8c2f2f;
+  --danger-deep:#651f1f;
+  --danger-bg:#fbeeee;
+  --danger-border:#e8c9c9;
+
+  --warning:#97671b;
+  --warning-deep:#6e4b10;
+  --warning-bg:#fdf6e6;
+  --warning-border:#eddcae;
+
+  --ease-out: cubic-bezier(.16,.8,.24,1);
+}
+
+@keyframes crownia-fade-up{
+  from{ opacity:0; transform:translateY(16px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+@keyframes crownia-fade-in{
+  from{ opacity:0; }
+  to{ opacity:1; }
+}
+@keyframes crownia-pop{
+  0%{ opacity:0; transform:scale(.94); }
+  100%{ opacity:1; transform:scale(1); }
+}
+@keyframes crownia-shimmer{
+  0%{ background-position:-200px 0; }
+  100%{ background-position:calc(200px + 100%) 0; }
+}
+@keyframes crownia-pulse-gold{
+  0%,100%{ box-shadow:0 0 0 0 rgba(212,175,55,.45); }
+  50%{ box-shadow:0 0 0 7px rgba(212,175,55,0); }
+}
+@keyframes crownia-spin{
+  to{ transform:rotate(360deg); }
+}
+@keyframes crownia-sheen{
+  0%{ transform:translateX(-120%) skewX(-12deg); }
+  100%{ transform:translateX(220%) skewX(-12deg); }
+}
+
+/* =========================================================
+   ORDER ACTIONS
+========================================================= */
+
+.order-actions-card {
+    width: 100%;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(7, 21, 47, 0.06);
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.actions-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-alt);
+}
+
+.actions-header-icon {
+    width: 44px;
+    height: 44px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 12px;
+
+    background: var(--navy-pale);
+    color: var(--text-soft);
+
+    font-size: 19px;
+
+    flex-shrink: 0;
+}
+
+.actions-header-content {
+    min-width: 0;
+}
+
+.actions-header-content span {
+    display: block;
+
+    margin-bottom: 3px;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+
+    color: var(--muted-light);
+}
+
+.actions-header-content h3 {
+    margin: 0;
+
+    font-size: 18px;
+    font-weight: 700;
+
+    line-height: 1.25;
+
+    color: var(--navy);
+}
+
+
+/* =========================================================
+   ACTION LIST
+========================================================= */
+
+.actions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    padding: 18px;
+}
+
+
+/* =========================================================
+   ACTION BUTTON
+========================================================= */
+
+.action-btn {
+    width: 100%;
+    min-height: 70px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 13px;
+
+    padding: 12px 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 13px;
+
+    background: var(--white);
+
+    cursor: pointer;
+
+    text-align: left;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+.action-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 6px 18px rgba(7, 21, 47, 0.08);
+}
+
+.action-btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.action-btn:focus-visible {
+    outline: 3px solid rgba(212, 175, 55, 0.35);
+    outline-offset: 2px;
+}
+
+
+/* =========================================================
+   BUTTON ICON
+========================================================= */
+
+.action-btn-icon {
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 11px;
+
+    font-size: 17px;
+
+    flex-shrink: 0;
+}
+
+
+/* =========================================================
+   BUTTON CONTENT
+========================================================= */
+
+.action-btn-content {
+    min-width: 0;
+    flex: 1;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 3px;
+}
+
+.action-btn-content strong {
+    display: block;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    line-height: 1.25;
+
+    color: var(--navy);
+}
+
+.action-btn-content small {
+    display: block;
+
+    font-size: 11px;
+    font-weight: 500;
+
+    line-height: 1.35;
+
+    color: var(--muted-light);
+}
+
+
+/* =========================================================
+   ARROW
+========================================================= */
+
+.action-arrow {
+    flex-shrink: 0;
+
+    font-size: 14px;
+
+    color: var(--muted-light);
+
+    transition:
+        transform 0.2s ease,
+        color 0.2s ease;
+}
+
+.action-btn:hover:not(:disabled) .action-arrow {
+    transform: translateX(3px);
+    color: var(--text-soft);
+}
+
+
+/* =========================================================
+   PRIMARY - TRACK
+========================================================= */
+
+.action-primary {
+    border-color: var(--gold-pale);
+    background: var(--gold-pale);
+}
+
+.action-primary .action-btn-icon {
+    background: var(--gold-pale);
+    color: var(--gold-deep);
+}
+
+.action-primary:hover:not(:disabled) {
+    border-color: var(--gold-soft);
+    background: var(--gold-pale);
+}
+
+
+/* =========================================================
+   SECONDARY - INVOICE
+========================================================= */
+
+.action-secondary {
+    border-color: var(--navy-pale);
+    background: var(--navy-pale);
+}
+
+.action-secondary .action-btn-icon {
+    background: var(--navy-pale);
+    color: var(--navy-soft);
+}
+
+.action-secondary:hover:not(:disabled) {
+    border-color: var(--navy-soft);
+    background: var(--navy-pale);
+}
+
+
+/* =========================================================
+   OUTLINE
+========================================================= */
+
+.action-outline {
+    border-color: var(--border);
+    background: var(--white);
+}
+
+.action-outline .action-btn-icon {
+    background: var(--navy-pale);
+    color: var(--text-soft);
+}
+
+.action-outline:hover:not(:disabled) {
+    border-color: var(--border);
+    background: var(--surface-alt);
+}
+
+
+/* =========================================================
+   DANGER - CANCEL
+========================================================= */
+
+.action-danger {
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
+}
+
+.action-danger .action-btn-icon {
+    background: var(--danger-bg);
+    color: var(--danger);
+}
+
+.action-danger .action-btn-content strong {
+    color: var(--danger-deep);
+}
+
+.action-danger .action-btn-content small {
+    color: var(--danger);
+}
+
+.action-danger .action-arrow {
+    color: var(--danger);
+}
+
+.action-danger:hover:not(:disabled) {
+    border-color: var(--danger-border);
+    background: var(--danger-bg);
+
+    box-shadow:
+        0 6px 18px rgba(140, 47, 47, 0.14);
+}
+
+
+/* =========================================================
+   DISABLED
+========================================================= */
+
+.action-btn:disabled {
+    cursor: not-allowed;
+
+    opacity: 0.52;
+
+    transform: none !important;
+
+    box-shadow: none !important;
+}
+
+.action-btn:disabled .action-arrow {
+    transform: none !important;
+}
+
+
+/* =========================================================
+   CANCEL SUMMARY
+========================================================= */
+
+.actions-cancel-summary {
+    margin: 0 18px 18px;
+
+    padding: 14px 15px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    background: var(--surface-alt);
+}
+
+.cancel-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    padding: 7px 0;
+
+    font-size: 12px;
+}
+
+.cancel-summary-row + .cancel-summary-row {
+    border-top: 1px solid var(--border);
+}
+
+.cancel-summary-row span {
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.cancel-summary-row strong {
+    color: var(--text-soft);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.cancel-summary-row.cancelled strong {
+    color: var(--danger);
+}
+
+.cancel-summary-row.delivered strong {
+    color: var(--success);
+}
+
+
+/* =========================================================
+   ORDER REFERENCE
+========================================================= */
+
+.actions-order-reference {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding: 14px 20px;
+
+    border-top: 1px solid var(--border);
+
+    background: var(--surface-alt);
+}
+
+.actions-order-reference span {
+    font-size: 9px;
+    font-weight: 800;
+
+    letter-spacing: 1px;
+
+    color: var(--muted-light);
+}
+
+.actions-order-reference strong {
+    max-width: 65%;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+
+    font-size: 12px;
+    font-weight: 700;
+
+    color: var(--text-soft);
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .order-actions-card {
+        border-radius: 16px;
+    }
+
+    .actions-header {
+        padding: 17px 18px;
+    }
+
+    .actions-header-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+    }
+
+    .actions-header-content h3 {
+        font-size: 17px;
+    }
+
+    .actions-list {
+        padding: 15px;
+        gap: 9px;
+    }
+
+    .action-btn {
+        min-height: 66px;
+        padding: 11px 12px;
+    }
+
+    .action-btn-icon {
+        width: 39px;
+        height: 39px;
+        border-radius: 10px;
+    }
+
+    .action-btn-content strong {
+        font-size: 13px;
+    }
+
+    .action-btn-content small {
+        font-size: 10px;
+    }
+
+    .actions-cancel-summary {
+        margin-left: 15px;
+        margin-right: 15px;
+        margin-bottom: 15px;
+    }
+
+    .actions-order-reference {
+        padding: 13px 17px;
+    }
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .order-actions-card {
+        border-radius: 14px;
+    }
+
+    .actions-header {
+        padding: 15px;
+        gap: 11px;
+    }
+
+    .actions-header-icon {
+        width: 37px;
+        height: 37px;
+
+        font-size: 16px;
+    }
+
+    .actions-header-content span {
+        font-size: 9px;
+    }
+
+    .actions-header-content h3 {
+        font-size: 16px;
+    }
+
+    .actions-list {
+        padding: 12px;
+        gap: 8px;
+    }
+
+    .action-btn {
+        min-height: 62px;
+
+        padding: 9px 10px;
+
+        gap: 10px;
+
+        border-radius: 11px;
+    }
+
+    .action-btn-icon {
+        width: 36px;
+        height: 36px;
+
+        font-size: 15px;
+
+        border-radius: 9px;
+    }
+
+    .action-btn-content {
+        gap: 2px;
+    }
+
+    .action-btn-content strong {
+        font-size: 12px;
+    }
+
+    .action-btn-content small {
+        font-size: 9.5px;
+    }
+
+    .action-arrow {
+        font-size: 12px;
+    }
+
+    .actions-cancel-summary {
+        margin: 0 12px 12px;
+        padding: 11px 12px;
+    }
+
+    .cancel-summary-row {
+        font-size: 11px;
+    }
+
+    .cancel-summary-row strong {
+        font-size: 12px;
+    }
+
+    .actions-order-reference {
+        padding: 12px 14px;
+    }
+
+    .actions-order-reference span {
+        font-size: 8px;
+    }
+
+    .actions-order-reference strong {
+        font-size: 10px;
+    }
+}
+
+
+/* =========================================================
+   VERY SMALL DEVICES
+========================================================= */
+
+@media (max-width: 360px) {
+
+    .actions-header {
+        padding: 13px;
+    }
+
+    .actions-list {
+        padding: 10px;
+    }
+
+    .action-btn {
+        min-height: 58px;
+    }
+
+    .action-btn-icon {
+        width: 33px;
+        height: 33px;
+    }
+
+    .action-btn-content strong {
+        font-size: 11px;
+    }
+
+    .action-btn-content small {
+        font-size: 8.5px;
+    }
+
+    .actions-cancel-summary {
+        margin-left: 10px;
+        margin-right: 10px;
+    }
+
+    .actions-order-reference {
+        padding: 11px 12px;
+    }
+}
+
+
+/* =========================================================
+   CROWNIA ANIMATIONS — Order Actions
+========================================================= */
+.order-actions-card{
+  animation: crownia-fade-up .5s var(--ease-out) both;
+}
+.actions-list .action-btn{
+  animation: crownia-fade-up .45s var(--ease-out) both;
+}
+.actions-list .action-btn:nth-child(1){ animation-delay: .03s; }
+.actions-list .action-btn:nth-child(2){ animation-delay: .08s; }
+.actions-list .action-btn:nth-child(3){ animation-delay: .13s; }
+.actions-list .action-btn:nth-child(4){ animation-delay: .18s; }
+.action-primary{ position: relative; overflow: hidden; }
+.action-primary::after{
+  content:"";
+  position:absolute; inset:0;
+  background:linear-gradient(115deg, transparent 30%, rgba(212,175,55,.18) 50%, transparent 70%);
+  transform:translateX(-120%) skewX(-12deg);
+  pointer-events:none;
+}
+.action-primary:hover::after{
+  animation: crownia-sheen 1s ease;
+}
+@media (prefers-reduced-motion: reduce){
+  .order-actions-card, .actions-list .action-btn{ animation: none !important; }
+  .action-primary:hover::after{ animation: none !important; }
+}

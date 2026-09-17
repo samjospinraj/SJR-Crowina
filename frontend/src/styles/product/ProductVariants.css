@@ -1,0 +1,175 @@
+
+/* =====================================================
+   PRODUCT VARIANTS
+===================================================== */
+
+.product-variants-section {
+    width: 100%;
+    margin: 22px 0;
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.product-variants-header {
+    margin-bottom: 12px;
+}
+
+.product-variants-header h4 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: #222;
+}
+
+/* =====================================================
+   VARIANT LIST
+===================================================== */
+
+.product-variants-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* =====================================================
+   VARIANT CARD
+===================================================== */
+
+.product-variant-card {
+    position: relative;
+
+    min-width: 105px;
+    padding: 12px 16px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    border: 1px solid #ddd;
+    border-radius: 8px;
+
+    background: #fff;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.2s ease,
+        background-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+/* =====================================================
+   HOVER
+===================================================== */
+
+.product-variant-card:hover {
+    border-color: #999;
+    transform: translateY(-1px);
+}
+
+/* =====================================================
+   SELECTED
+===================================================== */
+
+.product-variant-card.selected {
+    border-color: #111;
+    background: #f7f7f7;
+    box-shadow: 0 0 0 1px #111;
+}
+
+/* =====================================================
+   NAME
+===================================================== */
+
+.product-variant-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #222;
+}
+
+/* =====================================================
+   PRICE
+===================================================== */
+
+.product-variant-price {
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+}
+
+/* =====================================================
+   CHECK
+===================================================== */
+
+.product-variant-check {
+    position: absolute;
+
+    top: 5px;
+    right: 7px;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    color: #111;
+}
+
+/* =====================================================
+   FOCUS
+===================================================== */
+
+.product-variant-card:focus-visible {
+    outline: 2px solid #555;
+    outline-offset: 2px;
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+
+    .product-variants-section {
+        margin: 18px 0;
+    }
+
+    .product-variants-list {
+        gap: 8px;
+    }
+
+    .product-variant-card {
+        min-width: 90px;
+        padding: 10px 13px;
+    }
+
+    .product-variant-name {
+        font-size: 13px;
+    }
+
+    .product-variant-price {
+        font-size: 12px;
+    }
+}
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 380px) {
+
+    .product-variants-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .product-variant-card {
+        width: 100%;
+        min-width: 0;
+    }
+}

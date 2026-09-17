@@ -1,0 +1,1479 @@
+/* =========================================================
+   BASIC INFORMATION
+   SJR CROWNIA SELLER PRODUCT FORM
+========================================================= */
+
+:root {
+  --navy: #071d49;
+  --navy-deep: #07152f;
+  --gold: #d4af37;
+  --gold-deep: #8c6818;
+  --cream: #f8f6ef;
+  --text: #17233c;
+  --muted: #666666;
+  --border: #e6e2d6;
+  --white: #ffffff;
+  --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+}
+
+/* =========================================================
+   MAIN SECTION
+========================================================= */
+
+.product-form-section.basic-information-section {
+  width: 100%;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+
+/* =========================================================
+   SECTION HEADER
+========================================================= */
+
+.product-section-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px 26px;
+  background:
+    linear-gradient(
+      135deg,
+      var(--navy-deep),
+      var(--navy)
+    );
+  color: var(--white);
+}
+
+.product-section-number {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: var(--gold);
+  color: var(--navy-deep);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.product-section-title {
+  flex: 1;
+}
+
+.product-section-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.product-section-title-row i {
+  color: var(--gold);
+  font-size: 20px;
+}
+
+.product-section-title h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.product-section-title p {
+  margin: 5px 0 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* .basic-required-info {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.82);
+} */
+
+/* =========================================================
+   REQUIRED INFO BADGE (Header)
+========================================================= */
+
+.basic-required-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: #aa1515;
+  background: rgba(227, 236, 138, 0.08);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 30px;
+  padding: 6px 14px 6px 10px;
+  letter-spacing: 0.2px;
+  transition: all 0.2s ease;
+}
+
+/* Star icon styling */
+.basic-required-info .required-star {
+  color: #d4af37; /* gold */
+  font-size: 16px;
+  line-height: 1;
+  margin-right: 2px;
+}
+
+/* Hover effect for subtle feedback */
+.basic-required-info:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(212, 175, 55, 0.6);
+}
+
+/* Adjust for small screens */
+@media (max-width: 768px) {
+  .basic-required-info {
+    font-size: 11px;
+    padding: 5px 12px 5px 8px;
+  }
+}
+
+@media (max-width: 480px) {
+  .basic-required-info {
+    font-size: 10px;
+    gap: 4px;
+    padding: 4px 10px 4px 7px;
+  }
+}
+
+.basic-required-info .required-star {
+  color: var(--gold);
+  font-size: 17px;
+}
+
+/* =========================================================
+   BODY
+========================================================= */
+
+.product-section-body {
+  padding: 28px;
+  background: var(--white);
+}
+
+/* =========================================================
+   SUB HEADING
+========================================================= */
+
+.basic-sub-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0 20px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--border);
+}
+
+.basic-sub-heading-icon {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  color: var(--gold-deep);
+  font-size: 17px;
+}
+
+.basic-sub-heading strong {
+  display: block;
+  color: var(--navy);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.basic-sub-heading small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* =========================================================
+   FORM GRID
+========================================================= */
+
+.basic-form-grid {
+  display: grid;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.basic-form-grid.two-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.basic-form-grid.three-columns {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.basic-form-grid.four-columns {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* =========================================================
+   FORM FIELD
+========================================================= */
+
+.form-field {
+  min-width: 0;
+  position: relative;
+}
+
+.form-field.full-width {
+  width: 100%;
+  margin-bottom: 22px;
+}
+
+/* =========================================================
+   LABEL
+========================================================= */
+
+.form-field > label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.required-star {
+  color: #c62828;
+  font-weight: 900;
+}
+
+.optional-label {
+  margin-left: 5px;
+  padding: 2px 7px;
+  border-radius: 20px;
+  background: var(--cream);
+  color: var(--gold-deep);
+  border: 1px solid var(--border);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* =========================================================
+   INPUT WITH ICON
+========================================================= */
+
+.input-with-icon {
+  position: relative;
+  width: 100%;
+}
+
+.input-with-icon > i {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  color: var(--gold-deep);
+  font-size: 15px;
+  pointer-events: none;
+}
+
+.input-with-icon .basic-input,
+.input-with-icon input,
+.input-with-icon select {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 11px 13px 11px 42px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  background: var(--white);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.input-with-icon input::placeholder,
+.input-with-icon select::placeholder {
+  color: #999;
+}
+
+.input-with-icon .basic-input:focus,
+.input-with-icon input:focus,
+.input-with-icon select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+  background: #fffdf7;
+}
+
+/* =========================================================
+   NORMAL INPUT
+========================================================= */
+
+.basic-input {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  background: var(--white);
+  color: var(--text);
+  font-size: 13px;
+  transition: 0.2s ease;
+}
+
+.basic-input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+}
+
+/* =========================================================
+   =========================================================
+   PRICE INPUT - IMPORTANT FIX
+   ₹ IS NOT POSITIONED ON TOP OF INPUT
+   =========================================================
+========================================================= */
+
+.input-with-prefix {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--white);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+/*
+  CURRENCY BOX
+
+  ₹ is completely separate from input.
+  Therefore it can NEVER hide the number.
+*/
+
+.input-with-prefix > span {
+  width: 44px;
+  min-width: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cream);
+  border-right: 1px solid var(--border);
+  color: var(--gold-deep);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/*
+  PRICE INPUT
+
+  IMPORTANT:
+  No left padding for ₹.
+  ₹ is outside the input.
+*/
+
+.input-with-prefix > input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+
+  border: 0 !important;
+  outline: 0 !important;
+
+  padding: 10px 13px !important;
+
+  background: var(--white);
+  color: var(--text);
+
+  font-size: 14px;
+  font-weight: 700;
+
+  box-shadow: none !important;
+}
+
+/* Price wrapper focus */
+
+.input-with-prefix:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+}
+
+.input-with-prefix:focus-within > span {
+  background: #f4ecd1;
+}
+
+/* =========================================================
+   NUMBER INPUT
+========================================================= */
+
+input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  margin: 0;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+input[type="number"]:hover::-webkit-inner-spin-button,
+input[type="number"]:hover::-webkit-outer-spin-button {
+  opacity: 1;
+}
+
+/* =========================================================
+   SUFFIX INPUT
+   DISCOUNT / TAX
+========================================================= */
+
+.input-with-suffix {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--white);
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.input-with-suffix > input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 13px;
+  border: 0;
+  outline: 0;
+  background: var(--white);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: none !important;
+}
+
+.input-with-suffix > span {
+  width: 42px;
+  min-width: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cream);
+  border-left: 1px solid var(--border);
+  color: var(--gold-deep);
+  font-weight: 800;
+}
+
+.input-with-suffix:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+}
+
+/* =========================================================
+   TEXTAREA
+========================================================= */
+
+.basic-textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  outline: none;
+  resize: vertical;
+  min-height: 90px;
+  background: var(--white);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  transition: 0.2s ease;
+}
+
+.basic-textarea:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14);
+  background: #fffdf7;
+}
+
+.description-textarea {
+  min-height: 180px;
+}
+
+/* =========================================================
+   FIELD META
+========================================================= */
+
+.field-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.field-meta small {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.field-meta > span {
+  color: #888;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.limit-warning {
+  color: #c62828 !important;
+  font-weight: 800;
+}
+
+/* =========================================================
+   FIELD HELP
+========================================================= */
+
+.field-help {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+/* =========================================================
+   ERROR
+========================================================= */
+
+.input-error {
+  border-color: #d32f2f !important;
+  background: #fff8f8 !important;
+}
+
+.input-valid {
+  border-color: #8aa56d !important;
+}
+
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  color: #c62828;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.field-error i {
+  font-size: 12px;
+}
+
+/* =========================================================
+   TEXTAREA FOOTER
+========================================================= */
+
+.textarea-meta,
+.textarea-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 7px;
+}
+
+.textarea-footer small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.textarea-footer > span {
+  color: #888;
+  font-size: 10px;
+}
+
+/* =========================================================
+   MEASUREMENT EDITOR
+========================================================= */
+
+.measurement-editor {
+  margin: 24px 0;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--cream);
+}
+
+.measurement-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.measurement-editor-header strong {
+  display: block;
+  color: var(--navy);
+  font-size: 14px;
+}
+
+.measurement-editor-header small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.measurement-editor-header > i {
+  color: var(--gold-deep);
+  font-size: 22px;
+}
+
+/* =========================================================
+   SELECTED UNIT
+========================================================= */
+
+.measurement-selected-unit {
+  min-height: 44px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--navy);
+}
+
+.measurement-selected-unit i {
+  color: #728f38;
+}
+
+.measurement-selected-unit strong {
+  font-size: 13px;
+}
+
+/* =========================================================
+   MEASUREMENT PREVIEW
+========================================================= */
+
+.measurement-preview {
+  min-height: 44px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--navy);
+}
+
+.measurement-preview i {
+  color: var(--gold-deep);
+}
+
+.measurement-preview strong {
+  font-size: 14px;
+}
+
+.measurement-preview span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* =========================================================
+   MEASUREMENT EXAMPLES
+========================================================= */
+
+.measurement-examples {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.measurement-examples > span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.measurement-examples button {
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 11px;
+  background: var(--white);
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.measurement-examples button:hover {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--navy-deep);
+}
+
+/* =========================================================
+   CUSTOM MEASUREMENT
+========================================================= */
+
+.custom-measurement-box {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  align-items: end;
+  gap: 20px;
+  margin-top: 18px;
+  padding: 18px;
+  border: 1px dashed var(--gold);
+  border-radius: 12px;
+  background: #fffdf7;
+}
+
+.custom-measurement-preview {
+  min-height: 44px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.custom-measurement-preview i {
+  color: #728f38;
+}
+
+/* =========================================================
+   PRODUCT TYPE NOTICE
+========================================================= */
+
+.basic-product-type-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  margin: 20px 0;
+  padding: 15px 17px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
+  border-radius: 10px;
+  background: var(--cream);
+}
+
+.notice-icon {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--navy);
+  color: var(--gold);
+}
+
+.basic-product-type-notice strong {
+  display: block;
+  color: var(--navy);
+  font-size: 13px;
+}
+
+.basic-product-type-notice p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   SELECT
+========================================================= */
+
+select {
+  cursor: pointer;
+}
+
+select.basic-input {
+  appearance: auto;
+}
+
+/* =========================================================
+   DATE INPUT
+========================================================= */
+
+input[type="date"] {
+  color-scheme: light;
+}
+
+/* =========================================================
+   PLACEHOLDER
+========================================================= */
+
+input::placeholder,
+textarea::placeholder {
+  color: #999;
+  opacity: 1;
+}
+
+/* =========================================================
+   HOVER
+========================================================= */
+
+.input-with-icon input:hover,
+.input-with-icon select:hover,
+.basic-input:hover,
+.basic-textarea:hover {
+  border-color: #cfc7ad;
+}
+
+/* =========================================================
+   READ ONLY
+========================================================= */
+
+input:read-only,
+textarea:read-only {
+  background: #f5f3ed;
+  cursor: default;
+}
+
+/* =========================================================
+   DISABLED
+========================================================= */
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+  background: #f1f1ed !important;
+  color: #999 !important;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+/* =========================================================
+   PRICE / MRP SPECIAL
+========================================================= */
+
+/*
+  This guarantees that the ₹ symbol stays outside
+  the actual input text area.
+*/
+
+.form-field .input-with-prefix {
+  position: relative;
+}
+
+.form-field .input-with-prefix > span {
+  position: static !important;
+  transform: none !important;
+  left: auto !important;
+  top: auto !important;
+}
+
+.form-field .input-with-prefix > input {
+  position: static !important;
+  z-index: auto !important;
+}
+
+/* =========================================================
+   RESPONSIVE - TABLET
+========================================================= */
+
+@media (max-width: 1100px) {
+  .basic-form-grid.four-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .basic-form-grid.three-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .custom-measurement-box {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE - MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+  .product-section-header {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding: 18px;
+  }
+
+  .product-section-title {
+    min-width: calc(100% - 70px);
+  }
+
+  .basic-required-info {
+    width: 100%;
+    margin-left: 66px;
+  }
+
+  .product-section-body {
+    padding: 18px;
+  }
+
+  .basic-form-grid.two-columns,
+  .basic-form-grid.three-columns,
+  .basic-form-grid.four-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .measurement-editor {
+    padding: 15px;
+  }
+
+  .custom-measurement-box {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
+   RESPONSIVE - SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+  .product-section-header {
+    gap: 12px;
+  }
+
+  .product-section-number {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+  }
+
+  .product-section-title h2 {
+    font-size: 17px;
+  }
+
+  .product-section-title p {
+    font-size: 11px;
+  }
+
+  .product-section-body {
+    padding: 14px;
+  }
+
+  .basic-sub-heading {
+    margin-top: 5px;
+  }
+
+  .basic-sub-heading-icon {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+  }
+
+  .input-with-prefix > span {
+    width: 40px;
+    min-width: 40px;
+  }
+
+  .input-with-prefix > input {
+    font-size: 13px;
+    padding: 10px !important;
+  }
+
+  .measurement-examples {
+    gap: 6px;
+  }
+
+  .measurement-examples button {
+    padding: 5px 9px;
+  }
+}
+
+
+/* =========================================================
+   VIEW MODE
+========================================================= */
+
+.basic-view-mode {
+  display: block;
+}
+
+.basic-view-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  background: #f8f6ef;
+  border: 1px solid #e6e2d6;
+  border-radius: 12px;
+}
+
+.basic-view-success {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.basic-view-success-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 50%;
+  background: #e8f5e9;
+  color: #2e7d32;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.basic-view-success strong {
+  display: block;
+  color: #071d49;
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 3px;
+}
+
+.basic-view-success span {
+  color: #666666;
+  font-size: 12px;
+}
+
+.basic-edit-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: #ffffff;
+  border: 1px solid #d4af37;
+  border-radius: 10px;
+  color: #8c6818;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.basic-edit-button:hover {
+  background: #d4af37;
+  color: #07152f;
+  border-color: #d4af37;
+}
+
+/* =========================================================
+   SUMMARY GRID & CARDS
+========================================================= */
+
+.basic-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.basic-summary-card {
+  background: #ffffff;
+  border: 1px solid #e6e2d6;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.basic-summary-card:hover {
+  border-color: #d4af37;
+  box-shadow: 0 6px 18px rgba(7, 21, 47, 0.08);
+}
+
+.basic-summary-wide {
+  grid-column: span 2;
+}
+
+.summary-card-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  border-radius: 10px;
+  background: #f8f6ef;
+  border: 1px solid #e6e2d6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8c6818;
+  font-size: 18px;
+}
+
+.summary-card-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.summary-card-content > span {
+  display: block;
+  font-size: 11px;
+  color: #666666;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 4px;
+}
+
+.summary-card-content > strong {
+  display: block;
+  font-size: 14px;
+  color: #071d49;
+  font-weight: 800;
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+
+.summary-card-content > small {
+  display: block;
+  font-size: 11px;
+  color: #666666;
+}
+
+/* =========================================================
+   STATUS BADGE
+========================================================= */
+
+.basic-status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+  line-height: 1.4;
+}
+
+.basic-status-badge.active {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.basic-status-badge.draft {
+  background: #e3f2fd;
+  color: #1565c0;
+}
+
+.basic-status-badge.out-of-stock {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+.basic-status-badge.inactive {
+  background: #f5f5f5;
+  color: #616161;
+}
+
+/* =========================================================
+   VIEW DESCRIPTION
+========================================================= */
+
+.basic-view-description-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.basic-view-description {
+  background: #ffffff;
+  border: 1px solid #e6e2d6;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.basic-view-description-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  color: #071d49;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.basic-view-description-header i {
+  color: #8c6818;
+  font-size: 16px;
+}
+
+.basic-view-description p {
+  margin: 0;
+  color: #666666;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* =========================================================
+   VIEW EXTRA INFO
+========================================================= */
+
+.basic-view-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  border-top: 1px solid #e6e2d6;
+  padding-top: 16px;
+}
+
+.basic-view-extra > div {
+  flex: 1 1 30%;
+  min-width: 180px;
+}
+
+.basic-view-extra span {
+  display: block;
+  font-size: 11px;
+  color: #666666;
+  margin-bottom: 3px;
+}
+
+.basic-view-extra strong {
+  font-size: 13px;
+  color: #071d49;
+  font-weight: 700;
+}
+
+/* =========================================================
+   EDIT MODE TOOLBAR
+========================================================= */
+
+.basic-edit-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding: 16px 20px;
+  background: #f8f6ef;
+  border: 1px solid #e6e2d6;
+  border-radius: 12px;
+}
+
+.basic-edit-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.basic-editing-icon {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 10px;
+  background: #d4af37;
+  color: #07152f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.basic-edit-toolbar-left strong {
+  display: block;
+  color: #071d49;
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 3px;
+}
+
+.basic-edit-toolbar-left span {
+  color: #666666;
+  font-size: 12px;
+}
+
+.basic-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* =========================================================
+   ACTION BUTTONS (CANCEL / SAVE)
+========================================================= */
+
+.basic-cancel-button,
+.basic-save-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.basic-cancel-button {
+  background: #ffffff;
+  border: 1px solid #e6e2d6;
+  color: #666666;
+}
+
+.basic-cancel-button:hover {
+  background: #f5f3ed;
+  border-color: #cfc7ad;
+}
+
+.basic-save-button {
+  background: #d4af37;
+  border: 1px solid #d4af37;
+  color: #07152f;
+  font-weight: 800;
+}
+
+.basic-save-button:hover {
+  background: #8c6818;
+  border-color: #8c6818;
+  color: #ffffff;
+}
+
+/* =========================================================
+   SAVED BADGE (in section header)
+========================================================= */
+
+.basic-saved-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: rgba(46, 125, 50, 0.15);
+  color: #81c784;
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 10px;
+}
+
+.basic-saved-badge i {
+  font-size: 13px;
+}
+
+/* =========================================================
+   BOTTOM ACTIONS (edit mode)
+========================================================= */
+
+.basic-bottom-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e6e2d6;
+}
+
+/* =========================================================
+   RESPONSIVE ADJUSTMENTS FOR NEW ELEMENTS
+========================================================= */
+
+@media (max-width: 1100px) {
+  .basic-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .basic-summary-wide {
+    grid-column: span 2;
+  }
+  .basic-view-description-grid {
+    grid-template-columns: 1fr;
+  }
+  .basic-view-extra > div {
+    flex: 1 1 45%;
+  }
+}
+
+@media (max-width: 768px) {
+  .basic-view-top,
+  .basic-edit-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .basic-edit-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .basic-summary-grid {
+    grid-template-columns: 1fr;
+  }
+  .basic-summary-wide {
+    grid-column: span 1;
+  }
+  .basic-view-extra > div {
+    flex: 1 1 100%;
+  }
+  .basic-bottom-actions {
+    flex-direction: column;
+  }
+  .basic-bottom-actions .basic-cancel-button,
+  .basic-bottom-actions .basic-save-button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .basic-view-success {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .basic-edit-button {
+    width: 100%;
+    justify-content: center;
+  }
+}

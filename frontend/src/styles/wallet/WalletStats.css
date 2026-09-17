@@ -1,0 +1,161 @@
+:root{
+    --navy:#071d49;
+    --navy-deep:#07152f;
+    --gold:#d4af37;
+    --gold-deep:#8c6818;
+    --cream:#f8f6ef;
+    --text:#17233c;
+    --muted:#666666;
+    --border:#e6e2d6;
+    --white:#ffffff;
+    --shadow:0 12px 30px rgba(7,21,47,.12);
+}
+
+.wallet-stats{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:20px;
+    margin:24px 0;
+}
+
+.stat-box{
+    background:var(--white);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:22px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    box-shadow:var(--shadow);
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease,
+        border-color .3s ease;
+}
+
+.stat-box:hover{
+    transform:translateY(-4px);
+    box-shadow:0 16px 35px rgba(7,21,47,.16);
+    border-color:var(--gold);
+}
+
+.stat-icon{
+    width:52px;
+    height:52px;
+    min-width:52px;
+    border-radius:14px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--cream);
+}
+
+.stat-icon i{
+    font-size:25px;
+}
+
+.stat-content{
+    min-width:0;
+}
+
+.stat-content h3{
+    margin:0;
+    color:var(--navy);
+    font-size:23px;
+    font-weight:700;
+    line-height:1.2;
+}
+
+.stat-content p{
+    margin:6px 0 0;
+    color:var(--muted);
+    font-size:14px;
+    font-weight:500;
+}
+
+/* ================================
+   CREDIT
+================================ */
+
+.stat-box.credit .stat-icon{
+    color:#198754;
+}
+
+.stat-box.credit:hover .stat-icon{
+    background:#e8f7ef;
+}
+
+/* ================================
+   DEBIT
+================================ */
+
+.stat-box.debit .stat-icon{
+    color:#dc3545;
+}
+
+.stat-box.debit:hover .stat-icon{
+    background:#fff0f1;
+}
+
+/* ================================
+   TRANSACTIONS
+================================ */
+
+.stat-box.transactions .stat-icon{
+    color:var(--gold-deep);
+}
+
+.stat-box.transactions:hover .stat-icon{
+    background:var(--cream);
+}
+
+/* ================================
+   TABLET
+================================ */
+
+@media (max-width:900px){
+
+    .wallet-stats{
+        grid-template-columns:1fr 1fr;
+    }
+
+    .stat-box:last-child{
+        grid-column:1 / -1;
+    }
+
+}
+
+/* ================================
+   MOBILE
+================================ */
+
+@media (max-width:600px){
+
+    .wallet-stats{
+        grid-template-columns:1fr;
+        gap:14px;
+    }
+
+    .stat-box:last-child{
+        grid-column:auto;
+    }
+
+    .stat-box{
+        padding:18px;
+    }
+
+    .stat-icon{
+        width:48px;
+        height:48px;
+        min-width:48px;
+    }
+
+    .stat-icon i{
+        font-size:22px;
+    }
+
+    .stat-content h3{
+        font-size:20px;
+    }
+
+}

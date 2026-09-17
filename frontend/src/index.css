@@ -1,0 +1,1984 @@
+@import "tailwindcss";
+
+/* =========================================================
+   SJR CROWNIA
+   GLOBAL TAILWIND v4 THEME
+   LIGHT MODE ONLY
+   ROYAL • PREMIUM • LUXURY
+========================================================= */
+
+@theme {
+
+  /* =======================================================
+     BREAKPOINTS
+  ======================================================= */
+
+  --breakpoint-xs: 320px;
+  --breakpoint-3xs: 360px;
+  --breakpoint-2xs: 375px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+  --breakpoint-3xl: 1920px;
+  --breakpoint-4xl: 2560px;
+  --breakpoint-5xl: 3840px;
+
+
+  /* =======================================================
+     ROYAL NAVY
+  ======================================================= */
+
+  --color-seller-navy: #071d49;
+  --color-seller-navy-deep: #07152f;
+  --color-seller-navy-light: #0b2c68;
+  --color-seller-navy-hover: #0d3477;
+  --color-seller-navy-soft: #eef3fb;
+  --color-seller-navy-pale: #f5f8fd;
+
+
+  /* =======================================================
+     ROYAL BLUE / SAPPHIRE
+  ======================================================= */
+
+  --color-seller-sapphire-50: #f0f7ff;
+  --color-seller-sapphire-100: #dcecff;
+  --color-seller-sapphire-200: #b9d8ff;
+  --color-seller-sapphire-300: #8abaff;
+  --color-seller-sapphire-400: #5796f7;
+  --color-seller-sapphire-500: #3478d4;
+  --color-seller-sapphire-600: #285fb3;
+  --color-seller-sapphire-700: #214d91;
+  --color-seller-sapphire-800: #1f4277;
+  --color-seller-sapphire-900: #1d385f;
+
+
+  /* =======================================================
+     ROYAL GOLD
+  ======================================================= */
+
+  --color-seller-gold: #d4af37;
+  --color-seller-gold-light: #e6c85c;
+  --color-seller-gold-soft: #f5e8b3;
+  --color-seller-gold-deep: #8c6818;
+  --color-seller-gold-dark: #6f5112;
+
+
+  /* =======================================================
+     GOLD SCALE
+  ======================================================= */
+
+  --color-seller-gold-50: #fffdf3;
+  --color-seller-gold-100: #fbf4d8;
+  --color-seller-gold-200: #f5e8b3;
+  --color-seller-gold-300: #ead37d;
+  --color-seller-gold-400: #dfbf4f;
+  --color-seller-gold-500: #d4af37;
+  --color-seller-gold-600: #b99125;
+  --color-seller-gold-700: #8c6818;
+  --color-seller-gold-800: #765514;
+  --color-seller-gold-900: #5c410f;
+
+
+  /* =======================================================
+     CHAMPAGNE
+  ======================================================= */
+
+  --color-seller-champagne-50: #fffefa;
+  --color-seller-champagne-100: #fff9e8;
+  --color-seller-champagne-200: #fdf0c9;
+  --color-seller-champagne-300: #f9e4a5;
+  --color-seller-champagne-400: #f2d47b;
+  --color-seller-champagne-500: #e6c85c;
+  --color-seller-champagne-600: #c5a63d;
+  --color-seller-champagne-700: #9f7f25;
+  --color-seller-champagne-800: #7c621d;
+  --color-seller-champagne-900: #5f4a18;
+
+
+  /* =======================================================
+     IVORY / PEARL
+  ======================================================= */
+
+  --color-seller-ivory: #fffdf7;
+  --color-seller-pearl: #faf9f4;
+  --color-seller-porcelain: #f6f5ef;
+  --color-seller-ivory-dark: #eeeade;
+
+
+  /* =======================================================
+     SURFACES
+  ======================================================= */
+
+  --color-seller-cream: #f8f6ef;
+  --color-seller-surface: #ffffff;
+  --color-seller-surface-soft: #fcfbf7;
+  --color-seller-surface-muted: #f3f1e9;
+  --color-seller-surface-hover: #faf8f1;
+  --color-seller-white: #ffffff;
+
+
+  /* =======================================================
+     TEXT
+  ======================================================= */
+
+  --color-seller-text: #17233c;
+  --color-seller-text-secondary: #34415a;
+  --color-seller-muted: #666666;
+  --color-seller-text-light: #8a8f99;
+  --color-seller-text-faint: #a5a9b1;
+
+
+  /* =======================================================
+     BORDERS
+  ======================================================= */
+
+  --color-seller-border: #e6e2d6;
+  --color-seller-border-light: #efede5;
+  --color-seller-border-medium: #d8d2c1;
+  --color-seller-border-dark: #c3b99f;
+  --color-seller-border-gold: #dfbf4f;
+
+
+  /* =======================================================
+     BURGUNDY / ROYAL WINE
+  ======================================================= */
+
+  --color-seller-burgundy-50: #fff5f6;
+  --color-seller-burgundy-100: #ffe3e7;
+  --color-seller-burgundy-200: #ffcbd2;
+  --color-seller-burgundy-300: #ff9daa;
+  --color-seller-burgundy-400: #f56f80;
+  --color-seller-burgundy-500: #c74356;
+  --color-seller-burgundy-600: #a92f43;
+  --color-seller-burgundy-700: #8c2638;
+  --color-seller-burgundy-800: #762435;
+  --color-seller-burgundy-900: #641f2d;
+
+
+  /* =======================================================
+     EMERALD
+  ======================================================= */
+
+  --color-seller-emerald-50: #effdf7;
+  --color-seller-emerald-100: #d8f9eb;
+  --color-seller-emerald-200: #b5f0d7;
+  --color-seller-emerald-300: #82e3bd;
+  --color-seller-emerald-400: #4bcf9b;
+  --color-seller-emerald-500: #20ad79;
+  --color-seller-emerald-600: #168c61;
+  --color-seller-emerald-700: #14704f;
+  --color-seller-emerald-800: #145940;
+  --color-seller-emerald-900: #114a38;
+
+
+  /* =======================================================
+     PURPLE
+  ======================================================= */
+
+  --color-seller-purple-50: #faf5ff;
+  --color-seller-purple-100: #f3e8ff;
+  --color-seller-purple-200: #e9d5ff;
+  --color-seller-purple-300: #d8b4fe;
+  --color-seller-purple-400: #c084fc;
+  --color-seller-purple-500: #a855f7;
+  --color-seller-purple-600: #9333ea;
+  --color-seller-purple-700: #7e22ce;
+  --color-seller-purple-800: #6b21a8;
+  --color-seller-purple-900: #581c87;
+
+
+  /* =======================================================
+     SUCCESS
+  ======================================================= */
+
+  --color-seller-success-50: #f0fdf4;
+  --color-seller-success-100: #dcfce7;
+  --color-seller-success-200: #bbf7d0;
+  --color-seller-success-300: #86efac;
+  --color-seller-success-400: #4ade80;
+  --color-seller-success-500: #22c55e;
+  --color-seller-success-600: #16a34a;
+  --color-seller-success-700: #15803d;
+  --color-seller-success-800: #166534;
+  --color-seller-success-900: #14532d;
+
+
+  /* =======================================================
+     WARNING
+  ======================================================= */
+
+  --color-seller-warning-50: #fffbeb;
+  --color-seller-warning-100: #fef3c7;
+  --color-seller-warning-200: #fde68a;
+  --color-seller-warning-300: #fcd34d;
+  --color-seller-warning-400: #fbbf24;
+  --color-seller-warning-500: #f59e0b;
+  --color-seller-warning-600: #d97706;
+  --color-seller-warning-700: #b45309;
+  --color-seller-warning-800: #92400e;
+  --color-seller-warning-900: #78350f;
+
+
+  /* =======================================================
+     DANGER
+  ======================================================= */
+
+  --color-seller-danger-50: #fef2f2;
+  --color-seller-danger-100: #fee2e2;
+  --color-seller-danger-200: #fecaca;
+  --color-seller-danger-300: #fca5a5;
+  --color-seller-danger-400: #f87171;
+  --color-seller-danger-500: #ef4444;
+  --color-seller-danger-600: #dc2626;
+  --color-seller-danger-700: #b91c1c;
+  --color-seller-danger-800: #991b1b;
+  --color-seller-danger-900: #7f1d1d;
+
+
+  /* =======================================================
+     INFO
+  ======================================================= */
+
+  --color-seller-info-50: #eff6ff;
+  --color-seller-info-100: #dbeafe;
+  --color-seller-info-200: #bfdbfe;
+  --color-seller-info-300: #93c5fd;
+  --color-seller-info-400: #60a5fa;
+  --color-seller-info-500: #3b82f6;
+  --color-seller-info-600: #2563eb;
+  --color-seller-info-700: #1d4ed8;
+  --color-seller-info-800: #1e40af;
+  --color-seller-info-900: #1e3a8a;
+
+
+  /* =======================================================
+     ORANGE
+  ======================================================= */
+
+  --color-seller-orange-50: #fff7ed;
+  --color-seller-orange-100: #ffedd5;
+  --color-seller-orange-200: #fed7aa;
+  --color-seller-orange-300: #fdba74;
+  --color-seller-orange-400: #fb923c;
+  --color-seller-orange-500: #f97316;
+  --color-seller-orange-600: #ea580c;
+  --color-seller-orange-700: #c2410c;
+  --color-seller-orange-800: #9a3412;
+  --color-seller-orange-900: #7c2d12;
+
+
+  /* =======================================================
+     TEAL
+  ======================================================= */
+
+  --color-seller-teal-50: #f0fdfa;
+  --color-seller-teal-100: #ccfbf1;
+  --color-seller-teal-200: #99f6e4;
+  --color-seller-teal-300: #5eead4;
+  --color-seller-teal-400: #2dd4bf;
+  --color-seller-teal-500: #14b8a6;
+  --color-seller-teal-600: #0d9488;
+  --color-seller-teal-700: #0f766e;
+  --color-seller-teal-800: #115e59;
+  --color-seller-teal-900: #134e4a;
+
+
+  /* =======================================================
+     GRAY
+  ======================================================= */
+
+  --color-seller-gray-50: #f9fafb;
+  --color-seller-gray-100: #f3f4f6;
+  --color-seller-gray-200: #e5e7eb;
+  --color-seller-gray-300: #d1d5db;
+  --color-seller-gray-400: #9ca3af;
+  --color-seller-gray-500: #6b7280;
+  --color-seller-gray-600: #4b5563;
+  --color-seller-gray-700: #374151;
+  --color-seller-gray-800: #1f2937;
+  --color-seller-gray-900: #111827;
+
+
+  /* =======================================================
+     SHADOWS
+  ======================================================= */
+
+  --shadow-seller-xs:
+    0 2px 8px rgba(7, 21, 47, 0.045);
+
+  --shadow-seller-sm:
+    0 4px 12px rgba(7, 21, 47, 0.06);
+
+  --shadow-seller:
+    0 12px 30px rgba(7, 21, 47, 0.12);
+
+  --shadow-seller-md:
+    0 16px 36px rgba(7, 21, 47, 0.14);
+
+  --shadow-seller-lg:
+    0 22px 50px rgba(7, 21, 47, 0.16);
+
+  --shadow-seller-xl:
+    0 30px 70px rgba(7, 21, 47, 0.18);
+
+  --shadow-seller-button:
+    0 8px 20px rgba(7, 29, 73, 0.18);
+
+  --shadow-seller-button-hover:
+    0 12px 28px rgba(7, 29, 73, 0.25);
+
+  --shadow-seller-gold:
+    0 8px 24px rgba(212, 175, 55, 0.20);
+
+  --shadow-seller-gold-lg:
+    0 16px 40px rgba(212, 175, 55, 0.25);
+
+  --shadow-seller-modal:
+    0 30px 90px rgba(7, 21, 47, 0.28);
+
+  --shadow-seller-royal:
+    0 20px 60px rgba(7, 29, 73, 0.16);
+
+  --shadow-seller-luxury:
+    0 24px 80px rgba(7, 21, 47, 0.20);
+
+
+  /* =======================================================
+     BORDER RADIUS
+  ======================================================= */
+
+  --radius-seller-sm: 0.5rem;
+  --radius-seller: 0.75rem;
+  --radius-seller-md: 1rem;
+  --radius-seller-lg: 1.25rem;
+  --radius-seller-xl: 1.5rem;
+  --radius-seller-2xl: 2rem;
+  --radius-seller-3xl: 2.5rem;
+
+
+  /* =======================================================
+     FONT
+  ======================================================= */
+
+  --font-sans:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+
+  /* =======================================================
+     ANIMATIONS
+  ======================================================= */
+
+  --animate-seller-fade-in:
+    seller-fade-in 0.45s ease-out both;
+
+  --animate-seller-fade-up:
+    seller-fade-up 0.55s cubic-bezier(.22, 1, .36, 1) both;
+
+  --animate-seller-fade-left:
+    seller-fade-left 0.55s cubic-bezier(.22, 1, .36, 1) both;
+
+  --animate-seller-fade-right:
+    seller-fade-right 0.55s cubic-bezier(.22, 1, .36, 1) both;
+
+  --animate-seller-form-reveal:
+    seller-form-reveal 0.55s cubic-bezier(.22, 1, .36, 1) both;
+
+  --animate-seller-modal-in:
+    seller-modal-in 0.32s cubic-bezier(.22, 1, .36, 1) both;
+
+  --animate-seller-sheet-up:
+    seller-sheet-up 0.38s cubic-bezier(.22, 1, .36, 1) both;
+
+  --animate-seller-slide-down:
+    seller-slide-down 0.35s cubic-bezier(.22, 1, .36, 1) both;
+
+  --animate-seller-pop-in:
+    seller-pop-in 0.35s cubic-bezier(.34, 1.56, .64, 1) both;
+
+  --animate-seller-shake:
+    seller-shake 0.45s ease-in-out;
+
+  --animate-seller-check-bounce:
+    seller-check-bounce 0.55s cubic-bezier(.34, 1.56, .64, 1);
+
+  --animate-seller-bg-one:
+    seller-bg-one 10s ease-in-out infinite;
+
+  --animate-seller-bg-two:
+    seller-bg-two 12s ease-in-out infinite;
+
+  --animate-seller-bg-pulse:
+    seller-bg-pulse 5s ease-in-out infinite;
+
+  --animate-seller-grid:
+    seller-grid 20s linear infinite;
+
+  --animate-seller-logo:
+    seller-logo 4s ease-in-out infinite;
+
+  --animate-seller-logo-glow:
+    seller-logo-glow 3s ease-in-out infinite;
+
+  --animate-seller-button-glow:
+    seller-button-glow 2.5s ease-in-out infinite;
+
+  --animate-seller-button-shine:
+    seller-button-shine 3s ease-in-out infinite;
+
+  --animate-seller-spinner:
+    seller-spinner 0.8s linear infinite;
+
+  --animate-seller-alert:
+    seller-alert 0.4s ease-out both;
+
+  --animate-seller-alert-pulse:
+    seller-alert-pulse 2s ease-in-out infinite;
+
+  --animate-seller-method-check:
+    seller-method-check 0.35s cubic-bezier(.34, 1.56, .64, 1);
+
+  --animate-seller-method-float:
+    seller-method-float 3s ease-in-out infinite;
+
+  --animate-seller-mobile-brand:
+    seller-mobile-brand 0.5s cubic-bezier(.22, 1, .36, 1) both;
+
+  --animate-seller-eyebrow:
+    seller-eyebrow 0.5s ease-out both;
+
+  --animate-seller-gold-shimmer:
+    seller-gold-shimmer 3s linear infinite;
+
+  --animate-seller-decoration:
+    seller-decoration 7s ease-in-out infinite;
+
+  --animate-seller-pulse-soft:
+    seller-pulse-soft 2.5s ease-in-out infinite;
+
+  --animate-seller-float:
+    seller-float 5s ease-in-out infinite;
+
+  --animate-seller-glow:
+    seller-glow 3s ease-in-out infinite;
+
+  --animate-seller-image-shine:
+    seller-image-shine 4s ease-in-out infinite;
+
+  --animate-seller-card-in:
+    seller-card-in 0.5s cubic-bezier(.22, 1, .36, 1) both;
+
+  --animate-loading-shimmer:
+    loading-shimmer 1.6s linear infinite;
+
+  --animate-seller-status-pulse:
+    seller-status-pulse 2s ease-in-out infinite;
+
+  --animate-seller-row-reveal:
+    seller-row-reveal 0.45s cubic-bezier(.22, 1, .36, 1) both;
+
+  --animate-seller-badge-pop:
+    seller-badge-pop 0.4s cubic-bezier(.34, 1.56, .64, 1) both;
+
+  --animate-seller-content-reveal:
+    seller-content-reveal 0.6s cubic-bezier(.22, 1, .36, 1) both;
+
+  --animate-app-fade-in:
+    app-fade-in 0.4s ease-out both;
+}
+
+
+/* =========================================================
+   ROOT VARIABLES
+========================================================= */
+
+:root {
+  color-scheme: light;
+
+  /* -------------------------------------------------------
+     PRIMARY ROYAL COLORS
+  ------------------------------------------------------- */
+
+  --navy: #071d49;
+  --navy-deep: #07152f;
+  --navy-light: #0b2c68;
+  --navy-hover: #0d3477;
+
+  /* -------------------------------------------------------
+     GOLD
+  ------------------------------------------------------- */
+
+  --gold: #d4af37;
+  --gold-light: #e6c85c;
+  --gold-soft: #f5e8b3;
+  --gold-deep: #8c6818;
+  --gold-dark: #6f5112;
+
+  /* -------------------------------------------------------
+     LUXURY ACCENTS
+  ------------------------------------------------------- */
+
+  --burgundy: #8c2638;
+  --burgundy-light: #c74356;
+
+  --emerald: #168c61;
+  --emerald-light: #20ad79;
+
+  --sapphire: #285fb3;
+  --sapphire-light: #3478d4;
+
+  --purple: #7e22ce;
+
+  /* -------------------------------------------------------
+     PREMIUM SURFACES
+  ------------------------------------------------------- */
+
+  --cream: #f8f6ef;
+  --ivory: #fffdf7;
+  --pearl: #faf9f4;
+  --porcelain: #f6f5ef;
+
+  --white: #ffffff;
+
+  /* -------------------------------------------------------
+     TEXT
+  ------------------------------------------------------- */
+
+  --text: #17233c;
+  --text-secondary: #34415a;
+  --muted: #666666;
+  --text-light: #8a8f99;
+  --text-faint: #a5a9b1;
+
+  /* -------------------------------------------------------
+     BORDERS
+  ------------------------------------------------------- */
+
+  --border: #e6e2d6;
+  --border-light: #efede5;
+  --border-medium: #d8d2c1;
+  --border-dark: #c3b99f;
+  --border-gold: #dfbf4f;
+
+  /* -------------------------------------------------------
+     SHADOW
+  ------------------------------------------------------- */
+
+  --shadow:
+    0 12px 30px rgba(7, 21, 47, 0.12);
+
+  --shadow-royal:
+    0 20px 60px rgba(7, 29, 73, 0.16);
+
+  --shadow-luxury:
+    0 24px 80px rgba(7, 21, 47, 0.20);
+
+  --shadow-gold:
+    0 12px 34px rgba(212, 175, 55, 0.20);
+
+  /* -------------------------------------------------------
+     LAYOUT
+  ------------------------------------------------------- */
+
+  --header-height: 72px;
+  --sidebar-width: 280px;
+
+  /* -------------------------------------------------------
+     TYPOGRAPHY
+  ------------------------------------------------------- */
+
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  font-synthesis: none;
+
+  text-rendering: optimizeLegibility;
+
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+
+/* =========================================================
+   HTML
+========================================================= */
+
+html {
+  min-width: 320px;
+  min-height: 100%;
+
+  background: var(--cream);
+
+  color-scheme: light;
+
+  scroll-behavior: smooth;
+}
+
+
+/* =========================================================
+   BODY
+========================================================= */
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+
+  margin: 0;
+
+  background:
+    radial-gradient(
+      circle at 5% 0%,
+      rgba(212, 175, 55, 0.075),
+      transparent 25%
+    ),
+    radial-gradient(
+      circle at 95% 5%,
+      rgba(7, 29, 73, 0.055),
+      transparent 26%
+    ),
+    radial-gradient(
+      circle at 50% 100%,
+      rgba(212, 175, 55, 0.035),
+      transparent 30%
+    ),
+    var(--cream);
+
+  color: var(--text);
+
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+
+  line-height: 1.5;
+
+  overflow-x: hidden;
+}
+
+
+/* =========================================================
+   ROOT APP
+========================================================= */
+
+#root {
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+
+/* =========================================================
+   UNIVERSAL BOX SIZING
+========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+
+/* =========================================================
+   SELECTION
+========================================================= */
+
+::selection {
+  background: rgba(212, 175, 55, 0.35);
+  color: var(--navy-deep);
+}
+
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color:
+    var(--gold)
+    var(--cream);
+}
+
+::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background:
+    linear-gradient(
+      180deg,
+      var(--gold-light),
+      var(--gold)
+    );
+
+  border:
+    2px solid
+    var(--cream);
+
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-deep);
+}
+
+
+/* =========================================================
+   LINKS
+========================================================= */
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a,
+button,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+
+/* =========================================================
+   BUTTON
+========================================================= */
+
+button {
+  font: inherit;
+}
+
+
+/* =========================================================
+   FORM ELEMENTS
+========================================================= */
+
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+
+/* =========================================================
+   IMAGES
+========================================================= */
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+
+/* =========================================================
+   FOCUS ACCESSIBILITY
+========================================================= */
+
+:focus-visible {
+  outline:
+    3px solid
+    rgba(212, 175, 55, 0.55);
+
+  outline-offset: 3px;
+}
+
+
+/* =========================================================
+   DISABLED
+========================================================= */
+
+:disabled {
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   PLACEHOLDER
+========================================================= */
+
+::placeholder {
+  color: #9a9a9a;
+  opacity: 1;
+}
+
+
+/* =========================================================
+   TYPOGRAPHY
+========================================================= */
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin-top: 0;
+
+  color: var(--text);
+
+  font-weight: 700;
+
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin-top: 0;
+}
+
+
+/* =========================================================
+   ROYAL DIVIDER
+========================================================= */
+
+.seller-royal-divider {
+  width: 100%;
+  height: 1px;
+
+  background:
+    linear-gradient(
+      90deg,
+      transparent,
+      rgba(212, 175, 55, 0.18),
+      rgba(212, 175, 55, 0.7),
+      rgba(212, 175, 55, 0.18),
+      transparent
+    );
+}
+
+
+/* =========================================================
+   ROYAL GOLD LINE
+========================================================= */
+
+.seller-gold-line {
+  position: relative;
+}
+
+.seller-gold-line::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+
+  width: 72px;
+  height: 3px;
+
+  border-radius: 999px;
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--gold-deep),
+      var(--gold-light)
+    );
+}
+
+
+/* =========================================================
+   ROYAL CARD
+========================================================= */
+
+.seller-royal-card {
+  position: relative;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.98),
+      rgba(255, 253, 247, 0.98)
+    );
+
+  border:
+    1px solid
+    var(--border);
+
+  border-radius: 1.5rem;
+
+  box-shadow:
+    0 12px 30px rgba(7, 21, 47, 0.08);
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.seller-royal-card:hover {
+  transform: translateY(-2px);
+
+  border-color:
+    rgba(212, 175, 55, 0.42);
+
+  box-shadow:
+    0 18px 42px rgba(7, 21, 47, 0.12);
+}
+
+
+/* =========================================================
+   LUXURY CARD
+========================================================= */
+
+.seller-luxury-card {
+  position: relative;
+
+  background:
+    linear-gradient(
+      145deg,
+      #ffffff 0%,
+      #fffdf7 48%,
+      #faf8ef 100%
+    );
+
+  border:
+    1px solid
+    rgba(212, 175, 55, 0.22);
+
+  border-radius: 1.5rem;
+
+  box-shadow:
+    0 20px 60px rgba(7, 21, 47, 0.10);
+
+  overflow: hidden;
+}
+
+.seller-luxury-card::before {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  pointer-events: none;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(212, 175, 55, 0.06),
+      transparent 30%,
+      transparent 70%,
+      rgba(7, 29, 73, 0.025)
+    );
+}
+
+
+/* =========================================================
+   GLASS ROYAL
+========================================================= */
+
+.seller-royal-glass {
+  background:
+    rgba(255, 255, 255, 0.78);
+
+  border:
+    1px solid
+    rgba(212, 175, 55, 0.22);
+
+  box-shadow:
+    0 18px 50px rgba(7, 21, 47, 0.10);
+
+  backdrop-filter:
+    blur(18px);
+
+  -webkit-backdrop-filter:
+    blur(18px);
+}
+
+
+/* =========================================================
+   ROYAL NAVY PANEL
+========================================================= */
+
+.seller-royal-panel {
+  background:
+    linear-gradient(
+      135deg,
+      var(--navy-deep),
+      var(--navy),
+      var(--navy-light)
+    );
+
+  color: white;
+
+  border:
+    1px solid
+    rgba(212, 175, 55, 0.30);
+
+  box-shadow:
+    0 20px 55px rgba(7, 21, 47, 0.20);
+}
+
+
+/* =========================================================
+   ROYAL BUTTON
+========================================================= */
+
+.seller-royal-button {
+  position: relative;
+
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 44px;
+
+  padding:
+    0.7rem
+    1.15rem;
+
+  border:
+    1px solid
+    rgba(212, 175, 55, 0.50);
+
+  border-radius: 0.9rem;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--navy),
+      var(--navy-light)
+    );
+
+  color: white;
+
+  font-weight: 700;
+
+  box-shadow:
+    var(--shadow-seller-button);
+
+  overflow: hidden;
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.seller-royal-button:hover {
+  transform: translateY(-1px);
+
+  border-color:
+    rgba(212, 175, 55, 0.75);
+
+  box-shadow:
+    var(--shadow-seller-button-hover);
+}
+
+.seller-royal-button:active {
+  transform: translateY(0);
+}
+
+
+/* =========================================================
+   GOLD BUTTON
+========================================================= */
+
+.seller-gold-button {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 44px;
+
+  padding:
+    0.7rem
+    1.15rem;
+
+  border:
+    1px solid
+    rgba(140, 104, 24, 0.30);
+
+  border-radius: 0.9rem;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--gold),
+      var(--gold-light)
+    );
+
+  color: var(--navy-deep);
+
+  font-weight: 800;
+
+  box-shadow:
+    var(--shadow-seller-gold);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.seller-gold-button:hover {
+  transform: translateY(-1px);
+
+  box-shadow:
+    var(--shadow-seller-gold-lg);
+}
+
+.seller-gold-button:active {
+  transform: translateY(0);
+}
+
+
+/* =========================================================
+   BURGUNDY BUTTON
+========================================================= */
+
+.seller-burgundy-button {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 44px;
+
+  padding:
+    0.7rem
+    1.15rem;
+
+  border:
+    1px solid
+    rgba(140, 38, 56, 0.25);
+
+  border-radius: 0.9rem;
+
+  background:
+    linear-gradient(
+      135deg,
+      #762435,
+      #a92f43
+    );
+
+  color: white;
+
+  font-weight: 700;
+
+  box-shadow:
+    0 8px 22px rgba(140, 38, 56, 0.18);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.seller-burgundy-button:hover {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 12px 28px rgba(140, 38, 56, 0.25);
+}
+
+
+/* =========================================================
+   ROYAL BADGE
+========================================================= */
+
+.seller-royal-badge {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 0.4rem;
+
+  padding:
+    0.35rem
+    0.65rem;
+
+  border:
+    1px solid
+    rgba(212, 175, 55, 0.35);
+
+  border-radius: 999px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #fffdf5,
+      #f7edc3
+    );
+
+  color: var(--gold-deep);
+
+  font-size: 0.75rem;
+
+  font-weight: 800;
+
+  box-shadow:
+    0 4px 14px rgba(212, 175, 55, 0.10);
+}
+
+
+/* =========================================================
+   ROYAL GOLD TEXT
+========================================================= */
+
+.seller-gold-text {
+  color: var(--gold-deep);
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   GOLD SHIMMER TEXT
+========================================================= */
+
+.seller-gold-shimmer {
+  background:
+    linear-gradient(
+      110deg,
+      var(--gold-deep),
+      var(--gold-light),
+      var(--gold),
+      var(--gold-deep)
+    );
+
+  background-size:
+    220% auto;
+
+  color: transparent;
+
+  -webkit-background-clip: text;
+  background-clip: text;
+
+  animation:
+    seller-gold-shimmer 3s linear infinite;
+}
+
+
+/* =========================================================
+   ROYAL GRID BACKGROUND
+========================================================= */
+
+.seller-grid-background {
+  background-image:
+    linear-gradient(
+      rgba(7, 29, 73, 0.035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(7, 29, 73, 0.035) 1px,
+      transparent 1px
+    );
+
+  background-size:
+    40px 40px;
+
+  animation:
+    seller-grid 20s linear infinite;
+}
+
+
+/* =========================================================
+   LOADING SHIMMER
+========================================================= */
+
+.seller-loading-shimmer {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(230, 226, 214, 0.55),
+      rgba(255, 255, 255, 0.95),
+      rgba(230, 226, 214, 0.55)
+    );
+
+  background-size:
+    200% 100%;
+
+  animation:
+    loading-shimmer 1.6s linear infinite;
+}
+
+
+/* =========================================================
+   KEYFRAMES
+========================================================= */
+
+@keyframes seller-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+
+@keyframes seller-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+@keyframes seller-fade-left {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+
+@keyframes seller-fade-right {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+
+@keyframes seller-form-reveal {
+  from {
+    opacity: 0;
+    transform:
+      translateY(22px)
+      scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+
+@keyframes seller-modal-in {
+  from {
+    opacity: 0;
+    transform:
+      translateY(12px)
+      scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+
+@keyframes seller-sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+@keyframes seller-slide-down {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+@keyframes seller-pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+
+@keyframes seller-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20% {
+    transform: translateX(-6px);
+  }
+
+  40% {
+    transform: translateX(6px);
+  }
+
+  60% {
+    transform: translateX(-4px);
+  }
+
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+
+@keyframes seller-check-bounce {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+
+  60% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+
+@keyframes seller-bg-one {
+  0%,
+  100% {
+    transform:
+      translate3d(0, 0, 0)
+      scale(1);
+  }
+
+  50% {
+    transform:
+      translate3d(18px, -12px, 0)
+      scale(1.06);
+  }
+}
+
+
+@keyframes seller-bg-two {
+  0%,
+  100% {
+    transform:
+      translate3d(0, 0, 0)
+      scale(1);
+  }
+
+  50% {
+    transform:
+      translate3d(-20px, 15px, 0)
+      scale(1.08);
+  }
+}
+
+
+@keyframes seller-bg-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 0.7;
+  }
+}
+
+
+@keyframes seller-grid {
+  from {
+    background-position: 0 0;
+  }
+
+  to {
+    background-position: 80px 80px;
+  }
+}
+
+
+@keyframes seller-logo {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+
+@keyframes seller-logo-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 rgba(212, 175, 55, 0);
+  }
+
+  50% {
+    box-shadow:
+      0 0 28px rgba(212, 175, 55, 0.24);
+  }
+}
+
+
+@keyframes seller-button-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 8px 20px rgba(7, 29, 73, 0.18);
+  }
+
+  50% {
+    box-shadow:
+      0 10px 28px rgba(212, 175, 55, 0.22);
+  }
+}
+
+
+@keyframes seller-button-shine {
+  0% {
+    transform: translateX(-120%);
+  }
+
+  55%,
+  100% {
+    transform: translateX(120%);
+  }
+}
+
+
+@keyframes seller-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+@keyframes seller-alert {
+  from {
+    opacity: 0;
+    transform:
+      translateY(-8px)
+      scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+
+@keyframes seller-alert-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(212, 175, 55, 0.15);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 7px rgba(212, 175, 55, 0);
+  }
+}
+
+
+@keyframes seller-method-check {
+  from {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+
+@keyframes seller-method-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+
+@keyframes seller-mobile-brand {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+@keyframes seller-eyebrow {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+@keyframes seller-gold-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+
+@keyframes seller-decoration {
+  0%,
+  100% {
+    transform:
+      rotate(0deg)
+      translateY(0);
+  }
+
+  50% {
+    transform:
+      rotate(3deg)
+      translateY(-6px);
+  }
+}
+
+
+@keyframes seller-pulse-soft {
+  0%,
+  100% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+
+@keyframes seller-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+
+@keyframes seller-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 rgba(212, 175, 55, 0);
+  }
+
+  50% {
+    box-shadow:
+      0 0 32px rgba(212, 175, 55, 0.2);
+  }
+}
+
+
+@keyframes seller-image-shine {
+  0% {
+    transform: translateX(-130%);
+  }
+
+  60%,
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+
+@keyframes seller-card-in {
+  from {
+    opacity: 0;
+    transform:
+      translateY(14px)
+      scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+
+@keyframes loading-shimmer {
+  from {
+    background-position: -200% 0;
+  }
+
+  to {
+    background-position: 200% 0;
+  }
+}
+
+
+@keyframes seller-status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.55;
+    transform: scale(1.12);
+  }
+}
+
+
+@keyframes seller-row-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+@keyframes seller-badge-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+
+@keyframes seller-content-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+@keyframes app-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 639px) {
+
+  body {
+    font-size: 0.9375rem;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}
+
+
+/* =========================================================
+   320px - 359px
+========================================================= */
+
+@media (min-width: 320px) and (max-width: 359px) {
+
+  body {
+    font-size: 0.875rem;
+  }
+
+  :root {
+    --header-height: 64px;
+  }
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (min-width: 768px) {
+
+  body {
+    font-size: 0.95rem;
+  }
+}
+
+
+/* =========================================================
+   LARGE DESKTOP
+========================================================= */
+
+@media (min-width: 1536px) {
+
+  body {
+    font-size: 1rem;
+  }
+}
+
+
+/* =========================================================
+   1920+
+========================================================= */
+
+@media (min-width: 1920px) {
+
+  :root {
+    --header-height: 76px;
+    --sidebar-width: 300px;
+  }
+}
+
+
+/* =========================================================
+   2560+ / 4K
+========================================================= */
+
+@media (min-width: 2560px) {
+
+  body {
+    font-size: 1.05rem;
+  }
+
+  :root {
+    --header-height: 80px;
+    --sidebar-width: 320px;
+  }
+}
+
+
+/* =========================================================
+   3840+ / 5K
+========================================================= */
+
+@media (min-width: 3840px) {
+
+  body {
+    font-size: 1.1rem;
+  }
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

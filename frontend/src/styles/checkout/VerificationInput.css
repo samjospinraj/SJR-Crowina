@@ -1,0 +1,168 @@
+/* =====================================================
+   VERIFICATION INPUT
+===================================================== */
+
+.verification-input {
+    width: 58px;
+    height: 64px;
+
+    border: 2px solid #d9dee7;
+    border-radius: 14px;
+
+    background: #ffffff;
+
+    color: #172033;
+
+    font-size: 24px;
+    font-weight: 700;
+
+    text-align: center;
+
+    outline: none;
+
+    caret-color: #6d4aff;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease,
+        transform 0.2s ease;
+
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+
+/* =====================================================
+   PLACEHOLDER / EMPTY
+===================================================== */
+
+.verification-input:not(.filled) {
+    color: #172033;
+}
+
+
+/* =====================================================
+   HOVER
+===================================================== */
+
+.verification-input:hover:not(:disabled) {
+    border-color: #aeb7c8;
+}
+
+
+/* =====================================================
+   FOCUS
+===================================================== */
+
+.verification-input:focus {
+    border-color: #6d4aff;
+
+    box-shadow:
+        0 0 0 4px rgba(109, 74, 255, 0.12);
+
+    background: #ffffff;
+
+    transform: translateY(-1px);
+}
+
+
+/* =====================================================
+   FILLED
+===================================================== */
+
+.verification-input.filled {
+    border-color: #6d4aff;
+
+    background: #f8f6ff;
+
+    color: #5a3de0;
+}
+
+
+/* =====================================================
+   FILLED + FOCUS
+===================================================== */
+
+.verification-input.filled:focus {
+    border-color: #5a3de0;
+
+    box-shadow:
+        0 0 0 4px rgba(109, 74, 255, 0.14);
+}
+
+
+/* =====================================================
+   DISABLED
+===================================================== */
+
+.verification-input:disabled,
+.verification-input.disabled {
+    cursor: not-allowed;
+
+    background: #f3f4f7;
+
+    border-color: #e1e4ea;
+
+    color: #9ba3b1;
+
+    opacity: 0.75;
+
+    transform: none;
+
+    box-shadow: none;
+}
+
+
+/* =====================================================
+   INVALID
+===================================================== */
+
+.verification-input[aria-invalid="true"] {
+    border-color: #dc3545;
+
+    background: #fff5f5;
+}
+
+.verification-input[aria-invalid="true"]:focus {
+    border-color: #dc3545;
+
+    box-shadow:
+        0 0 0 4px rgba(220, 53, 69, 0.12);
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 576px) {
+
+    .verification-input {
+        width: 48px;
+        height: 56px;
+
+        border-radius: 12px;
+
+        font-size: 21px;
+    }
+
+}
+
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 380px) {
+
+    .verification-input {
+        width: 42px;
+        height: 50px;
+
+        border-radius: 10px;
+
+        font-size: 19px;
+    }
+
+}

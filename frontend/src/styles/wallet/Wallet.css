@@ -1,0 +1,196 @@
+:root{
+    --navy:#071d49;
+    --navy-deep:#07152f;
+    --gold:#d4af37;
+    --gold-deep:#8c6818;
+    --cream:#f8f6ef;
+    --text:#17233c;
+    --muted:#666666;
+    --border:#e6e2d6;
+    --white:#ffffff;
+    --shadow:0 12px 30px rgba(7,21,47,.12);
+}
+
+
+/* ================================================
+   WALLET PAGE
+================================================ */
+
+.wallet-page{
+    width:100%;
+    max-width:1200px;
+    margin:0 auto;
+    padding:40px 24px 60px;
+    background: #faf9f5;
+}
+
+
+/* ================================================
+   WALLET HEADER
+================================================ */
+
+.wallet-header{
+    margin-bottom:28px;
+}
+
+.wallet-header h1{
+    margin:0;
+    color:var(--navy);
+    font-size:32px;
+    font-weight:700;
+    line-height:1.2;
+}
+
+.wallet-header p{
+    margin:8px 0 0;
+    color:var(--muted);
+    font-size:15px;
+}
+
+
+/* ================================================
+   WALLET SECTION
+================================================ */
+
+.wallet-section{
+    width:100%;
+    margin-bottom:24px;
+}
+
+
+/* ================================================
+   RESPONSIVE
+================================================ */
+
+@media (max-width:768px){
+
+    .wallet-page{
+        padding:28px 16px 40px;
+    }
+
+    .wallet-header h1{
+        font-size:27px;
+    }
+
+    .wallet-header p{
+        font-size:14px;
+    }
+
+}
+
+@media (max-width:480px){
+
+    .wallet-page{
+        padding:22px 12px 35px;
+    }
+
+    .wallet-header{
+        margin-bottom:20px;
+    }
+
+    .wallet-header h1{
+        font-size:24px;
+    }
+
+}
+
+/* ================================================
+   WALLET HEADER
+================================================ */
+
+.wallet-header{
+    margin-bottom:28px;
+}
+
+.wallet-header-content{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+}
+
+.wallet-header h1{
+    margin:0;
+    color:var(--navy);
+    font-size:32px;
+    font-weight:700;
+    line-height:1.2;
+}
+
+.wallet-header p{
+    margin:8px 0 0;
+    color:var(--muted);
+    font-size:15px;
+}
+
+
+/* ================================================
+   BACK TO HOME BUTTON
+================================================ */
+
+.wallet-home-button{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+
+    padding:11px 18px;
+
+    background:var(--navy);
+    color:var(--white);
+
+    border:1px solid var(--navy);
+    border-radius:10px;
+
+    font-size:14px;
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:
+        background .3s ease,
+        color .3s ease,
+        border-color .3s ease,
+        transform .3s ease,
+        box-shadow .3s ease;
+}
+
+.wallet-home-button i{
+    font-size:16px;
+}
+
+.wallet-home-button:hover{
+    background:var(--gold);
+    color:var(--navy-deep);
+    border-color:var(--gold);
+
+    transform:translateY(-2px);
+
+    box-shadow:0 8px 20px rgba(7,21,47,.15);
+}
+
+.wallet-home-button:active{
+    transform:translateY(0);
+}
+
+
+/* ================================================
+   MOBILE
+================================================ */
+
+@media (max-width:768px){
+
+    .wallet-header-content{
+        align-items:flex-start;
+        flex-direction:column;
+    }
+
+    .wallet-header h1{
+        font-size:27px;
+    }
+
+    .wallet-home-button{
+        width:100%;
+    }
+
+}

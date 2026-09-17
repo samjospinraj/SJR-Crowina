@@ -1,0 +1,83 @@
+/* =========================================================
+   WISHLIST GRID • SJR CROWNIA
+========================================================= */
+
+.wishlist-grid {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 24px;
+    align-items: stretch;
+    margin: 24px 0;
+}
+
+.wishlist-grid-item {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    animation: wishlistFade 0.5s ease both;
+}
+
+.wishlist-grid-item > * {
+    width: 100%;
+}
+
+/* =========================================================
+   ANIMATION
+========================================================= */
+
+@keyframes wishlistFade {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* =========================================================
+   900px – 1400px → 3 CARDS
+========================================================= */
+
+@media (max-width: 1400px) {
+    .wishlist-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 22px;
+    }
+}
+
+/* =========================================================
+   600px – 900px → 2 CARDS
+========================================================= */
+
+@media (max-width: 900px) {
+    .wishlist-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 18px;
+    }
+}
+
+/* =========================================================
+   430px – 600px → 2 COMPACT CARDS
+========================================================= */
+
+@media (max-width: 600px) {
+    .wishlist-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 14px;
+    }
+}
+
+/* =========================================================
+   BELOW 430px → 1 CARD
+========================================================= */
+
+@media (max-width: 430px) {
+    .wishlist-grid {
+        grid-template-columns: 1fr !important;
+        gap: 16px;
+    }
+}

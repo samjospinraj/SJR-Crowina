@@ -1,0 +1,345 @@
+/* =====================================================
+   CHECKOUT MESSAGE MODAL
+===================================================== */
+
+.checkout-message-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 24px;
+
+    background: rgba(15, 23, 42, 0.62);
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    animation: checkoutMessageFadeIn 0.2s ease;
+}
+
+
+/* =====================================================
+   MODAL
+===================================================== */
+
+.checkout-message-modal {
+    position: relative;
+
+    width: min(100%, 460px);
+
+    padding: 38px 32px 30px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+
+    border-radius: 22px;
+
+    box-shadow:
+        0 24px 70px rgba(15, 23, 42, 0.20);
+
+    text-align: center;
+
+    animation: checkoutMessageSlideUp 0.25s ease;
+}
+
+
+/* =====================================================
+   CLOSE
+===================================================== */
+
+.checkout-message-close {
+    position: absolute;
+
+    top: 16px;
+    right: 16px;
+
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: #f8fafc;
+
+    color: #64748b;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.checkout-message-close:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+    transform: rotate(90deg);
+}
+
+
+/* =====================================================
+   ICON
+===================================================== */
+
+.checkout-message-icon {
+    width: 76px;
+    height: 76px;
+
+    margin: 0 auto 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    font-size: 34px;
+}
+
+
+/* SUCCESS */
+
+.checkout-message-success
+.checkout-message-icon {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+
+/* ERROR */
+
+.checkout-message-error
+.checkout-message-icon {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+
+/* WARNING */
+
+.checkout-message-warning
+.checkout-message-icon {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+
+/* INFO */
+
+.checkout-message-info
+.checkout-message-icon {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+
+/* =====================================================
+   CONTENT
+===================================================== */
+
+.checkout-message-content h2 {
+    margin: 0 0 10px;
+
+    color: #0f172a;
+
+    font-size: 24px;
+    font-weight: 750;
+}
+
+
+.checkout-message-content p {
+    margin: 0;
+
+    color: #64748b;
+
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+
+/* =====================================================
+   ACTIONS
+===================================================== */
+
+.checkout-message-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin-top: 28px;
+}
+
+
+.checkout-message-actions button {
+    min-height: 44px;
+
+    padding: 0 18px;
+
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease;
+}
+
+
+/* HOME */
+
+.checkout-message-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    border: 1px solid #e2e8f0;
+
+    background: #ffffff;
+    color: #475569;
+}
+
+
+.checkout-message-home:hover {
+    background: #f8fafc;
+}
+
+
+/* SECONDARY */
+
+.checkout-message-secondary {
+    border: 1px solid #e2e8f0;
+
+    background: #ffffff;
+    color: #475569;
+}
+
+
+.checkout-message-secondary:hover {
+    background: #f8fafc;
+}
+
+
+/* PRIMARY */
+
+.checkout-message-primary {
+    border: 0;
+
+    color: #ffffff;
+
+    box-shadow:
+        0 8px 20px rgba(15, 23, 42, 0.14);
+}
+
+
+.checkout-message-primary-success {
+    background: #059669;
+}
+
+.checkout-message-primary-error {
+    background: #dc2626;
+}
+
+.checkout-message-primary-warning {
+    background: #d97706;
+}
+
+.checkout-message-primary-info {
+    background: #2563eb;
+}
+
+
+.checkout-message-primary:hover {
+    transform: translateY(-1px);
+}
+
+
+/* =====================================================
+   ANIMATION
+===================================================== */
+
+@keyframes checkoutMessageFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+@keyframes checkoutMessageSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 480px) {
+
+    .checkout-message-overlay {
+        padding: 16px;
+    }
+
+    .checkout-message-modal {
+        padding: 34px 20px 24px;
+        border-radius: 18px;
+    }
+
+    .checkout-message-actions {
+        flex-direction: column;
+    }
+
+    .checkout-message-actions button {
+        width: 100%;
+    }
+
+}
+
+.checkout-message-success .checkout-message-icon {
+    background: #ecfdf5;
+    color: #059669;
+}
+
+.checkout-message-error .checkout-message-icon {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.checkout-message-warning .checkout-message-icon {
+    background: #fffbeb;
+    color: #d97706;
+}
+
+.checkout-message-info .checkout-message-icon {
+    background: #eff6ff;
+    color: #2563eb;
+}

@@ -1,0 +1,365 @@
+/* =========================
+   RESET
+========================= */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f8f6ef;
+  color: #17233c;
+}
+
+
+/* =========================
+   HOME
+========================= */
+
+.home-page {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+
+/* =========================
+   HEADER
+========================= */
+
+.main-header {
+  width: 100%;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 5%;
+  background: #ffffff;
+  border-bottom: 2px solid #d4af37;
+}
+
+
+/* Logo */
+
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.logo-image {
+  width: 55px;
+  height: 55px;
+  object-fit: contain;
+}
+
+.logo-text {
+  font-size: 24px;
+  font-weight: 800;
+  color: #071d49;
+  white-space: nowrap;
+}
+
+
+/* Search */
+
+.search-container {
+  flex: 1;
+  max-width: 700px;
+  display: flex;
+}
+
+.search-container input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid #d6d6d6;
+  border-radius: 10px 0 0 10px;
+  outline: none;
+  font-size: 15px;
+}
+
+.search-button {
+  width: 60px;
+  border: none;
+  border-radius: 0 10px 10px 0;
+  background: #071d49;
+  color: #d4af37;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+
+/* Header actions */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.header-action {
+  position: relative;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 22px;
+}
+
+.count {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #d4af37;
+  color: #071d49;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.login-button {
+  height: 48px;
+  padding: 0 22px;
+  border: none;
+  border-radius: 9px;
+  background: #071d49;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+
+/* =========================
+   CATEGORY NAV
+========================= */
+
+.category-nav {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 35px;
+  padding: 15px 5%;
+  background: #071d49;
+}
+
+.category-nav a {
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.category-nav a:hover {
+  color: #d4af37;
+}
+
+
+/* =========================
+   MOBILE MENU
+========================= */
+
+.mobile-menu-button {
+  display: none;
+}
+
+
+/* =========================
+   HERO
+========================= */
+
+.hero-section {
+  width: 100%;
+  min-height: 500px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 5%;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(7, 29, 73, 0.95),
+      rgba(7, 29, 73, 0.55)
+    ),
+    url("/images/banners/hero.jpg") center/cover no-repeat;
+}
+
+.hero-content {
+  max-width: 700px;
+  text-align: center;
+  color: white;
+}
+
+.hero-content h1 {
+  font-size: clamp(36px, 5vw, 70px);
+  line-height: 1.1;
+  margin-bottom: 20px;
+}
+
+.hero-content p {
+  font-size: 18px;
+  line-height: 1.7;
+  margin-bottom: 30px;
+}
+
+.hero-button {
+  padding: 15px 32px;
+  border: 2px solid #d4af37;
+  border-radius: 8px;
+  background: #d4af37;
+  color: #071d49;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+
+/* =========================
+   SECTIONS
+========================= */
+
+.categories-section,
+.products-section,
+.top-sellers-section {
+  width: 100%;
+  padding: 60px 5%;
+}
+
+.section-title {
+  text-align: center;
+  margin-bottom: 35px;
+}
+
+.section-title h2 {
+  font-size: 32px;
+  color: #071d49;
+}
+
+.section-title p {
+  margin-top: 8px;
+  color: #666;
+}
+
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 900px) {
+
+  .main-header {
+    flex-wrap: wrap;
+  }
+
+  .search-container {
+    order: 3;
+    width: 100%;
+    max-width: none;
+  }
+
+  .category-nav {
+    gap: 20px;
+    overflow-x: auto;
+    justify-content: flex-start;
+    white-space: nowrap;
+  }
+}
+
+
+@media (max-width: 600px) {
+
+  .main-header {
+    min-height: 65px;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .mobile-menu-button {
+    display: block;
+    width: 38px;
+    height: 38px;
+    border: none;
+    background: transparent;
+    font-size: 25px;
+    cursor: pointer;
+  }
+
+  .logo-image {
+    width: 42px;
+    height: 42px;
+  }
+
+  .logo-text {
+    font-size: 16px;
+  }
+
+  .header-actions {
+    gap: 8px;
+  }
+
+  .header-action {
+    font-size: 18px;
+  }
+
+  .login-button {
+    padding: 0 12px;
+    height: 38px;
+    font-size: 13px;
+  }
+
+  .search-container {
+    width: 100%;
+    order: 5;
+  }
+
+  .search-container input {
+    height: 40px;
+  }
+
+  .search-button {
+    width: 45px;
+  }
+
+  .category-nav {
+    display: none;
+  }
+
+  .hero-section {
+    min-height: 420px;
+    padding: 40px 20px;
+  }
+
+  .hero-content h1 {
+    font-size: 36px;
+  }
+
+  .hero-content p {
+    font-size: 15px;
+  }
+
+  .categories-section,
+  .products-section,
+  .top-sellers-section {
+    padding: 40px 15px;
+  }
+
+  .section-title h2 {
+    font-size: 25px;
+  }
+}

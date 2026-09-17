@@ -1,0 +1,452 @@
+:root {
+    --navy: #071d49;
+    --navy-deep: #07152f;
+    --gold: #d4af37;
+    --gold-deep: #8c6818;
+    --cream: #f8f6ef;
+    --text: #17233c;
+    --muted: #666666;
+    --border: #e6e2d6;
+    --white: #ffffff;
+    --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+}
+
+
+/* =====================================================
+   PAGE
+===================================================== */
+
+.gift-cards-page {
+    min-height: 100vh;
+    background: var(--cream);
+    padding: 40px 20px 70px;
+    background: #faf9f5;
+}
+
+
+.gift-cards-container {
+    width: min(1180px, 100%);
+    margin: 0 auto;
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.gift-cards-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+
+.gift-cards-heading {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+
+.gift-cards-heading-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: var(--navy);
+    color: var(--gold);
+    font-size: 26px;
+    box-shadow: var(--shadow);
+}
+
+
+.gift-cards-label {
+    display: block;
+    color: var(--gold-deep);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-bottom: 4px;
+}
+
+
+.gift-cards-heading h1 {
+    margin: 0;
+    color: var(--navy);
+    font-size: 32px;
+    font-weight: 800;
+}
+
+
+.gift-cards-heading p {
+    margin: 5px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+
+/* =====================================================
+   HOME BUTTON
+===================================================== */
+
+.gift-cards-home-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    border: 1px solid var(--navy);
+    border-radius: 10px;
+
+    padding: 11px 18px;
+
+    background: var(--navy);
+    color: var(--white);
+
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+.gift-cards-home-button:hover {
+    background: var(--navy-deep);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+}
+
+
+/* =====================================================
+   SEARCH + FILTER
+===================================================== */
+
+.gift-card-tools {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 15px;
+    margin: 30px 0 15px;
+}
+
+
+.gift-card-search,
+.gift-card-filter {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    background: var(--white);
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    min-height: 50px;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+.gift-card-search:focus-within,
+.gift-card-filter:focus-within {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+}
+
+
+.gift-card-search > i,
+.gift-card-filter > i {
+    color: var(--gold-deep);
+    margin-left: 16px;
+    font-size: 17px;
+}
+
+
+.gift-card-search input {
+    width: 100%;
+    height: 48px;
+
+    border: 0;
+    outline: 0;
+
+    padding: 0 42px 0 12px;
+
+    background: transparent;
+
+    color: var(--text);
+    font-size: 14px;
+}
+
+
+.gift-card-search input::placeholder {
+    color: #999;
+}
+
+
+.gift-card-clear-search {
+    position: absolute;
+    right: 12px;
+
+    border: 0;
+    background: transparent;
+
+    color: var(--muted);
+
+    cursor: pointer;
+    font-size: 16px;
+}
+
+
+.gift-card-clear-search:hover {
+    color: var(--navy);
+}
+
+
+.gift-card-filter {
+    gap: 10px;
+    padding-right: 10px;
+}
+
+
+.gift-card-filter select {
+    width: 100%;
+    height: 48px;
+
+    border: 0;
+    outline: 0;
+
+    background: transparent;
+
+    color: var(--text);
+
+    padding: 0 8px;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+
+/* =====================================================
+   RESULT
+===================================================== */
+
+.gift-card-results {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+
+    margin-bottom: 18px;
+
+    color: var(--muted);
+
+    font-size: 13px;
+}
+
+
+.gift-card-results > div {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+.gift-card-results i {
+    color: var(--gold-deep);
+}
+
+
+.gift-card-results strong {
+    color: var(--navy);
+}
+
+
+.gift-card-clear-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    border: 0;
+    background: transparent;
+
+    color: var(--navy);
+
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+
+.gift-card-clear-filter:hover {
+    color: var(--gold-deep);
+}
+
+
+/* =====================================================
+   FILTER EMPTY
+===================================================== */
+
+.gift-card-filter-empty {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+
+    padding: 55px 25px;
+
+    text-align: center;
+
+    box-shadow: var(--shadow);
+}
+
+
+.gift-card-filter-empty-icon {
+    width: 65px;
+    height: 65px;
+
+    margin: 0 auto 18px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: var(--cream);
+    color: var(--gold-deep);
+
+    font-size: 27px;
+}
+
+
+.gift-card-filter-empty h3 {
+    margin: 0 0 8px;
+
+    color: var(--navy);
+
+    font-size: 20px;
+}
+
+
+.gift-card-filter-empty p {
+    max-width: 500px;
+
+    margin: 0 auto 20px;
+
+    color: var(--muted);
+
+    line-height: 1.6;
+}
+
+
+.gift-card-filter-empty button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 11px 18px;
+
+    border: 0;
+    border-radius: 10px;
+
+    background: var(--navy);
+    color: var(--white);
+
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+
+.gift-card-filter-empty button:hover {
+    background: var(--navy-deep);
+    transform: translateY(-2px);
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 768px) {
+
+    .gift-cards-page {
+        padding: 25px 15px 50px;
+    }
+
+
+    .gift-cards-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+
+    .gift-cards-heading h1 {
+        font-size: 27px;
+    }
+
+
+    .gift-cards-home-button {
+        width: 100%;
+    }
+
+
+    .gift-card-tools {
+        grid-template-columns: 1fr;
+    }
+
+
+    .gift-card-results {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .gift-cards-heading {
+        align-items: flex-start;
+    }
+
+
+    .gift-cards-heading-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 21px;
+    }
+
+
+    .gift-cards-heading h1 {
+        font-size: 24px;
+    }
+
+
+    .gift-cards-heading p {
+        font-size: 13px;
+    }
+
+
+    .gift-card-filter-empty {
+        padding: 40px 18px;
+    }
+
+}

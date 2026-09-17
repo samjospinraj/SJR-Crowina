@@ -1,0 +1,145 @@
+/* =========================================================
+   PRODUCT RATING
+   ========================================================= */
+
+.product-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
+}
+
+/* =========================================================
+   STARS
+   ========================================================= */
+
+.product-rating-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.rating-star {
+  position: relative;
+  display: inline-block;
+  font-size: 16px;
+  line-height: 1;
+  color: #d9d9d9;
+}
+
+/* Full star */
+
+.rating-star.full {
+  color: #f5b301;
+}
+
+/* Empty star */
+
+.rating-star.empty {
+  color: #d9d9d9;
+}
+
+/* Half star */
+
+.rating-star.half {
+  color: #d9d9d9;
+}
+
+.rating-star.half::before {
+  content: "★";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 50%;
+  overflow: hidden;
+  color: #f5b301;
+}
+
+/* =========================================================
+   RATING VALUE
+   ========================================================= */
+
+.product-rating-value {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* =========================================================
+   REVIEW COUNT
+   ========================================================= */
+
+.product-review-count {
+  font-size: 13px;
+  color: #777;
+}
+
+/* =========================================================
+   SMALL
+   ========================================================= */
+
+.product-rating-small .rating-star {
+  font-size: 13px;
+}
+
+.product-rating-small .product-rating-value {
+  font-size: 12px;
+}
+
+.product-rating-small .product-review-count {
+  font-size: 11px;
+}
+
+/* =========================================================
+   MEDIUM
+   ========================================================= */
+
+.product-rating-medium .rating-star {
+  font-size: 16px;
+}
+
+.product-rating-medium .product-rating-value {
+  font-size: 14px;
+}
+
+.product-rating-medium .product-review-count {
+  font-size: 13px;
+}
+
+/* =========================================================
+   LARGE
+   ========================================================= */
+
+.product-rating-large .rating-star {
+  font-size: 20px;
+}
+
+.product-rating-large .product-rating-value {
+  font-size: 16px;
+}
+
+.product-rating-large .product-review-count {
+  font-size: 14px;
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 576px) {
+  .product-rating {
+    gap: 4px;
+  }
+
+  .product-rating-medium .rating-star {
+    font-size: 14px;
+  }
+
+  .product-rating-medium .product-rating-value {
+    font-size: 12px;
+  }
+
+  .product-rating-medium .product-review-count {
+    font-size: 11px;
+  }
+}

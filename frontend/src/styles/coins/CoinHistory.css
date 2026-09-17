@@ -1,0 +1,438 @@
+:root {
+    --navy: #071d49;
+    --navy-deep: #07152f;
+    --gold: #d4af37;
+    --gold-deep: #8c6818;
+    --cream: #f8f6ef;
+    --text: #17233c;
+    --muted: #666666;
+    --border: #e6e2d6;
+    --white: #ffffff;
+    --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+
+    --success: #218739;
+    --success-bg: #edf8f0;
+
+    --danger: #c73535;
+    --danger-bg: #fff0f0;
+}
+
+
+/* =====================================================
+   MAIN
+===================================================== */
+
+.coin-history {
+    width: 100%;
+
+    margin-top: 24px;
+
+    padding: 26px;
+
+    background: var(--white);
+
+    border: 1px solid var(--border);
+
+    border-radius: 18px;
+
+    box-shadow:
+        0 6px 20px rgba(7, 21, 47, 0.06);
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.coin-history-header {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding-bottom: 20px;
+
+    border-bottom: 1px solid var(--border);
+}
+
+
+.coin-history-label {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: var(--gold-deep);
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    letter-spacing: 1.2px;
+}
+
+
+.coin-history-header h2 {
+    margin: 0;
+
+    color: var(--navy);
+
+    font-size: 22px;
+
+    font-weight: 800;
+}
+
+
+.coin-history-header p {
+    margin: 5px 0 0;
+
+    color: var(--muted);
+
+    font-size: 13px;
+}
+
+
+/* =====================================================
+   COUNT
+===================================================== */
+
+.coin-history-count {
+    flex-shrink: 0;
+
+    padding: 8px 13px;
+
+    border-radius: 999px;
+
+    background: var(--cream);
+
+    border: 1px solid var(--border);
+
+    color: var(--navy);
+
+    font-size: 12px;
+
+    font-weight: 700;
+}
+
+
+/* =====================================================
+   LIST
+===================================================== */
+
+.coin-history-list {
+    width: 100%;
+}
+
+
+/* =====================================================
+   ROW
+===================================================== */
+
+.coin-history-row {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 18px;
+
+    padding: 17px 4px;
+
+    border-bottom: 1px solid var(--border);
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+
+.coin-history-row:last-child {
+    border-bottom: none;
+}
+
+
+.coin-history-row:hover {
+    background: var(--cream);
+
+    transform: translateX(3px);
+}
+
+
+/* =====================================================
+   LEFT
+===================================================== */
+
+.coin-history-info {
+    min-width: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 14px;
+}
+
+
+/* =====================================================
+   ICON
+===================================================== */
+
+.coin-icon {
+    width: 46px;
+    height: 46px;
+
+    flex: 0 0 46px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 13px;
+
+    font-size: 20px;
+}
+
+
+.coin-icon.credit {
+    color: var(--success);
+
+    background: var(--success-bg);
+}
+
+
+.coin-icon.debit {
+    color: var(--danger);
+
+    background: var(--danger-bg);
+}
+
+
+/* =====================================================
+   DETAILS
+===================================================== */
+
+.coin-history-details {
+    min-width: 0;
+}
+
+
+.coin-history-details h4 {
+    margin: 0;
+
+    color: var(--text);
+
+    font-size: 15px;
+
+    font-weight: 700;
+
+    line-height: 1.4;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+}
+
+
+.coin-history-details p {
+    margin: 4px 0 0;
+
+    color: var(--muted);
+
+    font-size: 12px;
+}
+
+
+/* =====================================================
+   AMOUNT
+===================================================== */
+
+.coin-history-amount {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: flex-end;
+
+    gap: 7px;
+
+    flex-shrink: 0;
+}
+
+
+.coin-history-amount strong {
+    font-size: 16px;
+
+    font-weight: 800;
+}
+
+
+.coin-history-amount i {
+    font-size: 16px;
+}
+
+
+.coin-history-amount.credit strong,
+.coin-history-amount.credit i {
+    color: var(--success);
+}
+
+
+.coin-history-amount.debit strong,
+.coin-history-amount.debit i {
+    color: var(--danger);
+}
+
+
+/* =====================================================
+   EMPTY STATE
+===================================================== */
+
+.coin-empty {
+    min-height: 260px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 35px 20px;
+
+    text-align: center;
+}
+
+
+.coin-empty-icon {
+    width: 64px;
+    height: 64px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    margin-bottom: 16px;
+
+    border-radius: 50%;
+
+    background: rgba(212, 175, 55, 0.12);
+
+    color: var(--gold-deep);
+
+    font-size: 28px;
+}
+
+
+.coin-empty h3 {
+    margin: 0;
+
+    color: var(--navy);
+
+    font-size: 18px;
+
+    font-weight: 800;
+}
+
+
+.coin-empty p {
+    max-width: 360px;
+
+    margin: 8px 0 0;
+
+    color: var(--muted);
+
+    font-size: 13px;
+
+    line-height: 1.6;
+}
+
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 600px) {
+
+    .coin-history {
+        padding: 20px;
+
+        border-radius: 16px;
+    }
+
+    .coin-history-header {
+        align-items: flex-start;
+
+        flex-direction: column;
+
+        gap: 12px;
+    }
+
+    .coin-history-count {
+        align-self: flex-start;
+    }
+
+    .coin-history-row {
+        padding: 15px 2px;
+    }
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 430px) {
+
+    .coin-history {
+        padding: 16px;
+    }
+
+    .coin-history-header h2 {
+        font-size: 19px;
+    }
+
+    .coin-history-header p {
+        font-size: 12px;
+    }
+
+    .coin-icon {
+        width: 42px;
+        height: 42px;
+
+        flex-basis: 42px;
+
+        border-radius: 11px;
+
+        font-size: 17px;
+    }
+
+    .coin-history-info {
+        gap: 11px;
+    }
+
+    .coin-history-details h4 {
+        font-size: 13px;
+    }
+
+    .coin-history-details p {
+        font-size: 11px;
+    }
+
+    .coin-history-amount strong {
+        font-size: 14px;
+    }
+
+    .coin-history-amount i {
+        font-size: 14px;
+    }
+}

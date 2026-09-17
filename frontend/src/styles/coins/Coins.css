@@ -1,0 +1,344 @@
+/* =========================================
+   COINS PAGE
+========================================= */
+
+.coins-page {
+    min-height: 100vh;
+    padding: 40px 20px 70px;
+    background: #faf9f5;
+}
+
+.coins-container {
+    width: min(1180px, 100%);
+    margin: 0 auto;
+}
+
+
+/* =========================================
+   HEADER
+========================================= */
+
+.coins-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.coins-heading {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.coins-heading-icon {
+    width: 58px;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: #fff4c2;
+    color: #d69e00;
+    font-size: 28px;
+}
+
+.coins-label {
+    display: block;
+    margin-bottom: 4px;
+    color: #d69e00;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.coins-header h1 {
+    margin: 0;
+    color: #202124;
+    font-size: 30px;
+    font-weight: 750;
+}
+
+.coins-header p {
+    margin: 6px 0 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.coins-home-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+    color: #374151;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.coins-home-button:hover {
+    border-color: #d69e00;
+    color: #b27d00;
+    transform: translateY(-1px);
+}
+
+
+/* =========================================
+   SECTIONS
+========================================= */
+
+.coins-section {
+    margin-bottom: 24px;
+}
+
+
+/* =========================================
+   SEARCH + FILTER
+========================================= */
+
+.coin-tools {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 28px 0 14px;
+}
+
+.coin-search,
+.coin-filter {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 48px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #fff;
+    transition: 0.2s ease;
+}
+
+.coin-search {
+    flex: 1;
+}
+
+.coin-filter {
+    width: 220px;
+}
+
+.coin-search > i,
+.coin-filter > i {
+    position: absolute;
+    left: 15px;
+    color: #9ca3af;
+    font-size: 16px;
+    pointer-events: none;
+}
+
+.coin-search input,
+.coin-filter select {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: #374151;
+    font-size: 14px;
+}
+
+.coin-search input {
+    padding: 0 45px 0 44px;
+}
+
+.coin-filter select {
+    padding: 0 12px 0 42px;
+    cursor: pointer;
+    appearance: auto;
+}
+
+.coin-search:focus-within,
+.coin-filter:focus-within {
+    border-color: #d69e00;
+    box-shadow: 0 0 0 3px rgba(214, 158, 0, 0.1);
+}
+
+
+/* =========================================
+   CLEAR SEARCH
+========================================= */
+
+.coin-clear-search {
+    position: absolute;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    background: transparent;
+    color: #9ca3af;
+    cursor: pointer;
+}
+
+.coin-clear-search:hover {
+    color: #ef4444;
+}
+
+
+/* =========================================
+   RESULT INFO
+========================================= */
+
+.coin-results {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 16px;
+    padding: 0 3px;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.coin-results strong {
+    color: #374151;
+}
+
+.coin-results button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #b27d00;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.coin-results button:hover {
+    background: #fff4c2;
+}
+
+
+/* =========================================
+   FILTER EMPTY
+========================================= */
+
+.coin-filter-empty {
+    padding: 55px 25px;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    background: #fff;
+    text-align: center;
+}
+
+.coin-filter-empty-icon {
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f3f4f6;
+    color: #9ca3af;
+    font-size: 24px;
+}
+
+.coin-filter-empty h3 {
+    margin: 0 0 7px;
+    color: #374151;
+    font-size: 19px;
+}
+
+.coin-filter-empty p {
+    max-width: 420px;
+    margin: 0 auto 20px;
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.coin-filter-empty button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 9px;
+    background: #d69e00;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.coin-filter-empty button:hover {
+    background: #b27d00;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+
+    .coins-page {
+        padding: 25px 15px 50px;
+    }
+
+    .coins-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .coins-home-button {
+        width: 100%;
+    }
+
+    .coin-tools {
+        flex-direction: column;
+    }
+
+    .coin-search,
+    .coin-filter {
+        width: 100%;
+    }
+
+    .coin-results {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .coins-heading {
+        align-items: flex-start;
+    }
+
+    .coins-heading-icon {
+        width: 48px;
+        height: 48px;
+        font-size: 22px;
+    }
+
+    .coins-header h1 {
+        font-size: 25px;
+    }
+
+    .coins-header p {
+        line-height: 1.5;
+    }
+
+}

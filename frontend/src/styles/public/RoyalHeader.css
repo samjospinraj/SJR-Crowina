@@ -1,0 +1,119 @@
+/* ============================================================
+   SJR CROWNIA — ROYAL HEADER POLISH
+   Purely additive on top of Home.css: gold shimmer accents,
+   hover/focus refinement, sticky shadow. Safe to import
+   globally on any page that also renders <Header />.
+   ============================================================ */
+
+/* Animated gold shimmer along the header's bottom border */
+.main-header {
+  border-bottom: 2px solid transparent;
+  background-image:
+    linear-gradient(#ffffff, #ffffff),
+    linear-gradient(
+      90deg,
+      #8c6818,
+      #d4af37,
+      #f7e7a8,
+      #d4af37,
+      #8c6818
+    );
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-size: 100% 100%, 250% 100%;
+  animation: royalHeaderShimmer 8s linear infinite;
+  box-shadow: 0 2px 14px rgba(7, 21, 47, 0.06);
+}
+
+@keyframes royalHeaderShimmer {
+  0% {
+    background-position: 0 0, 0% 0;
+  }
+  100% {
+    background-position: 0 0, 200% 0;
+  }
+}
+
+/* Logo mark gets a subtle lift on hover */
+.header-logo {
+  transition: transform 0.25s ease;
+}
+
+.header-logo:hover {
+  transform: translateY(-1px);
+}
+
+.header-logo img {
+  transition: filter 0.25s ease;
+}
+
+.header-logo:hover img {
+  filter: drop-shadow(0 3px 8px rgba(212, 175, 55, 0.45));
+}
+
+/* Gold focus ring for keyboard navigation / accessibility */
+.header-search input:focus,
+.header-action:focus-visible,
+.login-button:focus-visible,
+.mobile-menu-button:focus-visible,
+.view-all-button:focus-visible {
+  outline: 2px solid var(--gold, #d4af37);
+  outline-offset: 2px;
+}
+
+/* Action icons pick up a small gold underline dot on hover */
+.header-action {
+  position: relative;
+}
+
+.header-action::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: var(--gold, #d4af37);
+  transform: translateX(-50%);
+  transition: width 0.2s ease;
+}
+
+.header-action:hover::after {
+  width: 60%;
+}
+
+/* Login button subtle gold sweep on hover */
+.login-button {
+  position: relative;
+  overflow: hidden;
+}
+
+.login-button::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(212, 175, 55, 0.35),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: left 0.6s ease;
+}
+
+.login-button:hover::before {
+  left: 140%;
+}
+
+/* Mobile drawer gets a matching gold accent line */
+.mobile-menu {
+  border-right: 2px solid var(--gold, #d4af37);
+}
+
+.mobile-close:hover {
+  background: rgba(212, 175, 55, 0.18);
+}

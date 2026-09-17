@@ -1,0 +1,138 @@
+/* =====================================================
+   PRODUCT QUANTITY
+===================================================== */
+
+.product-quantity-wrapper {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.product-quantity-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: #222;
+}
+
+/* =====================================================
+   QUANTITY CONTROL
+===================================================== */
+
+.product-quantity-control {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    border: 1px solid #d4af37;;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #ffff;
+    box-shadow:
+        0 2px 6px rgba(7, 29, 73, 0.05);
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.product-quantity-control:hover {
+    border-color: #d4af37;
+    box-shadow:
+        0 3px 10px rgba(7, 29, 73, 0.08);
+}
+
+/* =====================================================
+   BUTTON
+===================================================== */
+
+.quantity-button {
+    width: 42px;
+    height: 44px;
+    border: 0;
+    background: #f8f6ef;
+    color: #071d49;
+    font-size: 22px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s ease;
+}
+
+.quantity-button:hover:not(:disabled) {
+    background: #071d49;
+    color: #d4af37;
+}
+
+.quantity-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* =====================================================
+   INPUT
+===================================================== */
+
+.quantity-input {
+    width: 55px;
+    height: 44px;
+    border: 0;
+    border-left: 1px solid #e6e2d6;
+    border-right: 1px solid #e6e2d6;
+    outline: none;
+    background: #ffff;
+    color: #071d49;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* Remove browser number arrows */
+
+.quantity-input::-webkit-inner-spin-button,
+.quantity-input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.quantity-input {
+    appearance: textfield;
+}
+
+/* =====================================================
+   LIMIT
+===================================================== */
+
+.product-quantity-limit {
+    font-size: 12px;
+    color: #777;
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+
+    .product-quantity-wrapper {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .product-quantity-control {
+        height: 42px;
+    }
+
+    .quantity-button {
+        width: 40px;
+        height: 42px;
+    }
+
+    .quantity-input {
+        width: 52px;
+        height: 42px;
+    }
+
+}

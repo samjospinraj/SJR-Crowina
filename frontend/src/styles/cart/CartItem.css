@@ -1,0 +1,558 @@
+
+/* ============================================================
+   SJR CROWNIA — CART ITEM
+============================================================ */
+
+.cart-item {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) auto;
+
+    gap: 24px;
+
+    padding: 22px;
+
+    background: #ffffff;
+
+    border: 1px solid #e8e4d8;
+
+    border-radius: 14px;
+
+    box-shadow: 0 4px 16px rgba(7, 29, 73, 0.05);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.cart-item:hover {
+    transform: translateY(-2px);
+
+    border-color: #d4af37;
+
+    box-shadow: 0 8px 24px rgba(7, 29, 73, 0.08);
+}
+
+
+/* ============================================================
+   PRODUCT IMAGE
+============================================================ */
+
+.cart-item-image-wrapper {
+    width: 120px;
+    height: 120px;
+
+    overflow: hidden;
+
+    border-radius: 12px;
+
+    background: #f8f6ef;
+
+    flex-shrink: 0;
+}
+
+.cart-item-image-link {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    text-decoration: none;
+
+    color: inherit;
+}
+
+.cart-item-image {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+
+    transition: transform 0.3s ease;
+}
+
+.cart-item-image-link:hover .cart-item-image {
+    transform: scale(1.06);
+}
+
+
+/* ============================================================
+   IMAGE PLACEHOLDER
+============================================================ */
+
+.cart-item-image-placeholder {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    text-align: center;
+
+    padding: 10px;
+
+    box-sizing: border-box;
+
+    background: #f8f6ef;
+
+    color: #8a8a8a;
+
+    font-size: 13px;
+}
+
+
+/* ============================================================
+   PRODUCT DETAILS
+============================================================ */
+
+.cart-item-details {
+    min-width: 0;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+}
+
+
+/* ============================================================
+   CATEGORY
+============================================================ */
+
+.cart-item-category {
+    margin-bottom: 6px;
+
+    color: #9a7a18;
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.8px;
+}
+
+
+/* ============================================================
+   PRODUCT NAME
+============================================================ */
+
+.cart-item-name-link {
+    display: inline-block;
+
+    width: fit-content;
+
+    text-decoration: none;
+
+    color: inherit;
+}
+
+.cart-item-name {
+    margin: 0 0 9px;
+
+    color: #071d49;
+
+    font-size: 18px;
+
+    font-weight: 800;
+
+    line-height: 1.3;
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease;
+}
+
+.cart-item-name-link:hover {
+    text-decoration: none;
+}
+
+.cart-item-name-link:hover .cart-item-name {
+    color: #b28b1d;
+
+    text-decoration: underline;
+
+    text-decoration-color: #d4af37;
+
+    text-underline-offset: 4px;
+}
+
+
+/* ============================================================
+   SELLER
+============================================================ */
+
+.cart-item-seller {
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 6px;
+
+    margin-bottom: 7px;
+
+    font-size: 13px;
+}
+
+.cart-item-seller span {
+    color: #777;
+}
+
+.cart-item-seller strong {
+    color: #17233c;
+
+    font-weight: 700;
+}
+
+
+/* ============================================================
+   VARIANT
+============================================================ */
+
+.cart-item-variant {
+    display: flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    margin-bottom: 9px;
+
+    font-size: 13px;
+}
+
+.cart-item-variant span {
+    color: #777;
+}
+
+.cart-item-variant strong {
+    color: #17233c;
+
+    font-weight: 700;
+}
+
+
+/* ============================================================
+   PRICE
+============================================================ */
+
+.cart-item-price {
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 9px;
+
+    margin-top: 2px;
+}
+
+.cart-item-price strong {
+    color: #071d49;
+
+    font-size: 18px;
+
+    font-weight: 900;
+}
+
+.cart-item-price del {
+    color: #999;
+
+    font-size: 13px;
+}
+
+.cart-item-price span {
+    padding: 3px 7px;
+
+    border-radius: 5px;
+
+    background: #f5ead0;
+
+    color: #9a7210;
+
+    font-size: 11px;
+
+    font-weight: 800;
+}
+
+
+/* ============================================================
+   FREE DELIVERY
+============================================================ */
+
+.cart-item-delivery {
+    margin-top: 9px;
+
+    color: #218739;
+
+    font-size: 12px;
+
+    font-weight: 700;
+}
+
+
+/* ============================================================
+   ACTIONS
+============================================================ */
+
+.cart-item-actions {
+    min-width: 145px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: flex-end;
+
+    justify-content: center;
+
+    gap: 10px;
+}
+
+
+/* ============================================================
+   QUANTITY
+============================================================ */
+
+.cart-item-actions .cart-quantity {
+    flex-shrink: 0;
+}
+
+
+/* ============================================================
+   STOCK
+============================================================ */
+
+.cart-item-stock {
+    color: #777;
+
+    font-size: 11px;
+
+    text-align: right;
+}
+
+
+/* ============================================================
+   ITEM TOTAL
+============================================================ */
+
+.cart-item-total {
+    color: #071d49;
+
+    font-size: 18px;
+
+    font-weight: 900;
+
+    white-space: nowrap;
+}
+
+
+/* ============================================================
+   REMOVE BUTTON
+============================================================ */
+
+.cart-item-remove {
+    padding: 5px 0;
+
+    border: none;
+
+    background: transparent;
+
+    color: #b42318;
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.cart-item-remove:hover {
+    color: #8b1710;
+
+    text-decoration: underline;
+
+    text-underline-offset: 3px;
+
+    transform: translateY(-1px);
+}
+
+
+/* ============================================================
+   MOBILE
+============================================================ */
+
+@media (max-width: 768px) {
+
+    .cart-item {
+        grid-template-columns: 90px minmax(0, 1fr);
+
+        gap: 15px;
+
+        padding: 16px;
+    }
+
+    .cart-item-image-wrapper {
+        width: 90px;
+        height: 90px;
+    }
+
+    .cart-item-name {
+        font-size: 16px;
+    }
+
+    .cart-item-price strong {
+        font-size: 16px;
+    }
+
+    .cart-item-actions {
+        grid-column: 1 / -1;
+
+        width: 100%;
+
+        min-width: 0;
+
+        display: flex;
+
+        flex-direction: row;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        gap: 10px;
+
+        padding-top: 12px;
+
+        border-top: 1px solid #eee9dc;
+    }
+
+    .cart-item-stock {
+        text-align: left;
+    }
+
+    .cart-item-total {
+        font-size: 16px;
+    }
+}
+
+
+/* ============================================================
+   SMALL MOBILE
+============================================================ */
+
+@media (max-width: 480px) {
+
+    .cart-item {
+        grid-template-columns: 72px minmax(0, 1fr);
+
+        gap: 12px;
+
+        padding: 13px;
+    }
+
+    .cart-item-image-wrapper {
+        width: 72px;
+        height: 72px;
+
+        border-radius: 9px;
+    }
+
+    .cart-item-category {
+        font-size: 9px;
+
+        letter-spacing: 0.5px;
+    }
+
+    .cart-item-name {
+        margin-bottom: 6px;
+
+        font-size: 14px;
+    }
+
+    .cart-item-seller,
+    .cart-item-variant {
+        font-size: 11px;
+    }
+
+    .cart-item-price strong {
+        font-size: 15px;
+    }
+
+    .cart-item-price del {
+        font-size: 11px;
+    }
+
+    .cart-item-actions {
+        flex-wrap: wrap;
+
+        justify-content: flex-start;
+    }
+
+    .cart-item-total {
+        margin-left: auto;
+    }
+}
+
+/* ============================================================
+   REMOVE BUTTON
+============================================================ */
+
+.cart-item-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+
+    padding: 7px 10px;
+
+    border: none;
+    border-radius: 6px;
+
+    background: transparent;
+
+    color: #c62828;
+
+    font-size: 13px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+.cart-item-remove i {
+    font-size: 15px;
+    line-height: 1;
+}
+
+.cart-item-remove:hover {
+    background: #fff1f1;
+    color: #a51d1d;
+}
+
+.cart-item-remove:active {
+    transform: scale(0.96);
+}
+
+.cart-item-remove:focus-visible {
+    outline: 2px solid #071d49;
+    outline-offset: 2px;
+}

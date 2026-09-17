@@ -1,0 +1,475 @@
+/* =====================================================
+   VERIFY OTP
+   SJR CROWNIA
+===================================================== */
+
+
+/* =====================================================
+   PAGE
+===================================================== */
+
+.verify-otp-page {
+    min-height: 100vh;
+    background:
+        linear-gradient(
+            135deg,
+            #f8fafc 0%,
+            #eef2ff 50%,
+            #f8fafc 100%
+        );
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 30px 15px;
+}
+
+
+/* =====================================================
+   CARD
+===================================================== */
+
+.verify-otp-page .auth-card {
+    width: 100%;
+
+    background: #ffffff;
+
+    border-radius: 20px;
+
+    padding: 35px 30px;
+
+    box-shadow:
+        0 15px 40px rgba(0, 0, 0, 0.10);
+
+    border: 1px solid #e5e7eb;
+}
+
+
+/* =====================================================
+   LOGO
+===================================================== */
+
+.verify-otp-page .auth-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+
+.verify-otp-page .auth-logo a {
+    display: inline-flex;
+
+    text-decoration: none;
+}
+
+
+.verify-otp-page .auth-logo-image {
+    width: 75px;
+    height: 75px;
+
+    object-fit: contain;
+
+    display: block;
+}
+
+
+/* =====================================================
+   TITLE
+===================================================== */
+
+.verify-otp-page .auth-title {
+    font-size: 30px;
+
+    font-weight: 700;
+
+    color: #111827;
+
+    margin-bottom: 8px;
+}
+
+
+.verify-otp-page .auth-subtitle {
+    margin: 0;
+
+    color: #6b7280;
+
+    font-size: 15px;
+
+    line-height: 1.6;
+}
+
+
+/* =====================================================
+   EMAIL
+===================================================== */
+
+.verify-otp-page .verify-email {
+    display: block;
+
+    margin-top: 5px;
+
+    color: #4f46e5;
+
+    font-size: 15px;
+
+    font-weight: 600;
+
+    word-break: break-word;
+}
+
+
+/* =====================================================
+   ALERTS
+===================================================== */
+
+.verify-otp-page .alert {
+    border-radius: 10px;
+
+    font-size: 14px;
+
+    padding: 12px 14px;
+
+    margin-bottom: 18px;
+}
+
+
+/* =====================================================
+   OTP CONTAINER
+===================================================== */
+
+.verify-otp-page .otp-input-container {
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-top: 25px;
+}
+
+
+/* =====================================================
+   OTP INPUT
+===================================================== */
+
+.verify-otp-page .otp-input {
+    width: 48px;
+    height: 56px;
+
+    border: 1.5px solid #d1d5db;
+
+    border-radius: 10px;
+
+    background: #ffffff;
+
+    color: #111827;
+
+    font-size: 22px;
+
+    font-weight: 700;
+
+    text-align: center;
+
+    outline: none;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+
+.verify-otp-page .otp-input:focus {
+    border-color: #4f46e5;
+
+    box-shadow:
+        0 0 0 3px rgba(
+            79,
+            70,
+            229,
+            0.12
+        );
+
+    transform: translateY(-1px);
+}
+
+
+/* =====================================================
+   OTP BUTTON
+===================================================== */
+
+.verify-otp-page .auth-submit-button {
+    height: 50px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    background: #4f46e5;
+
+    color: #ffffff;
+
+    font-size: 16px;
+
+    font-weight: 600;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+.verify-otp-page .auth-submit-button:hover:not(:disabled) {
+    background: #4338ca;
+
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 8px 18px rgba(
+            79,
+            70,
+            229,
+            0.25
+        );
+}
+
+
+.verify-otp-page .auth-submit-button:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+
+.verify-otp-page .auth-submit-button:disabled {
+    opacity: 0.65;
+
+    cursor: not-allowed;
+}
+
+
+/* =====================================================
+   TIMER
+===================================================== */
+
+.verify-otp-page .otp-timer {
+    margin: 0;
+
+    color: #6b7280;
+
+    font-size: 14px;
+}
+
+
+.verify-otp-page .otp-timer strong {
+    color: #4f46e5;
+
+    font-weight: 700;
+}
+
+
+/* =====================================================
+   RESEND BUTTON
+===================================================== */
+
+.verify-otp-page .resend-otp-button {
+    background: transparent;
+
+    border: none;
+
+    padding: 0;
+
+    color: #4f46e5;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease;
+}
+
+
+.verify-otp-page .resend-otp-button:hover:not(:disabled) {
+    color: #3730a3;
+
+    text-decoration: underline;
+}
+
+
+.verify-otp-page .resend-otp-button:disabled {
+    color: #9ca3af;
+
+    cursor: not-allowed;
+}
+
+
+/* =====================================================
+   BACK LINK
+===================================================== */
+
+.verify-otp-page .auth-back-link {
+    display: inline-flex;
+
+    align-items: center;
+
+    color: #6b7280;
+
+    font-size: 14px;
+
+    font-weight: 500;
+
+    text-decoration: none;
+
+    transition:
+        color 0.2s ease;
+}
+
+
+.verify-otp-page .auth-back-link:hover {
+    color: #4f46e5;
+}
+
+
+/* =====================================================
+   DEVELOPMENT OTP
+===================================================== */
+
+.verify-otp-page .alert-info {
+    background: #eff6ff;
+
+    border: 1px solid #bfdbfe;
+
+    color: #1e40af;
+
+    text-align: center;
+}
+
+
+.verify-otp-page .alert-info strong {
+    font-weight: 700;
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 576px) {
+
+    .verify-otp-page {
+        padding: 20px 12px;
+    }
+
+
+    .verify-otp-page .auth-card {
+        padding: 28px 18px;
+
+        border-radius: 16px;
+    }
+
+
+    .verify-otp-page .auth-title {
+        font-size: 25px;
+    }
+
+
+    .verify-otp-page .auth-subtitle {
+        font-size: 14px;
+    }
+
+
+    .verify-otp-page .verify-email {
+        font-size: 14px;
+    }
+
+
+    .verify-otp-page .otp-input-container {
+        gap: 6px;
+
+        margin-top: 22px;
+    }
+
+
+    .verify-otp-page .otp-input {
+        width: 42px;
+        height: 50px;
+
+        font-size: 20px;
+
+        border-radius: 8px;
+    }
+
+
+    .verify-otp-page .auth-submit-button {
+        height: 48px;
+
+        font-size: 15px;
+    }
+
+}
+
+
+/* =====================================================
+   VERY SMALL MOBILE
+===================================================== */
+
+@media (max-width: 380px) {
+
+    .verify-otp-page .auth-card {
+        padding: 24px 14px;
+    }
+
+
+    .verify-otp-page .otp-input-container {
+        gap: 4px;
+    }
+
+
+    .verify-otp-page .otp-input {
+        width: 38px;
+        height: 46px;
+
+        font-size: 18px;
+    }
+
+}
+
+
+/* =====================================================
+   ACCESSIBILITY
+===================================================== */
+
+.verify-otp-page .otp-input:focus-visible,
+.verify-otp-page .auth-submit-button:focus-visible,
+.verify-otp-page .resend-otp-button:focus-visible,
+.verify-otp-page .auth-back-link:focus-visible {
+    outline: 3px solid rgba(
+        79,
+        70,
+        229,
+        0.25
+    );
+
+    outline-offset: 2px;
+}
+
+
+/* =====================================================
+   REDUCED MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .verify-otp-page .otp-input,
+    .verify-otp-page .auth-submit-button,
+    .verify-otp-page .resend-otp-button,
+    .verify-otp-page .auth-back-link {
+        transition: none;
+    }
+
+}

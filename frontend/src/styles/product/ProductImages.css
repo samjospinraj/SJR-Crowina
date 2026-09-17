@@ -1,0 +1,346 @@
+
+/* =======================================================
+   PRODUCT IMAGES
+========================================================= */
+
+.product-images {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* =========================================================
+   MAIN MEDIA
+========================================================= */
+
+.product-main-media {
+    width: 100%;
+    min-height: 480px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #ffffff;
+    border: 1px solid #e8e8e8;
+    border-radius: 16px;
+
+    overflow: hidden;
+    position: relative;
+}
+
+/* =========================================================
+   MAIN IMAGE
+========================================================= */
+
+.product-main-image {
+    width: 100%;
+    height: 480px;
+
+    display: block;
+
+    object-fit: contain;
+    object-position: center;
+
+    padding: 20px;
+
+    transition:
+        transform 0.3s ease,
+        opacity 0.3s ease;
+
+    cursor: zoom-in;
+}
+
+.product-main-image:hover {
+    transform: scale(1.03);
+}
+
+/* =========================================================
+   IMAGE THUMBNAILS
+========================================================= */
+
+.product-media-thumbnails {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    padding: 4px 2px 8px;
+
+    scrollbar-width: thin;
+}
+
+/* Chrome / Edge / Safari */
+
+.product-media-thumbnails::-webkit-scrollbar {
+    height: 5px;
+}
+
+.product-media-thumbnails::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.product-media-thumbnails::-webkit-scrollbar-thumb {
+    background: #cfcfcf;
+    border-radius: 10px;
+}
+
+/* =========================================================
+   THUMBNAIL BUTTON
+========================================================= */
+
+.media-thumbnail {
+    flex: 0 0 auto;
+
+    width: 78px;
+    height: 78px;
+
+    padding: 4px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #ffffff;
+
+    border: 2px solid transparent;
+    border-radius: 10px;
+
+    cursor: pointer;
+
+    overflow: hidden;
+
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.media-thumbnail:hover {
+    transform: translateY(-2px);
+    border-color: #b7b7b7;
+}
+
+.media-thumbnail.active {
+    border-color: #1f7a45;
+
+    box-shadow:
+        0 0 0 2px rgba(31, 122, 69, 0.12);
+}
+
+/* =========================================================
+   THUMBNAIL IMAGE
+========================================================= */
+
+.media-thumbnail img {
+    width: 100%;
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+
+    border-radius: 6px;
+}
+
+/* =========================================================
+   IMAGE COUNT
+========================================================= */
+
+.media-count {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 12px;
+
+    font-size: 13px;
+    color: #777;
+}
+
+.media-count span {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 6px 12px;
+
+    background: #f7f7f7;
+
+    border-radius: 20px;
+
+    white-space: nowrap;
+}
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.product-images-loading {
+    width: 100%;
+    min-height: 480px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #ffffff;
+
+    border: 1px solid #e8e8e8;
+    border-radius: 16px;
+
+    color: #777;
+
+    font-size: 15px;
+}
+
+/* =========================================================
+   EMPTY IMAGE
+========================================================= */
+
+.product-images-empty {
+    width: 100%;
+    min-height: 480px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #ffffff;
+
+    border: 1px solid #e8e8e8;
+    border-radius: 16px;
+
+    overflow: hidden;
+}
+
+.product-image-placeholder {
+    color: #999;
+
+    font-size: 15px;
+
+    text-align: center;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 992px) {
+
+    .product-main-media {
+        min-height: 420px;
+        border-radius: 14px;
+    }
+
+    .product-main-image {
+        height: 420px;
+        padding: 18px;
+    }
+
+    .media-thumbnail {
+        width: 70px;
+        height: 70px;
+    }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .product-images {
+        gap: 12px;
+    }
+
+    .product-main-media {
+        min-height: 350px;
+
+        border-radius: 12px;
+    }
+
+    .product-main-image {
+        height: 350px;
+
+        padding: 14px;
+    }
+
+    .product-media-thumbnails {
+        gap: 8px;
+    }
+
+    .media-thumbnail {
+        width: 64px;
+        height: 64px;
+
+        border-radius: 8px;
+    }
+
+    .media-count {
+        gap: 8px;
+    }
+
+    .media-count span {
+        font-size: 12px;
+        padding: 5px 10px;
+    }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .product-main-media {
+        min-height: 290px;
+
+        border-radius: 10px;
+    }
+
+    .product-main-image {
+        height: 290px;
+
+        padding: 10px;
+    }
+
+    .media-thumbnail {
+        width: 58px;
+        height: 58px;
+
+        padding: 3px;
+    }
+
+    .media-count {
+        font-size: 11px;
+    }
+
+    .media-count span {
+        padding: 4px 8px;
+    }
+}
+
+/* =========================================================
+   TOUCH DEVICES
+========================================================= */
+
+@media (hover: none) {
+
+    .product-main-image:hover {
+        transform: none;
+    }
+
+    .media-thumbnail:hover {
+        transform: none;
+    }
+}
+

@@ -1,0 +1,547 @@
+/* =========================================================
+   SJR CROWNIA
+   SELLER PROTECTED ROUTE
+========================================================= */
+
+
+/* =========================================================
+   ROOT COLORS
+========================================================= */
+
+:root {
+  --navy: #071d49;
+  --navy-deep: #07152f;
+
+  --gold: #d4af37;
+  --gold-deep: #8c6818;
+
+  --cream: #f8f6ef;
+
+  --text: #17233c;
+  --muted: #666666;
+
+  --border: #e6e2d6;
+
+  --white: #ffffff;
+
+  --shadow:
+    0 12px 30px rgba(7, 21, 47, 0.12);
+}
+
+
+/* =========================================================
+   PAGE
+========================================================= */
+
+.seller-auth-loading {
+
+  min-height: 100vh;
+
+  width: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 24px;
+
+  background:
+    radial-gradient(
+      circle at 20% 20%,
+      rgba(212, 175, 55, 0.08),
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 80% 80%,
+      rgba(7, 29, 73, 0.08),
+      transparent 35%
+    ),
+    var(--cream);
+
+  box-sizing: border-box;
+
+  position: relative;
+
+  overflow: hidden;
+}
+
+
+/* =========================================================
+   DECORATIVE BACKGROUND
+========================================================= */
+
+.seller-auth-loading::before {
+
+  content: "";
+
+  position: absolute;
+
+  width: 360px;
+
+  height: 360px;
+
+  border-radius: 50%;
+
+  border: 1px solid
+    rgba(212, 175, 55, 0.18);
+
+  top: -180px;
+
+  left: -180px;
+
+  pointer-events: none;
+}
+
+
+.seller-auth-loading::after {
+
+  content: "";
+
+  position: absolute;
+
+  width: 420px;
+
+  height: 420px;
+
+  border-radius: 50%;
+
+  border: 1px solid
+    rgba(7, 29, 73, 0.08);
+
+  right: -210px;
+
+  bottom: -210px;
+
+  pointer-events: none;
+}
+
+
+/* =========================================================
+   LOADING CARD
+========================================================= */
+
+.seller-auth-loading-card {
+
+  width: 100%;
+
+  max-width: 440px;
+
+  padding: 42px 36px;
+
+  background: var(--white);
+
+  border: 1px solid var(--border);
+
+  border-radius: 22px;
+
+  box-shadow: var(--shadow);
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  text-align: center;
+
+  position: relative;
+
+  z-index: 2;
+
+  box-sizing: border-box;
+}
+
+
+/* =========================================================
+   LOGO
+========================================================= */
+
+.seller-auth-loading-logo {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 12px;
+
+  margin-bottom: 30px;
+}
+
+
+/* =========================================================
+   LOGO ICON
+========================================================= */
+
+.seller-auth-loading-logo-icon {
+
+  width: 52px;
+
+  height: 52px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border-radius: 14px;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--navy),
+      var(--navy-deep)
+    );
+
+  color: var(--gold);
+
+  font-size: 22px;
+
+  box-shadow:
+    0 8px 20px
+    rgba(7, 21, 47, 0.18);
+}
+
+
+/* =========================================================
+   LOGO TEXT
+========================================================= */
+
+.seller-auth-loading-logo-text {
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: flex-start;
+
+  line-height: 1;
+}
+
+
+.seller-auth-loading-logo-text strong {
+
+  font-size: 20px;
+
+  font-weight: 800;
+
+  letter-spacing: 1px;
+
+  color: var(--navy);
+}
+
+
+.seller-auth-loading-logo-text span {
+
+  margin-top: 5px;
+
+  font-size: 10px;
+
+  font-weight: 700;
+
+  letter-spacing: 3px;
+
+  color: var(--gold-deep);
+}
+
+
+/* =========================================================
+   SPINNER
+========================================================= */
+
+.seller-auth-loading-spinner {
+
+  width: 58px;
+
+  height: 58px;
+
+  border-radius: 50%;
+
+  border: 4px solid
+    rgba(212, 175, 55, 0.18);
+
+  border-top-color: var(--gold);
+
+  border-right-color: var(--navy);
+
+  animation:
+    sellerAuthSpin 0.9s
+    linear infinite;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  margin-bottom: 26px;
+
+  box-sizing: border-box;
+}
+
+
+.seller-auth-loading-spinner span {
+
+  width: 10px;
+
+  height: 10px;
+
+  border-radius: 50%;
+
+  background: var(--gold);
+
+  display: block;
+}
+
+
+/* =========================================================
+   SPINNER ANIMATION
+========================================================= */
+
+@keyframes sellerAuthSpin {
+
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+
+}
+
+
+/* =========================================================
+   TITLE
+========================================================= */
+
+.seller-auth-loading-card h2 {
+
+  margin: 0;
+
+  color: var(--navy);
+
+  font-size: 22px;
+
+  font-weight: 750;
+
+  letter-spacing: -0.3px;
+}
+
+
+/* =========================================================
+   DESCRIPTION
+========================================================= */
+
+.seller-auth-loading-card p {
+
+  margin: 10px 0 0;
+
+  max-width: 330px;
+
+  color: var(--muted);
+
+  font-size: 14px;
+
+  line-height: 1.7;
+}
+
+
+/* =========================================================
+   SECURITY
+========================================================= */
+
+.seller-auth-loading-security {
+
+  margin-top: 26px;
+
+  padding: 10px 16px;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 8px;
+
+  border-radius: 999px;
+
+  background: rgba(7, 29, 73, 0.05);
+
+  border: 1px solid
+    rgba(7, 29, 73, 0.08);
+
+  color: var(--navy);
+
+  font-size: 12px;
+
+  font-weight: 650;
+}
+
+
+.seller-auth-loading-security i {
+
+  color: var(--gold-deep);
+
+  font-size: 14px;
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 768px) {
+
+  .seller-auth-loading {
+
+    padding: 20px;
+
+  }
+
+
+  .seller-auth-loading-card {
+
+    max-width: 420px;
+
+    padding: 36px 28px;
+
+    border-radius: 20px;
+
+  }
+
+
+  .seller-auth-loading-card h2 {
+
+    font-size: 20px;
+
+  }
+
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+  .seller-auth-loading {
+
+    padding: 16px;
+
+  }
+
+
+  .seller-auth-loading-card {
+
+    padding: 32px 22px;
+
+    border-radius: 18px;
+
+  }
+
+
+  .seller-auth-loading-logo {
+
+    margin-bottom: 24px;
+
+  }
+
+
+  .seller-auth-loading-logo-icon {
+
+    width: 46px;
+
+    height: 46px;
+
+    font-size: 19px;
+
+    border-radius: 12px;
+
+  }
+
+
+  .seller-auth-loading-logo-text strong {
+
+    font-size: 18px;
+
+  }
+
+
+  .seller-auth-loading-logo-text span {
+
+    font-size: 9px;
+
+    letter-spacing: 2.5px;
+
+  }
+
+
+  .seller-auth-loading-spinner {
+
+    width: 52px;
+
+    height: 52px;
+
+  }
+
+
+  .seller-auth-loading-card h2 {
+
+    font-size: 18px;
+
+  }
+
+
+  .seller-auth-loading-card p {
+
+    font-size: 13px;
+
+  }
+
+}
+
+
+/* =========================================================
+   VERY SMALL MOBILE
+========================================================= */
+
+@media (max-width: 360px) {
+
+  .seller-auth-loading-card {
+
+    padding: 28px 18px;
+
+  }
+
+
+  .seller-auth-loading-security {
+
+    font-size: 11px;
+
+    padding: 9px 13px;
+
+  }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .seller-auth-loading-spinner {
+
+    animation: none;
+
+  }
+
+}

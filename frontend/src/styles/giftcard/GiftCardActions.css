@@ -1,0 +1,357 @@
+:root {
+    --navy: #071d49;
+    --navy-deep: #07152f;
+    --gold: #d4af37;
+    --gold-deep: #8c6818;
+    --cream: #f8f6ef;
+    --text: #17233c;
+    --muted: #666666;
+    --border: #e6e2d6;
+    --white: #ffffff;
+    --shadow: 0 12px 30px rgba(7, 21, 47, .12);
+}
+
+
+/* =====================================================
+   MAIN
+===================================================== */
+
+.gift-card-actions {
+    width: 100%;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.gift-card-actions-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.gift-card-actions-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 52px;
+    height: 52px;
+
+    flex-shrink: 0;
+
+    border-radius: 14px;
+
+    background: var(--navy);
+    color: var(--gold);
+
+    font-size: 22px;
+}
+
+.gift-card-actions-label {
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: var(--gold-deep);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 1.5px;
+}
+
+.gift-card-actions-header h2 {
+    margin: 0;
+
+    color: var(--navy);
+
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.gift-card-actions-header p {
+    margin: 5px 0 0;
+
+    color: var(--muted);
+
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+
+/* =====================================================
+   FORM
+===================================================== */
+
+.gift-card-form {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+}
+
+.gift-card-input-wrapper {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    flex: 1;
+
+    min-width: 0;
+
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    background: var(--white);
+
+    transition:
+        border-color .2s ease,
+        box-shadow .2s ease;
+}
+
+.gift-card-input-wrapper:focus-within {
+    border-color: var(--gold);
+
+    box-shadow:
+        0 0 0 3px rgba(212, 175, 55, .12);
+}
+
+.gift-card-input-wrapper > i {
+    margin-left: 14px;
+
+    color: var(--gold-deep);
+
+    font-size: 17px;
+}
+
+.gift-card-input-wrapper input {
+    width: 100%;
+
+    padding: 13px 42px 13px 10px;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+
+    color: var(--text);
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.gift-card-input-wrapper input::placeholder {
+    color: #999;
+    font-weight: 400;
+}
+
+
+/* =====================================================
+   CLEAR
+===================================================== */
+
+.gift-card-clear {
+    position: absolute;
+
+    right: 10px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 28px;
+    height: 28px;
+
+    padding: 0;
+
+    border: none;
+    background: transparent;
+
+    color: var(--muted);
+
+    cursor: pointer;
+}
+
+.gift-card-clear:hover {
+    color: var(--navy);
+}
+
+
+/* =====================================================
+   APPLY BUTTON
+===================================================== */
+
+.apply-gift-card-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-width: 175px;
+
+    padding: 0 20px;
+
+    border: 1px solid var(--navy);
+    border-radius: 10px;
+
+    background: var(--navy);
+    color: var(--white);
+
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+}
+
+.apply-gift-card-button:hover:not(:disabled) {
+    background: var(--navy-deep);
+
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 8px 18px rgba(7, 21, 47, .16);
+}
+
+.apply-gift-card-button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+
+/* =====================================================
+   SPINNER
+===================================================== */
+
+.gift-card-spinner {
+    width: 15px;
+    height: 15px;
+
+    border: 2px solid rgba(255, 255, 255, .4);
+    border-top-color: var(--white);
+
+    border-radius: 50%;
+
+    animation: giftCardSpin .7s linear infinite;
+}
+
+@keyframes giftCardSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* =====================================================
+   MESSAGE
+===================================================== */
+
+.gift-card-message {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-top: 15px;
+    padding: 11px 13px;
+
+    border-radius: 9px;
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.gift-card-message.success {
+    border: 1px solid #b8d9c2;
+    background: #f1faf4;
+    color: #25633a;
+}
+
+.gift-card-message.error {
+    border: 1px solid #e1bcbc;
+    background: #fff5f5;
+    color: #9b3030;
+}
+
+
+/* =====================================================
+   HELP
+===================================================== */
+
+.gift-card-help {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+
+    margin-top: 15px;
+
+    color: var(--muted);
+
+    font-size: 12px;
+}
+
+.gift-card-help i {
+    color: var(--gold-deep);
+    font-size: 15px;
+}
+
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 650px) {
+
+    .gift-card-actions {
+        padding: 18px;
+    }
+
+    .gift-card-form {
+        flex-direction: column;
+    }
+
+    .apply-gift-card-button {
+        min-height: 46px;
+        width: 100%;
+    }
+
+}
+
+
+@media (max-width: 450px) {
+
+    .gift-card-actions-header {
+        align-items: flex-start;
+    }
+
+    .gift-card-actions-icon {
+        width: 44px;
+        height: 44px;
+
+        font-size: 18px;
+    }
+
+    .gift-card-actions-header h2 {
+        font-size: 19px;
+    }
+
+    .gift-card-actions-header p {
+        font-size: 12px;
+    }
+
+    .gift-card-help {
+        align-items: flex-start;
+    }
+
+}

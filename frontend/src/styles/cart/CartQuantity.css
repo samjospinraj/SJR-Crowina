@@ -1,0 +1,262 @@
+/* ============================================================
+   SJR CROWNIA — CART QUANTITY
+============================================================ */
+
+.cart-quantity {
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: fit-content;
+    min-width: 122px;
+    height: 40px;
+
+    border: 1px solid #e6e2d6;
+    border-radius: 8px;
+
+    background: #ffffff;
+
+    overflow: hidden;
+
+    box-shadow:
+        0 2px 6px rgba(7, 29, 73, 0.05);
+
+    user-select: none;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+/* ============================================================
+   HOVER CONTAINER
+============================================================ */
+
+.cart-quantity:hover {
+    border-color: #d4af37;
+
+    box-shadow:
+        0 3px 10px rgba(7, 29, 73, 0.08);
+}
+
+
+/* ============================================================
+   QUANTITY BUTTON
+============================================================ */
+
+.cart-quantity-button {
+    width: 40px;
+    height: 40px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    border: none;
+
+    background: #f8f6ef;
+
+    color: #071d49;
+
+    font-size: 20px;
+    font-weight: 700;
+
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.1s ease;
+}
+
+
+/* ============================================================
+   BUTTON HOVER
+============================================================ */
+
+.cart-quantity-button:hover:not(:disabled) {
+    background: #071d49;
+
+    color: #d4af37;
+}
+
+
+/* ============================================================
+   BUTTON ACTIVE
+============================================================ */
+
+.cart-quantity-button:active:not(:disabled) {
+    transform: scale(0.92);
+}
+
+
+/* ============================================================
+   FOCUS
+============================================================ */
+
+.cart-quantity-button:focus-visible {
+    outline: 2px solid #d4af37;
+
+    outline-offset: -2px;
+
+    z-index: 2;
+}
+
+
+/* ============================================================
+   DISABLED BUTTON
+============================================================ */
+
+.cart-quantity-button:disabled {
+    opacity: 0.35;
+
+    background: #f3f3f3;
+
+    color: #777;
+
+    cursor: not-allowed;
+}
+
+
+/* ============================================================
+   QUANTITY VALUE
+============================================================ */
+
+.cart-quantity-value {
+    min-width: 42px;
+
+    height: 40px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 6px;
+
+    border-left: 1px solid #e6e2d6;
+    border-right: 1px solid #e6e2d6;
+
+    color: #17233c;
+
+    background: #ffffff;
+
+    font-size: 14px;
+    font-weight: 800;
+
+    line-height: 1;
+
+    text-align: center;
+
+    user-select: none;
+}
+
+
+/* ============================================================
+   CART ITEM ACTIONS
+============================================================ */
+
+.cart-item-actions {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: flex-end;
+
+    justify-content: center;
+
+    gap: 10px;
+}
+
+
+/* ============================================================
+   STOCK TEXT
+============================================================ */
+
+.cart-item-stock {
+    color: #6d7482;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+/* ============================================================
+   MOBILE
+============================================================ */
+
+@media (max-width: 600px) {
+
+    .cart-quantity {
+        min-width: 104px;
+
+        height: 34px;
+
+        border-radius: 7px;
+    }
+
+    .cart-quantity-button {
+        width: 34px;
+
+        height: 34px;
+
+        font-size: 18px;
+    }
+
+    .cart-quantity-value {
+        min-width: 36px;
+
+        height: 34px;
+
+        padding: 0 4px;
+
+        font-size: 13px;
+    }
+
+    .cart-item-actions {
+        gap: 7px;
+    }
+
+    .cart-item-stock {
+        font-size: 11px;
+    }
+}
+
+
+/* ============================================================
+   VERY SMALL DEVICES
+============================================================ */
+
+@media (max-width: 380px) {
+
+    .cart-quantity {
+        min-width: 94px;
+
+        height: 32px;
+    }
+
+    .cart-quantity-button {
+        width: 31px;
+
+        height: 32px;
+
+        font-size: 17px;
+    }
+
+    .cart-quantity-value {
+        min-width: 32px;
+
+        height: 32px;
+
+        font-size: 12px;
+    }
+}

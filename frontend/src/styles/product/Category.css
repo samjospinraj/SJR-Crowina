@@ -1,0 +1,210 @@
+/* ============================================================
+   CATEGORY PAGE
+   SJR CROWNIA
+============================================================ */
+
+.category-page {
+    width: 100%;
+    min-height: 100vh;
+
+    background: #fafaf8;
+
+    padding-bottom: 60px;
+}
+
+/* ============================================================
+   CATEGORY HEADER
+============================================================ */
+
+.category-header {
+    width: 100%;
+
+    padding: 45px 20px 35px;
+
+    background: #ffffff;
+
+    border-bottom: 1px solid #eeeeee;
+}
+
+.category-header-content {
+    width: 100%;
+    max-width: 1200px;
+
+    margin: 0 auto;
+}
+
+/* ============================================================
+   BREADCRUMB
+============================================================ */
+
+.category-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin-bottom: 18px;
+
+    color: #888888;
+
+    font-size: 13px;
+}
+
+.category-breadcrumb a {
+    color: #666666;
+
+    text-decoration: none;
+
+    transition: color 0.2s ease;
+}
+
+.category-breadcrumb a:hover {
+    color: #183426;
+}
+
+.category-breadcrumb span:last-child {
+    color: #183426;
+
+    font-weight: 600;
+}
+
+/* ============================================================
+   TITLE
+============================================================ */
+
+.category-header h1 {
+    margin: 0 0 10px;
+
+    color: #183426;
+
+    font-size: 36px;
+    font-weight: 800;
+
+    line-height: 1.2;
+}
+
+.category-header p {
+    max-width: 650px;
+
+    margin: 0 0 15px;
+
+    color: #777777;
+
+    font-size: 15px;
+
+    line-height: 1.6;
+}
+
+/* ============================================================
+   PRODUCT COUNT
+============================================================ */
+
+.category-product-count {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 7px 12px;
+
+    border-radius: 20px;
+
+    background: #f1f5f2;
+
+    color: #183426;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* ============================================================
+   PRODUCTS SECTION
+============================================================ */
+
+.category-products {
+    width: 100%;
+    max-width: 1200px;
+
+    margin: 0 auto;
+
+    padding: 35px 20px 0;
+}
+
+/* ============================================================
+   TABLET
+============================================================ */
+
+@media (max-width: 900px) {
+    .category-header {
+        padding: 35px 18px 30px;
+    }
+
+    .category-header h1 {
+        font-size: 32px;
+    }
+
+    .category-products {
+        padding: 30px 18px 0;
+    }
+}
+
+/* ============================================================
+   MOBILE
+============================================================ */
+
+@media (max-width: 600px) {
+    .category-page {
+        padding-bottom: 40px;
+    }
+
+    .category-header {
+        padding: 25px 15px 25px;
+    }
+
+    .category-breadcrumb {
+        margin-bottom: 14px;
+
+        font-size: 11px;
+    }
+
+    .category-header h1 {
+        margin-bottom: 8px;
+
+        font-size: 27px;
+    }
+
+    .category-header p {
+        margin-bottom: 12px;
+
+        font-size: 13px;
+    }
+
+    .category-product-count {
+        padding: 6px 10px;
+
+        font-size: 11px;
+    }
+
+    .category-products {
+        padding: 20px 15px 0;
+    }
+}
+
+/* ============================================================
+   SMALL MOBILE
+============================================================ */
+
+@media (max-width: 380px) {
+    .category-header {
+        padding: 22px 12px;
+    }
+
+    .category-header h1 {
+        font-size: 24px;
+    }
+
+    .category-header p {
+        font-size: 12px;
+    }
+
+    .category-products {
+        padding: 16px 12px 0;
+    }
+}

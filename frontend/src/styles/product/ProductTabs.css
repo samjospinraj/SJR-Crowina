@@ -1,0 +1,628 @@
+/* =========================================================
+   PRODUCT TABS SECTION
+========================================================= */
+
+.product-tabs-section {
+    width: 100%;
+    max-width: 1200px;
+    margin: 50px auto 0;
+    padding: 0 20px;
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   TABS NAVIGATION
+========================================================= */
+
+.product-tabs {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+
+    border-bottom: 1px solid #e5dfd5;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    scrollbar-width: none;
+
+    -webkit-overflow-scrolling: touch;
+}
+
+.product-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* =========================================================
+   TAB BUTTON
+========================================================= */
+
+.product-tab {
+    position: relative;
+
+    flex: 0 0 auto;
+
+    border: none;
+    outline: none;
+
+    background: transparent;
+
+    padding: 17px 3px;
+
+    color: #777066;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+    transition:
+        color 0.25s ease,
+        transform 0.25s ease;
+}
+
+.product-tab:hover {
+    color: #183426;
+}
+
+.product-tab.active {
+    color: #183426;
+}
+
+
+/* =========================================================
+   ACTIVE TAB UNDERLINE
+========================================================= */
+
+.product-tab.active::after {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    right: 0;
+    bottom: -1px;
+
+    height: 3px;
+
+    background: #183426;
+
+    border-radius: 3px 3px 0 0;
+}
+
+
+/* =========================================================
+   TAB PANEL
+========================================================= */
+
+.product-tab-panel {
+    width: 100%;
+
+    padding: 32px 5px 55px;
+
+    box-sizing: border-box;
+}
+
+
+/* =========================================================
+   TAB CONTENT
+========================================================= */
+
+.product-tab-content {
+    width: 100%;
+
+    color: #706a62;
+
+    font-size: 15px;
+    line-height: 1.8;
+
+    box-sizing: border-box;
+}
+
+.product-tab-content h3 {
+    margin: 0 0 16px;
+
+    color: #183426;
+
+    font-size: 21px;
+    font-weight: 700;
+
+    line-height: 1.4;
+}
+
+.product-tab-content p {
+    margin: 0 0 16px;
+
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+
+/* =========================================================
+   LISTS
+========================================================= */
+
+.product-tab-content ul,
+.product-tab-content ol {
+    margin: 15px 0;
+
+    padding-left: 24px;
+}
+
+.product-tab-content li {
+    margin-bottom: 10px;
+
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   SPECIFICATIONS
+========================================================= */
+
+.product-specifications {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.product-specifications h3 {
+    margin-bottom: 18px;
+}
+
+.product-specifications-table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    border: 1px solid #e8e1d6;
+
+    border-radius: 10px;
+
+    overflow: hidden;
+
+    background: #ffffff;
+}
+
+.product-specifications-table tr {
+    border-bottom: 1px solid #eee8df;
+}
+
+.product-specifications-table tr:last-child {
+    border-bottom: none;
+}
+
+.product-specifications-table th,
+.product-specifications-table td {
+    padding: 13px 16px;
+
+    text-align: left;
+
+    font-size: 14px;
+
+    vertical-align: top;
+}
+
+.product-specifications-table th {
+    width: 35%;
+
+    color: #183426;
+
+    background: #faf8f4;
+
+    font-weight: 700;
+}
+
+.product-specifications-table td {
+    color: #706a62;
+
+    background: #ffffff;
+}
+
+
+/* =========================================================
+   NUTRITION
+========================================================= */
+
+.product-nutrition {
+    width: 100%;
+    margin-top: 20px;
+}
+
+.product-nutrition h3 {
+    margin-bottom: 18px;
+}
+
+.product-nutrition-table {
+    width: 100%;
+
+    border-collapse: collapse;
+
+    border: 1px solid #e8e1d6;
+
+    background: #ffffff;
+}
+
+.product-nutrition-table th,
+.product-nutrition-table td {
+    padding: 13px 16px;
+
+    border-bottom: 1px solid #eee8df;
+
+    text-align: left;
+
+    font-size: 14px;
+}
+
+.product-nutrition-table th {
+    color: #183426;
+
+    background: #faf8f4;
+
+    font-weight: 700;
+}
+
+.product-nutrition-table td {
+    color: #706a62;
+}
+
+.product-nutrition-table tr:last-child td {
+    border-bottom: none;
+}
+
+
+/* =========================================================
+   REVIEWS
+========================================================= */
+
+.tab-reviews {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 18px;
+
+    width: 100%;
+}
+
+
+/* =========================================================
+   REVIEW CARD
+========================================================= */
+
+.tab-review-card {
+    width: 100%;
+
+    padding: 20px;
+
+    border: 1px solid #e8e1d6;
+
+    border-radius: 12px;
+
+    background: #ffffff;
+
+    box-sizing: border-box;
+
+    transition:
+        box-shadow 0.25s ease,
+        transform 0.25s ease;
+}
+
+.tab-review-card:hover {
+    box-shadow: 0 6px 20px rgba(24, 52, 38, 0.07);
+
+    transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   REVIEW HEADER
+========================================================= */
+
+.review-header {
+    display: flex;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: 10px;
+
+    margin-bottom: 8px;
+}
+
+.review-header strong {
+    color: #183426;
+
+    font-size: 15px;
+
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   VERIFIED REVIEW
+========================================================= */
+
+.verified-review {
+    display: inline-flex;
+
+    align-items: center;
+
+    color: #2d7a45;
+
+    font-size: 12px;
+
+    font-weight: 600;
+}
+
+
+/* =========================================================
+   REVIEW STARS
+========================================================= */
+
+.review-stars {
+    margin-bottom: 8px;
+
+    color: #d4a441;
+
+    font-size: 15px;
+
+    letter-spacing: 2px;
+}
+
+
+/* =========================================================
+   REVIEW TITLE
+========================================================= */
+
+.tab-review-card h4 {
+    margin: 6px 0;
+
+    color: #183426;
+
+    font-size: 15px;
+
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   REVIEW COMMENT
+========================================================= */
+
+.tab-review-card p {
+    margin: 6px 0;
+
+    color: #706a62;
+
+    font-size: 14px;
+
+    line-height: 1.7;
+}
+
+
+/* =========================================================
+   REVIEW DATE
+========================================================= */
+
+.tab-review-card small {
+    display: block;
+
+    margin-top: 10px;
+
+    color: #999;
+
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .product-tabs-section {
+        margin-top: 40px;
+
+        padding: 0 15px;
+    }
+
+    .product-tabs {
+        gap: 24px;
+    }
+
+    .product-tab {
+        padding: 15px 2px;
+
+        font-size: 13px;
+    }
+
+    .product-tab-panel {
+        padding: 26px 0 45px;
+    }
+
+    .product-tab-content h3 {
+        font-size: 20px;
+    }
+
+    .product-tab-content p,
+    .product-tab-content li {
+        font-size: 14px;
+    }
+
+    .product-specifications-table th,
+    .product-specifications-table td,
+    .product-nutrition-table th,
+    .product-nutrition-table td {
+        padding: 12px;
+    }
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .product-tabs-section {
+        margin-top: 30px;
+
+        padding: 0 12px;
+    }
+
+    .product-tabs {
+        gap: 18px;
+
+        border-bottom: 1px solid #e5dfd5;
+    }
+
+    .product-tab {
+        padding: 14px 1px;
+
+        font-size: 12px;
+    }
+
+    .product-tab.active::after {
+        height: 2px;
+    }
+
+    .product-tab-panel {
+        padding: 22px 0 35px;
+    }
+
+    .product-tab-content h3 {
+        margin-bottom: 12px;
+
+        font-size: 18px;
+    }
+
+    .product-tab-content p,
+    .product-tab-content li {
+        font-size: 14px;
+
+        line-height: 1.7;
+    }
+
+    .product-tab-content ul,
+    .product-tab-content ol {
+        padding-left: 20px;
+    }
+
+
+    /* =====================================================
+       MOBILE SPECIFICATION TABLE
+    ===================================================== */
+
+    .product-specifications-table {
+        display: block;
+
+        width: 100%;
+
+        overflow-x: auto;
+
+        white-space: nowrap;
+    }
+
+    .product-specifications-table th,
+    .product-specifications-table td {
+        padding: 11px 12px;
+
+        font-size: 13px;
+    }
+
+
+    /* =====================================================
+       MOBILE NUTRITION TABLE
+    ===================================================== */
+
+    .product-nutrition-table {
+        display: block;
+
+        width: 100%;
+
+        overflow-x: auto;
+
+        white-space: nowrap;
+    }
+
+    .product-nutrition-table th,
+    .product-nutrition-table td {
+        padding: 11px 12px;
+
+        font-size: 13px;
+    }
+
+
+    /* =====================================================
+       MOBILE REVIEWS
+    ===================================================== */
+
+    .tab-review-card {
+        padding: 15px;
+
+        border-radius: 10px;
+    }
+
+    .review-header {
+        gap: 7px;
+    }
+
+    .review-header strong {
+        font-size: 14px;
+    }
+
+    .review-stars {
+        font-size: 14px;
+
+        letter-spacing: 1px;
+    }
+
+    .tab-review-card h4 {
+        font-size: 14px;
+    }
+
+    .tab-review-card p {
+        font-size: 13px;
+    }
+
+    .tab-review-card small {
+        font-size: 11px;
+    }
+}
+
+
+/* =========================================================
+   VERY SMALL DEVICES
+========================================================= */
+
+@media (max-width: 360px) {
+
+    .product-tabs-section {
+        padding: 0 10px;
+    }
+
+    .product-tabs {
+        gap: 15px;
+    }
+
+    .product-tab {
+        font-size: 11px;
+    }
+
+    .product-tab-panel {
+        padding-top: 20px;
+    }
+
+    .product-tab-content h3 {
+        font-size: 17px;
+    }
+}

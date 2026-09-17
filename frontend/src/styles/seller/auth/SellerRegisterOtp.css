@@ -1,0 +1,2361 @@
+/* =========================================================
+   SJR CROWNIA
+   SELLER REGISTER OTP
+========================================================= */
+
+:root {
+  --seller-navy: #071d49;
+  --seller-navy-deep: #04132f;
+
+  --seller-gold: #d4af37;
+  --seller-gold-deep: #9b761b;
+
+  --seller-cream: #faf8f1;
+
+  --seller-text: #17233c;
+  --seller-muted: #68738a;
+
+  --seller-border: #e5e8ee;
+
+  --seller-success: #15803d;
+  --seller-success-bg: #ecfdf3;
+
+  --seller-danger: #dc2626;
+  --seller-danger-bg: #fef2f2;
+
+  --seller-white: #ffffff;
+
+  --seller-shadow:
+    0 25px 70px rgba(7, 29, 73, 0.16);
+}
+
+
+/* =========================================================
+   PAGE
+========================================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+
+.seller-register-otp-page {
+
+  min-height: 100vh;
+  /* BUG FIX: accounts for mobile browser toolbars that show/hide on scroll */
+  min-height: 100dvh;
+
+  overflow-x: hidden;
+
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  padding: 40px 20px;
+
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      circle at 15% 20%,
+      rgba(212, 175, 55, 0.10),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 85% 80%,
+      rgba(7, 29, 73, 0.10),
+      transparent 30%
+    ),
+    #f5f7fb;
+
+  color: var(--seller-text);
+}
+
+
+/* =========================================================
+   BACKGROUND
+========================================================= */
+
+.seller-register-otp-background {
+
+  position: fixed;
+
+  inset: 0;
+
+  pointer-events: none;
+
+  overflow: hidden;
+
+  z-index: 0;
+}
+
+
+.seller-register-otp-orb {
+
+  position: absolute;
+
+  border-radius: 50%;
+
+  filter: blur(2px);
+
+  opacity: 0.55;
+}
+
+
+.otp-orb-one {
+
+  width: 430px;
+
+  height: 430px;
+
+  top: -190px;
+
+  left: -170px;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(212, 175, 55, 0.22),
+      transparent 70%
+    );
+}
+
+
+.otp-orb-two {
+
+  width: 500px;
+
+  height: 500px;
+
+  right: -220px;
+
+  bottom: -220px;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(7, 29, 73, 0.14),
+      transparent 70%
+    );
+}
+
+
+.seller-register-otp-grid {
+
+  position: absolute;
+
+  inset: 0;
+
+  opacity: 0.22;
+
+  background-image:
+    linear-gradient(
+      rgba(7, 29, 73, 0.04) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(7, 29, 73, 0.04) 1px,
+      transparent 1px
+    );
+
+  background-size: 40px 40px;
+}
+
+
+/* =========================================================
+   MAIN CONTAINER
+========================================================= */
+
+.seller-register-otp-container {
+
+  width: min(680px, 100%);
+
+  position: relative;
+
+  z-index: 2;
+
+  padding: 34px;
+
+  border: 1px solid rgba(255, 255, 255, 0.9);
+
+  border-radius: 28px;
+
+  background:
+    rgba(255, 255, 255, 0.96);
+
+  box-shadow:
+    var(--seller-shadow);
+
+  backdrop-filter: blur(20px);
+
+  animation:
+    sellerOtpAppear 0.55s ease both;
+}
+
+
+@keyframes sellerOtpAppear {
+
+  from {
+
+    opacity: 0;
+
+    transform:
+      translateY(20px)
+      scale(0.98);
+
+  }
+
+  to {
+
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1);
+
+  }
+
+}
+
+
+/* =========================================================
+   BRAND
+========================================================= */
+
+.seller-register-otp-brand {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 13px;
+
+  margin-bottom: 30px;
+}
+
+
+.seller-register-otp-brand-icon {
+
+  width: 48px;
+
+  height: 48px;
+
+  display: grid;
+
+  place-items: center;
+
+  border-radius: 14px;
+
+  color: var(--seller-gold);
+
+  background:
+    linear-gradient(
+      145deg,
+      var(--seller-navy),
+      var(--seller-navy-deep)
+    );
+
+  box-shadow:
+    0 10px 25px rgba(7, 29, 73, 0.20);
+}
+
+
+.seller-register-otp-brand-icon i {
+
+  font-size: 21px;
+}
+
+
+.seller-register-otp-brand strong {
+
+  display: block;
+
+  color: var(--seller-navy);
+
+  font-size: 16px;
+
+  letter-spacing: 1.5px;
+}
+
+
+.seller-register-otp-brand span {
+
+  display: block;
+
+  margin-top: 3px;
+
+  color: var(--seller-muted);
+
+  font-size: 10px;
+
+  font-weight: 700;
+
+  letter-spacing: 2px;
+}
+
+
+/* =========================================================
+   PROGRESS
+========================================================= */
+
+.seller-register-otp-progress {
+
+  display: flex;
+
+  align-items: flex-start;
+
+  margin-bottom: 38px;
+}
+
+
+.seller-register-otp-step {
+
+  flex-shrink: 0;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  gap: 7px;
+}
+
+
+.seller-register-otp-step > span {
+
+  width: 38px;
+
+  height: 38px;
+
+  display: grid;
+
+  place-items: center;
+
+  border-radius: 50%;
+
+  color: #8b94a6;
+
+  background: #f0f2f6;
+
+  border: 1px solid #e2e5eb;
+
+  font-size: 12px;
+
+  font-weight: 800;
+}
+
+
+.seller-register-otp-step.completed > span {
+
+  color: white;
+
+  background: var(--seller-navy);
+
+  border-color: var(--seller-navy);
+}
+
+
+.seller-register-otp-step.active > span {
+
+  color: var(--seller-navy);
+
+  background:
+    linear-gradient(
+      145deg,
+      #f7e8a8,
+      var(--seller-gold)
+    );
+
+  border-color: var(--seller-gold);
+
+  box-shadow:
+    0 0 0 5px rgba(212, 175, 55, 0.13);
+}
+
+
+.seller-register-otp-step small {
+
+  color: var(--seller-muted);
+
+  font-size: 10px;
+
+  font-weight: 700;
+}
+
+
+.seller-register-otp-step.active small {
+
+  color: var(--seller-navy);
+}
+
+
+.seller-register-otp-line {
+
+  flex: 1;
+
+  height: 2px;
+
+  margin: 19px 8px 0;
+
+  background: #e6e9ef;
+}
+
+
+.seller-register-otp-line.completed {
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--seller-navy),
+      var(--seller-gold)
+    );
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.seller-register-otp-header {
+
+  text-align: center;
+
+  margin-bottom: 25px;
+}
+
+
+.seller-register-otp-shield {
+
+  width: 72px;
+
+  height: 72px;
+
+  position: relative;
+
+  display: grid;
+
+  place-items: center;
+
+  margin: 0 auto 18px;
+
+  border-radius: 22px;
+
+  color: var(--seller-navy);
+
+  background:
+    linear-gradient(
+      145deg,
+      #f5f8ff,
+      #eef2fa
+    );
+
+  border: 1px solid #dce3ef;
+}
+
+
+.seller-register-otp-shield i {
+
+  position: relative;
+
+  z-index: 2;
+
+  font-size: 30px;
+}
+
+
+.seller-register-otp-shield-pulse {
+
+  position: absolute;
+
+  inset: -6px;
+
+  border-radius: 26px;
+
+  border: 1px solid rgba(212, 175, 55, 0.28);
+
+  animation:
+    sellerOtpPulse 2s infinite;
+}
+
+
+@keyframes sellerOtpPulse {
+
+  0% {
+
+    opacity: 0.8;
+
+    transform: scale(0.94);
+
+  }
+
+  70% {
+
+    opacity: 0;
+
+    transform: scale(1.08);
+
+  }
+
+  100% {
+
+    opacity: 0;
+
+  }
+
+}
+
+
+.seller-register-otp-eyebrow {
+
+  display: inline-block;
+
+  margin-bottom: 8px;
+
+  color: var(--seller-gold-deep);
+
+  font-size: 10px;
+
+  font-weight: 800;
+
+  letter-spacing: 2px;
+}
+
+
+.seller-register-otp-header h1 {
+
+  margin: 0;
+
+  color: var(--seller-navy);
+
+  font-size: clamp(26px, 4vw, 34px);
+
+  line-height: 1.15;
+
+  font-weight: 800;
+}
+
+
+.seller-register-otp-header p {
+
+  max-width: 490px;
+
+  margin: 12px auto 0;
+
+  color: var(--seller-muted);
+
+  font-size: 14px;
+
+  line-height: 1.7;
+}
+
+
+.seller-register-otp-header p strong {
+
+  color: var(--seller-navy);
+}
+
+
+/* =========================================================
+   DESTINATION
+========================================================= */
+
+.seller-register-otp-destination {
+
+  width: fit-content;
+
+  max-width: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 11px;
+
+  margin: 18px auto 0;
+
+  padding: 10px 15px;
+
+  border: 1px solid #e4e8ef;
+
+  border-radius: 13px;
+
+  background: #fafbfd;
+
+  text-align: left;
+}
+
+
+.seller-register-otp-destination-icon {
+
+  width: 34px;
+
+  height: 34px;
+
+  display: grid;
+
+  place-items: center;
+
+  flex-shrink: 0;
+
+  border-radius: 9px;
+
+  color: var(--seller-navy);
+
+  background: #eef2fa;
+}
+
+
+.seller-register-otp-destination div {
+
+  min-width: 0;
+}
+
+
+.seller-register-otp-destination small {
+
+  display: block;
+
+  color: var(--seller-muted);
+
+  font-size: 9px;
+
+  font-weight: 700;
+
+  text-transform: uppercase;
+
+  letter-spacing: 1px;
+}
+
+
+.seller-register-otp-destination strong {
+
+  display: block;
+
+  max-width: 390px;
+
+  overflow: hidden;
+
+  color: var(--seller-navy);
+
+  font-size: 13px;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+
+/* =========================================================
+   ALERT
+========================================================= */
+
+.seller-register-otp-alert {
+
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 10px;
+
+  margin-bottom: 16px;
+
+  padding: 13px 14px;
+
+  border-radius: 12px;
+
+  font-size: 13px;
+
+  line-height: 1.5;
+}
+
+
+.seller-register-otp-alert > i {
+
+  flex-shrink: 0;
+
+  margin-top: 2px;
+}
+
+
+.seller-register-otp-alert span {
+
+  flex: 1;
+}
+
+
+.seller-register-otp-alert button {
+
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  cursor: pointer;
+}
+
+
+.seller-register-otp-alert.error {
+
+  color: var(--seller-danger);
+
+  background: var(--seller-danger-bg);
+
+  border: 1px solid #fecaca;
+}
+
+
+.seller-register-otp-alert.error button {
+
+  color: var(--seller-danger);
+}
+
+
+.seller-register-otp-alert.success {
+
+  color: var(--seller-success);
+
+  background: var(--seller-success-bg);
+
+  border: 1px solid #bbf7d0;
+}
+
+
+/* =========================================================
+   OTP CARD
+========================================================= */
+
+.seller-register-otp-card {
+
+  padding: 24px;
+
+  border: 1px solid var(--seller-border);
+
+  border-radius: 20px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 10px 30px rgba(7, 29, 73, 0.055);
+}
+
+
+.seller-register-otp-card-top {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  margin-bottom: 20px;
+}
+
+
+.seller-register-otp-card-top span {
+
+  display: block;
+
+  color: var(--seller-gold-deep);
+
+  font-size: 9px;
+
+  font-weight: 800;
+
+  letter-spacing: 1.5px;
+}
+
+
+.seller-register-otp-card-top strong {
+
+  display: block;
+
+  margin-top: 4px;
+
+  color: var(--seller-navy);
+
+  font-size: 15px;
+}
+
+
+.seller-register-otp-count {
+
+  display: flex;
+
+  align-items: baseline;
+
+  gap: 2px;
+
+  color: var(--seller-muted);
+}
+
+
+.seller-register-otp-count strong {
+
+  margin: 0;
+
+  font-size: 18px;
+}
+
+
+/* =========================================================
+   TIMER
+========================================================= */
+
+.seller-register-otp-timer {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+  margin-bottom: 22px;
+
+  padding: 13px;
+
+  border: 1px solid #e7eaf0;
+
+  border-radius: 13px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #fafbfe,
+      #f4f6fa
+    );
+}
+
+
+.seller-register-otp-timer-icon {
+
+  width: 40px;
+
+  height: 40px;
+
+  display: grid;
+
+  place-items: center;
+
+  flex-shrink: 0;
+
+  border-radius: 10px;
+
+  color: var(--seller-navy);
+
+  background: white;
+
+  border: 1px solid #e5e9f0;
+}
+
+
+.seller-register-otp-timer-content {
+
+  flex: 1;
+
+  min-width: 0;
+}
+
+
+.seller-register-otp-timer-content > div:first-child {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 10px;
+}
+
+
+.seller-register-otp-timer-content span {
+
+  color: var(--seller-muted);
+
+  font-size: 11px;
+
+  font-weight: 600;
+}
+
+
+.seller-register-otp-timer-content strong {
+
+  color: var(--seller-navy);
+
+  font-size: 16px;
+
+  font-variant-numeric: tabular-nums;
+
+  letter-spacing: 0.5px;
+}
+
+
+.seller-register-otp-timer-track {
+
+  height: 4px;
+
+  overflow: hidden;
+
+  margin-top: 8px;
+
+  border-radius: 20px;
+
+  background: #e4e7ed;
+}
+
+
+.seller-register-otp-timer-track span {
+
+  display: block;
+
+  height: 100%;
+
+  border-radius: inherit;
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--seller-navy),
+      var(--seller-gold)
+    );
+
+  transition:
+    width 1s linear;
+}
+
+
+.seller-register-otp-timer.expired {
+
+  border-color: #fecaca;
+
+  background: var(--seller-danger-bg);
+}
+
+
+.seller-register-otp-timer.expired
+.seller-register-otp-timer-icon {
+
+  color: var(--seller-danger);
+}
+
+
+.seller-register-otp-timer.expired
+.seller-register-otp-timer-content strong {
+
+  color: var(--seller-danger);
+}
+
+
+.seller-register-otp-timer.expired
+.seller-register-otp-timer-track span {
+
+  width: 0 !important;
+
+  background: var(--seller-danger);
+}
+
+
+/* =========================================================
+   EXPIRED
+========================================================= */
+
+.seller-register-otp-expired {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  margin-bottom: 16px;
+
+  padding: 11px 13px;
+
+  border-radius: 11px;
+
+  color: var(--seller-danger);
+
+  background: var(--seller-danger-bg);
+
+  border: 1px solid #fecaca;
+
+  font-size: 12px;
+
+  line-height: 1.5;
+}
+
+
+/* =========================================================
+   LABEL
+========================================================= */
+
+.seller-register-otp-label {
+
+  display: block;
+
+  margin-bottom: 9px;
+
+  color: var(--seller-text);
+
+  font-size: 12px;
+
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   OTP INPUT
+========================================================= */
+
+.seller-register-otp-input-shell {
+
+  position: relative;
+
+  display: flex;
+
+  align-items: center;
+
+  border: 1.5px solid #dce1e9;
+
+  border-radius: 14px;
+
+  background: #fff;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+
+.seller-register-otp-input-shell:focus-within {
+
+  border-color: var(--seller-gold);
+
+  box-shadow:
+    0 0 0 4px rgba(212, 175, 55, 0.10);
+}
+
+
+.seller-register-otp-input-shell > i:first-child {
+
+  margin-left: 16px;
+
+  color: var(--seller-navy);
+
+  font-size: 17px;
+}
+
+
+.seller-register-otp-input-shell input {
+
+  width: 100%;
+
+  min-width: 0;
+
+  height: 58px;
+
+  padding: 0 50px 0 13px;
+
+  border: 0;
+
+  outline: 0;
+
+  background: transparent;
+
+  color: var(--seller-navy);
+
+  font-size: 25px;
+
+  font-weight: 800;
+
+  letter-spacing: 10px;
+
+  text-align: center;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+.seller-register-otp-input-shell input::placeholder {
+
+  color: #c8ced8;
+
+  opacity: 1;
+}
+
+
+.seller-register-otp-input-shell.has-error {
+
+  border-color: var(--seller-danger);
+
+  box-shadow:
+    0 0 0 4px rgba(220, 38, 38, 0.08);
+}
+
+
+.seller-register-otp-input-shell.has-success {
+
+  border-color: var(--seller-success);
+
+  box-shadow:
+    0 0 0 4px rgba(21, 128, 61, 0.08);
+}
+
+
+.otp-input-success {
+
+  position: absolute;
+
+  right: 16px;
+
+  color: var(--seller-success);
+
+  font-size: 18px;
+}
+
+
+/* =========================================================
+   VISUAL DIGITS
+========================================================= */
+
+.seller-register-otp-digits {
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(6, 1fr);
+
+  gap: 8px;
+
+  margin-top: 12px;
+}
+
+
+.seller-register-otp-digits div {
+
+  height: 42px;
+
+  display: grid;
+
+  place-items: center;
+
+  border: 1px solid #e3e7ed;
+
+  border-radius: 10px;
+
+  background: #fafbfd;
+
+  color: var(--seller-navy);
+
+  font-size: 16px;
+
+  font-weight: 800;
+}
+
+
+.seller-register-otp-digits div.filled {
+
+  border-color:
+    rgba(212, 175, 55, 0.55);
+
+  background:
+    rgba(212, 175, 55, 0.08);
+}
+
+
+.seller-register-otp-digits div.error {
+
+  border-color:
+    rgba(220, 38, 38, 0.35);
+
+  background:
+    rgba(220, 38, 38, 0.04);
+}
+
+
+/* =========================================================
+   VERIFY BUTTON
+========================================================= */
+
+.seller-register-otp-verify-button {
+
+  width: 100%;
+
+  min-height: 54px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  gap: 10px;
+
+  margin-top: 20px;
+
+  padding: 14px 18px;
+
+  border: 0;
+
+  border-radius: 13px;
+
+  color: white;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--seller-navy),
+      #0b2d67
+    );
+
+  box-shadow:
+    0 10px 22px rgba(7, 29, 73, 0.18);
+
+  font-size: 13px;
+
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+
+
+.seller-register-otp-verify-button:hover:not(:disabled) {
+
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 14px 28px rgba(7, 29, 73, 0.24);
+}
+
+
+.seller-register-otp-verify-button:disabled {
+
+  cursor: not-allowed;
+
+  opacity: 0.5;
+
+  box-shadow: none;
+}
+
+
+.seller-register-otp-spinner {
+
+  width: 17px;
+
+  height: 17px;
+
+  border: 2px solid rgba(255,255,255,0.35);
+
+  border-top-color: white;
+
+  border-radius: 50%;
+
+  animation:
+    sellerOtpSpin 0.7s linear infinite;
+}
+
+
+@keyframes sellerOtpSpin {
+
+  to {
+
+    transform: rotate(360deg);
+
+  }
+
+}
+
+
+/* =========================================================
+   RESEND
+========================================================= */
+
+.seller-register-otp-resend {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  margin-top: 18px;
+
+  padding-top: 17px;
+
+  border-top: 1px solid #edf0f4;
+}
+
+
+.seller-register-otp-resend > div {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 3px;
+}
+
+
+.seller-register-otp-resend span {
+
+  color: var(--seller-text);
+
+  font-size: 12px;
+
+  font-weight: 700;
+}
+
+
+.seller-register-otp-resend small {
+
+  color: var(--seller-muted);
+
+  font-size: 10px;
+}
+
+
+.seller-register-otp-resend button {
+
+  flex-shrink: 0;
+
+  padding: 9px 13px;
+
+  border: 1px solid #dfe4ec;
+
+  border-radius: 9px;
+
+  color: var(--seller-navy);
+
+  background: white;
+
+  font-size: 11px;
+
+  font-weight: 800;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+
+.seller-register-otp-resend button:hover:not(:disabled) {
+
+  border-color: var(--seller-gold);
+
+  background: #fffdf5;
+}
+
+
+.seller-register-otp-resend button:disabled {
+
+  color: #9ca3af;
+
+  background: #f5f6f8;
+
+  cursor: not-allowed;
+}
+
+
+/* =========================================================
+   SUMMARY
+========================================================= */
+
+.seller-register-otp-summary {
+
+  margin-top: 16px;
+
+  overflow: hidden;
+
+  border: 1px solid var(--seller-border);
+
+  border-radius: 15px;
+
+  background: #fafbfd;
+}
+
+
+.seller-register-otp-summary-header {
+
+  width: 100%;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  padding: 14px 16px;
+
+  border: 0;
+
+  background: transparent;
+
+  color: var(--seller-navy);
+
+  font-size: 12px;
+
+  font-weight: 800;
+
+  cursor: pointer;
+}
+
+
+.seller-register-otp-summary-header span {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+}
+
+
+.seller-register-otp-summary-header > span i {
+
+  color: var(--seller-gold-deep);
+}
+
+
+.seller-register-otp-summary-body {
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, 1fr);
+
+  border-top: 1px solid var(--seller-border);
+}
+
+
+.seller-register-otp-summary-body > div {
+
+  min-width: 0;
+
+  padding: 12px 15px;
+
+  border-bottom: 1px solid #edf0f4;
+}
+
+
+.seller-register-otp-summary-body > div:nth-child(odd) {
+
+  border-right: 1px solid #edf0f4;
+}
+
+
+.seller-register-otp-summary-body span {
+
+  display: block;
+
+  margin-bottom: 4px;
+
+  color: var(--seller-muted);
+
+  font-size: 9px;
+
+  font-weight: 700;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.7px;
+}
+
+
+.seller-register-otp-summary-body strong {
+
+  display: block;
+
+  overflow: hidden;
+
+  color: var(--seller-navy);
+
+  font-size: 11px;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+
+.seller-register-otp-summary-body strong i {
+
+  margin-right: 5px;
+}
+
+
+.verification-status {
+
+  color: var(--seller-success) !important;
+}
+
+
+/* =========================================================
+   SECURITY
+========================================================= */
+
+.seller-register-otp-security {
+
+  display: flex;
+
+  gap: 12px;
+
+  margin-top: 17px;
+
+  padding: 14px;
+
+  border: 1px solid #e7e9ee;
+
+  border-radius: 14px;
+
+  background: #fbfcfd;
+}
+
+
+.seller-register-otp-security-icon {
+
+  width: 38px;
+
+  height: 38px;
+
+  display: grid;
+
+  place-items: center;
+
+  flex-shrink: 0;
+
+  border-radius: 10px;
+
+  color: var(--seller-success);
+
+  background: var(--seller-success-bg);
+}
+
+
+.seller-register-otp-security strong {
+
+  display: block;
+
+  color: var(--seller-navy);
+
+  font-size: 11px;
+}
+
+
+.seller-register-otp-security span {
+
+  display: block;
+
+  margin-top: 3px;
+
+  color: var(--seller-muted);
+
+  font-size: 10px;
+
+  line-height: 1.55;
+}
+
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+
+.seller-register-otp-actions {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  margin-top: 20px;
+}
+
+
+.seller-register-otp-change {
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 7px;
+
+  padding: 0;
+
+  border: 0;
+
+  background: transparent;
+
+  color: var(--seller-muted);
+
+  font-size: 11px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+
+.seller-register-otp-change:hover:not(:disabled) {
+
+  color: var(--seller-navy);
+}
+
+
+.seller-register-otp-change:disabled {
+
+  cursor: not-allowed;
+
+  opacity: 0.5;
+}
+
+
+.seller-register-otp-login {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  color: var(--seller-muted);
+
+  font-size: 10px;
+
+  text-decoration: none;
+}
+
+
+.seller-register-otp-login strong {
+
+  color: var(--seller-navy);
+
+  font-size: 11px;
+}
+
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.seller-register-otp-footer {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  margin-top: 27px;
+
+  padding-top: 17px;
+
+  border-top: 1px solid #edf0f4;
+
+  color: #8b94a6;
+
+  font-size: 9px;
+
+  font-weight: 600;
+}
+
+
+.seller-register-otp-footer span:last-child {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 5px;
+}
+
+
+/* =========================================================
+   LOADING
+========================================================= */
+
+.seller-register-otp-loading {
+
+  min-height: 100vh;
+
+  display: grid;
+
+  place-items: center;
+
+  padding: 20px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #f4f6fa,
+      #ffffff
+    );
+}
+
+
+.seller-register-otp-loading-card {
+
+  width: min(360px, 100%);
+
+  display: flex;
+
+  align-items: center;
+
+  flex-direction: column;
+
+  padding: 35px 25px;
+
+  border: 1px solid #e5e8ee;
+
+  border-radius: 22px;
+
+  background: white;
+
+  box-shadow:
+    var(--seller-shadow);
+
+  text-align: center;
+}
+
+
+.seller-register-otp-loading-logo {
+
+  width: 58px;
+
+  height: 58px;
+
+  display: grid;
+
+  place-items: center;
+
+  margin-bottom: 20px;
+
+  border-radius: 16px;
+
+  color: var(--seller-gold);
+
+  background: var(--seller-navy);
+
+  font-size: 24px;
+}
+
+
+.seller-register-otp-loading-spinner {
+
+  width: 26px;
+
+  height: 26px;
+
+  margin-bottom: 15px;
+
+  border: 3px solid #e5e8ee;
+
+  border-top-color: var(--seller-gold);
+
+  border-radius: 50%;
+
+  animation:
+    sellerOtpSpin 0.8s linear infinite;
+}
+
+
+.seller-register-otp-loading-card strong {
+
+  color: var(--seller-navy);
+
+  font-size: 15px;
+}
+
+
+.seller-register-otp-loading-card > span:last-child {
+
+  margin-top: 5px;
+
+  color: var(--seller-muted);
+
+  font-size: 11px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 640px) {
+
+  .seller-register-otp-page {
+
+    align-items: flex-start;
+
+    padding: 15px;
+
+  }
+
+
+  .seller-register-otp-container {
+
+    margin: 10px 0;
+
+    padding: 22px 16px;
+
+    border-radius: 20px;
+
+  }
+
+
+  .seller-register-otp-brand {
+
+    margin-bottom: 24px;
+
+  }
+
+
+  .seller-register-otp-progress {
+
+    margin-bottom: 30px;
+
+  }
+
+
+  .seller-register-otp-step > span {
+
+    width: 34px;
+
+    height: 34px;
+
+  }
+
+
+  .seller-register-otp-line {
+
+    margin-top: 17px;
+
+    margin-left: 5px;
+
+    margin-right: 5px;
+
+  }
+
+
+  .seller-register-otp-step small {
+
+    font-size: 9px;
+
+  }
+
+
+  .seller-register-otp-header h1 {
+
+    font-size: 26px;
+
+  }
+
+
+  .seller-register-otp-header p {
+
+    font-size: 12px;
+
+  }
+
+
+  .seller-register-otp-destination {
+
+    width: 100%;
+
+    justify-content: center;
+
+  }
+
+
+  .seller-register-otp-destination strong {
+
+    max-width: 250px;
+
+  }
+
+
+  .seller-register-otp-card {
+
+    padding: 17px;
+
+  }
+
+
+  .seller-register-otp-input-shell input {
+
+    font-size: 21px;
+
+    letter-spacing: 7px;
+
+  }
+
+
+  .seller-register-otp-digits {
+
+    gap: 5px;
+
+  }
+
+
+  .seller-register-otp-digits div {
+
+    height: 38px;
+
+  }
+
+
+  .seller-register-otp-resend {
+
+    align-items: flex-start;
+
+    flex-direction: column;
+
+  }
+
+
+  .seller-register-otp-resend button {
+
+    width: 100%;
+
+  }
+
+
+  .seller-register-otp-summary-body {
+
+    grid-template-columns: 1fr;
+
+  }
+
+
+  .seller-register-otp-summary-body > div:nth-child(odd) {
+
+    border-right: 0;
+
+  }
+
+
+  .seller-register-otp-actions {
+
+    align-items: stretch;
+
+    flex-direction: column;
+
+  }
+
+
+  .seller-register-otp-change {
+
+    justify-content: center;
+
+  }
+
+
+  .seller-register-otp-login {
+
+    justify-content: center;
+
+  }
+
+
+  .seller-register-otp-footer {
+
+    align-items: flex-start;
+
+    flex-direction: column;
+
+  }
+
+}
+
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 390px) {
+
+  .seller-register-otp-page {
+
+    padding: 8px;
+
+  }
+
+
+  .seller-register-otp-container {
+
+    padding: 18px 12px;
+
+  }
+
+
+  .seller-register-otp-header h1 {
+
+    font-size: 23px;
+
+  }
+
+
+  .seller-register-otp-card {
+
+    padding: 13px;
+
+  }
+
+
+  .seller-register-otp-input-shell input {
+
+    letter-spacing: 5px;
+
+    font-size: 19px;
+
+  }
+
+
+  .seller-register-otp-digits div {
+
+    height: 34px;
+
+    font-size: 14px;
+
+  }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .seller-register-otp-container,
+
+  .seller-register-otp-shield-pulse,
+
+  .seller-register-otp-spinner,
+
+  .seller-register-otp-loading-spinner {
+
+    animation: none;
+
+  }
+
+
+  .seller-register-otp-timer-track span {
+
+    transition: none;
+
+  }
+
+}
+
+
+.seller-register-recaptcha {
+  position: fixed;
+  left: -9999px;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.seller-register-sms-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(8, 12, 25, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.seller-register-sms-modal {
+  width: min(100%, 480px);
+  padding: 30px;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.3);
+}
+
+.seller-register-sms-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.seller-register-sms-modal-icon {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: #f1f5ff;
+  font-size: 24px;
+}
+
+.seller-register-sms-modal-icon span {
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #22c55e;
+  border: 2px solid #fff;
+}
+
+.seller-register-sms-modal-close {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: #f5f5f5;
+  cursor: pointer;
+}
+
+.seller-register-sms-modal-title {
+  margin-top: 22px;
+  text-align: center;
+}
+
+.seller-register-sms-modal-title > span {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  opacity: 0.55;
+}
+
+.seller-register-sms-modal-title h2 {
+  margin: 8px 0;
+  font-size: 25px;
+  font-weight: 800;
+}
+
+.seller-register-sms-modal-title p {
+  margin: 0;
+  opacity: 0.65;
+}
+
+.seller-register-sms-modal-title strong {
+  display: block;
+  margin-top: 5px;
+  font-size: 17px;
+}
+
+.seller-register-sms-modal-alert {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 20px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+
+.seller-register-sms-modal-alert.success {
+  background: #ecfdf3;
+  color: #15803d;
+}
+
+.seller-register-sms-modal-alert.error {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.seller-register-sms-otp-section {
+  margin-top: 24px;
+}
+
+.seller-register-sms-otp-section label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.seller-register-sms-otp-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 15px;
+  border: 1px solid #d9deea;
+  border-radius: 14px;
+}
+
+.seller-register-sms-otp-input-wrapper i {
+  font-size: 19px;
+  opacity: 0.55;
+}
+
+.seller-register-sms-otp-input-wrapper input {
+  width: 100%;
+  padding: 15px 0;
+  border: 0;
+  outline: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 8px;
+  text-align: center;
+}
+
+.seller-register-sms-otp-digits {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.seller-register-sms-otp-digits span {
+  width: 38px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #d9deea;
+  border-radius: 10px;
+  font-weight: 800;
+}
+
+.seller-register-sms-otp-digits span.filled {
+  border-color: #6366f1;
+}
+
+.seller-register-sms-otp-digits span.error {
+  border-color: #ef4444;
+}
+
+.seller-register-sms-verify-button {
+  width: 100%;
+  margin-top: 24px;
+  padding: 15px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 14px;
+  background: #111827;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.seller-register-sms-verify-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.seller-register-sms-resend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  font-size: 13px;
+}
+
+.seller-register-sms-resend button {
+  border: 0;
+  background: transparent;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.seller-register-sms-resend button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.seller-register-sms-security {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.seller-register-sms-intro {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: 22px 0;
+  padding: 16px;
+  border-radius: 14px;
+  background: #f8fafc;
+}
+
+.seller-register-sms-intro-icon {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #eef2ff;
+  font-size: 20px;
+}
+
+.seller-register-sms-intro strong,
+.seller-register-sms-intro span {
+  display: block;
+}
+
+.seller-register-sms-intro strong {
+  margin-bottom: 4px;
+}
+
+.seller-register-sms-intro span {
+  font-size: 13px;
+  opacity: 0.65;
+  line-height: 1.5;
+}
+
+.seller-register-sms-number {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.seller-register-sms-number span,
+.seller-register-sms-number strong {
+  display: block;
+}
+
+.seller-register-sms-number span {
+  font-size: 12px;
+  opacity: 0.55;
+}
+
+.seller-register-sms-number strong {
+  margin-top: 4px;
+  font-size: 18px;
+}

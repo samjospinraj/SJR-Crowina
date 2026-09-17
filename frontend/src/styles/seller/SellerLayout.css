@@ -1,0 +1,368 @@
+/* =========================================================
+   SJR CROWNIA
+   SELLER LAYOUT
+   RESPONSIVE
+   DESKTOP / LAPTOP / TABLET / MOBILE
+========================================================= */
+
+:root {
+  --navy: #071d49;
+  --navy-deep: #07152f;
+
+  --gold: #d4af37;
+  --gold-deep: #8c6818;
+
+  --cream: #f8f6ef;
+
+  --text: #17233c;
+  --muted: #666666;
+
+  --border: #e6e2d6;
+  --white: #ffffff;
+
+  --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+
+  --seller-sidebar-width: 280px;
+
+  --seller-header-height: 72px;
+
+  --seller-page-padding: 28px;
+}
+
+/* =========================================================
+   RESET
+========================================================= */
+
+.seller-layout,
+.seller-layout * {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   MAIN LAYOUT
+========================================================= */
+
+.seller-layout {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  margin: 0;
+  padding: 0;
+
+  background: var(--cream);
+
+  color: var(--text);
+}
+
+/* =========================================================
+   MAIN CONTENT AREA
+========================================================= */
+
+.seller-layout-content {
+  position: relative;
+
+  width: calc(100% - var(--seller-sidebar-width));
+
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  margin-left: var(--seller-sidebar-width);
+
+  display: flex;
+  flex-direction: column;
+
+  background: var(--cream);
+
+  transition:
+    width 0.3s ease,
+    margin-left 0.3s ease;
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.seller-layout-header {
+  position: sticky;
+
+  top: 0;
+
+  width: 100%;
+  height: var(--seller-header-height);
+
+  flex: 0 0 var(--seller-header-height);
+
+  z-index: 900;
+
+  background: var(--white);
+
+  border-bottom: 1px solid var(--border);
+
+  box-shadow:
+    0 3px 15px rgba(7, 21, 47, 0.05);
+}
+
+/* =========================================================
+   MAIN
+========================================================= */
+
+.seller-layout-main {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  flex: 1 1 auto;
+
+  background:
+    linear-gradient(
+      180deg,
+      #f8f6ef 0%,
+      #f5f3ec 100%
+    );
+}
+
+/* =========================================================
+   PAGE WRAPPER
+========================================================= */
+
+.seller-layout-page {
+  width: 100%;
+  min-width: 0;
+
+  max-width: 1800px;
+
+  margin: 0 auto;
+
+  padding:
+    var(--seller-page-padding);
+
+  overflow-x: hidden;
+}
+
+/* =========================================================
+   OVERLAY
+========================================================= */
+
+.seller-layout-overlay {
+  position: fixed;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  margin: 0;
+  padding: 0;
+
+  border: 0;
+
+  background:
+    rgba(7, 21, 47, 0.62);
+
+  opacity: 0;
+  visibility: hidden;
+
+  pointer-events: none;
+
+  z-index: 1050;
+
+  cursor: pointer;
+
+  transition:
+    opacity 0.25s ease,
+    visibility 0.25s ease;
+}
+
+.seller-layout-overlay-visible {
+  opacity: 1;
+  visibility: visible;
+
+  pointer-events: auto;
+}
+
+/* =========================================================
+   BODY SCROLL LOCK
+========================================================= */
+
+body.seller-sidebar-body-lock {
+  overflow: hidden;
+}
+
+/* =========================================================
+   LARGE DESKTOP
+   1440px+
+========================================================= */
+
+@media (min-width: 1440px) {
+
+  :root {
+    --seller-sidebar-width: 290px;
+    --seller-header-height: 76px;
+    --seller-page-padding: 32px;
+  }
+
+  .seller-layout-page {
+    max-width: 1900px;
+  }
+}
+
+/* =========================================================
+   DESKTOP
+   1200px - 1439px
+========================================================= */
+
+@media (min-width: 1200px) and (max-width: 1439px) {
+
+  :root {
+    --seller-sidebar-width: 280px;
+    --seller-header-height: 72px;
+    --seller-page-padding: 28px;
+  }
+}
+
+/* =========================================================
+   LAPTOP
+   1025px - 1199px
+========================================================= */
+
+@media (min-width: 1025px) and (max-width: 1199px) {
+
+  :root {
+    --seller-sidebar-width: 260px;
+    --seller-header-height: 68px;
+    --seller-page-padding: 22px;
+  }
+
+  .seller-layout-content {
+    width: calc(100% - var(--seller-sidebar-width));
+
+    margin-left: var(--seller-sidebar-width);
+  }
+}
+
+/* =========================================================
+   TABLET
+   768px - 1024px
+
+   Sidebar becomes OFF-CANVAS.
+========================================================= */
+
+@media (min-width: 768px) and (max-width: 1024px) {
+
+  :root {
+    --seller-header-height: 68px;
+    --seller-page-padding: 22px;
+  }
+
+  .seller-layout-content {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .seller-layout-header {
+    position: sticky;
+    top: 0;
+
+    z-index: 900;
+  }
+
+  .seller-layout-page {
+    width: 100%;
+
+    padding:
+      22px;
+  }
+}
+
+/* =========================================================
+   LARGE MOBILE
+   481px - 767px
+========================================================= */
+
+@media (min-width: 481px) and (max-width: 767px) {
+
+  :root {
+    --seller-header-height: 64px;
+    --seller-page-padding: 18px;
+  }
+
+  .seller-layout-content {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .seller-layout-page {
+    padding: 18px;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+   0 - 480px
+========================================================= */
+
+@media (max-width: 480px) {
+
+  :root {
+    --seller-header-height: 60px;
+    --seller-page-padding: 14px;
+  }
+
+  .seller-layout-content {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .seller-layout-page {
+    width: 100%;
+
+    padding: 14px 12px;
+  }
+}
+
+/* =========================================================
+   VERY SMALL DEVICES
+   360px and below
+========================================================= */
+
+@media (max-width: 360px) {
+
+  :root {
+    --seller-header-height: 58px;
+    --seller-page-padding: 10px;
+  }
+
+  .seller-layout-page {
+    padding: 10px;
+  }
+}
+
+/* =========================================================
+   LANDSCAPE MOBILE
+========================================================= */
+
+@media (max-width: 767px) and (orientation: landscape) {
+
+  .seller-layout-page {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .seller-layout-content,
+  .seller-layout-overlay {
+    transition: none;
+  }
+}

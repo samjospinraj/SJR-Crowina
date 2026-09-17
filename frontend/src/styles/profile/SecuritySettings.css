@@ -1,0 +1,1091 @@
+:root {
+  --navy: #071d49;
+  --navy-deep: #07152f;
+  --gold: #d4af37;
+  --gold-deep: #8c6818;
+  --cream: #f8f6ef;
+  --text: #17233c;
+  --muted: #666666;
+  --border: #e6e2d6;
+  --white: #ffffff;
+  --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+}
+
+/* =====================================================
+   MAIN
+===================================================== */
+
+.security-settings {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 10px 0 40px;
+  color: var(--text);
+}
+
+/* =====================================================
+   COMMON CARD
+===================================================== */
+
+.security-card {
+  width: 100%;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  margin-bottom: 26px;
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.security-header {
+  min-height: 155px;
+  padding: 30px 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  background:
+    linear-gradient(
+      135deg,
+      var(--navy-deep),
+      var(--navy)
+    );
+  color: var(--white);
+}
+
+.security-header-content {
+  min-width: 0;
+}
+
+.security-label {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 7px 13px;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  border-radius: 30px;
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.security-header h2 {
+  margin: 10px 0 7px;
+  font-size: 29px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.security-header p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.security-header-icon {
+  width: 74px;
+  height: 74px;
+  flex: 0 0 74px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(212, 175, 55, 0.13);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  color: var(--gold);
+  font-size: 32px;
+}
+
+/* =====================================================
+   SECURITY LIST
+===================================================== */
+
+.security-list {
+  padding: 8px 30px 18px;
+}
+
+.security-item {
+  min-height: 105px;
+  padding: 22px 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  border-bottom: 1px solid var(--border);
+}
+
+.security-item:last-child {
+  border-bottom: none;
+}
+
+.security-item-left {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.security-circle {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: var(--cream);
+  color: var(--navy);
+  border: 1px solid var(--border);
+  font-size: 22px;
+}
+
+.security-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.security-item-info strong {
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.security-item-info span {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+  word-break: break-word;
+}
+
+/* =====================================================
+   BADGES
+===================================================== */
+
+.verified-badge,
+.guest-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border-radius: 30px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.verified-badge {
+  color: #276749;
+  background: #edf8f1;
+  border: 1px solid #ccebd8;
+}
+
+.guest-badge {
+  color: var(--gold-deep);
+  background: #fbf6e4;
+  border: 1px solid #eadba7;
+}
+
+/* =====================================================
+   BUTTONS
+===================================================== */
+
+.security-btn {
+  min-height: 46px;
+  padding: 0 19px;
+  border: none;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.25s ease;
+  white-space: nowrap;
+}
+
+.security-btn.primary {
+  background: var(--navy);
+  color: var(--white);
+  box-shadow: 0 7px 18px rgba(7, 29, 73, 0.2);
+}
+
+.security-btn.primary:hover {
+  background: var(--navy-deep);
+  transform: translateY(-2px);
+}
+
+.security-btn.logout {
+  background: #fff4f3;
+  color: #b42318;
+  border: 1px solid #f0c8c4;
+}
+
+.security-btn.logout:hover {
+  background: #b42318;
+  color: var(--white);
+}
+
+.security-btn.register {
+  background: var(--gold);
+  color: var(--navy-deep);
+  margin-top: 8px;
+}
+
+.security-btn.register:hover {
+  background: var(--gold-deep);
+  color: var(--white);
+}
+
+/* =====================================================
+   SESSION
+===================================================== */
+
+.session-header {
+  min-height: 125px;
+}
+
+.session-box {
+  min-height: 110px;
+  padding: 25px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  background: var(--cream);
+}
+
+.session-info {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.session-icon {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: 16px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  color: var(--navy);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 23px;
+}
+
+.session-info > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.session-info strong {
+  color: var(--navy);
+  font-size: 16px;
+}
+
+.session-info span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* =====================================================
+   GUEST SECURITY
+===================================================== */
+
+.guest-security-card {
+  padding: 32px;
+  display: flex;
+  align-items: flex-start;
+  gap: 25px;
+  background:
+    linear-gradient(
+      135deg,
+      #fffdf6,
+      var(--cream)
+    );
+}
+
+.guest-security-icon {
+  width: 68px;
+  height: 68px;
+  flex: 0 0 68px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--navy);
+  color: var(--gold);
+  font-size: 30px;
+}
+
+.guest-security-content {
+  flex: 1;
+}
+
+.guest-security-content h2 {
+  margin: 10px 0 8px;
+  color: var(--navy);
+  font-size: 25px;
+}
+
+.guest-security-content p {
+  max-width: 720px;
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.guest-benefits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px 25px;
+  margin-bottom: 16px;
+}
+
+.guest-benefits div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.guest-benefits i {
+  color: var(--gold-deep);
+}
+
+/* =====================================================
+   DANGER ZONE
+===================================================== */
+
+.danger-zone {
+  min-height: 130px;
+  padding: 25px 30px;
+  margin-bottom: 20px;
+  border-radius: 20px;
+  border: 1px solid #efc8c5;
+  background: #fff8f7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+}
+
+.danger-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.danger-icon {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #feeceb;
+  color: #b42318;
+  font-size: 22px;
+}
+
+.danger-label {
+  color: #b42318;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+}
+
+.danger-content h3 {
+  margin: 5px 0;
+  color: #7f1d1d;
+  font-size: 18px;
+}
+
+.danger-content p {
+  margin: 0;
+  color: #8b5e5b;
+  font-size: 13px;
+}
+
+.delete-btn {
+  min-height: 46px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: 1px solid #e3aaa6;
+  background: transparent;
+  color: #b42318;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* =====================================================
+   PASSWORD MODAL
+===================================================== */
+
+.password-modal,
+.logout-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+}
+
+.password-overlay,
+.logout-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 21, 47, 0.72);
+  backdrop-filter: blur(5px);
+}
+
+.password-dialog {
+  position: relative;
+  z-index: 2;
+  width: min(570px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 34px;
+  border-radius: 24px;
+  background: var(--white);
+  box-shadow: 0 30px 80px rgba(7, 21, 47, 0.35);
+  animation: securityModalIn 0.25s ease;
+}
+
+@keyframes securityModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.password-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.password-dialog-icon {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--navy);
+  color: var(--gold);
+  font-size: 24px;
+}
+
+.password-close {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.password-close:hover {
+  background: var(--cream);
+  color: var(--navy);
+}
+
+.modal-label {
+  color: var(--gold-deep);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+}
+
+.password-dialog h3,
+.verification-view h3,
+.password-success h3 {
+  margin: 8px 0;
+  color: var(--navy);
+  font-size: 27px;
+}
+
+.password-dialog > form > p,
+.verification-view > p,
+.password-success > p {
+  margin: 0 0 25px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+/* =====================================================
+   PASSWORD FIELD
+===================================================== */
+
+.password-field {
+  margin-bottom: 18px;
+}
+
+.password-field label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.password-input {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--white);
+  transition: 0.2s ease;
+}
+
+.password-input:focus-within {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+}
+
+.password-input > i {
+  flex: 0 0 auto;
+  color: var(--navy);
+  font-size: 18px;
+}
+
+.password-input input {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  color: var(--text);
+  background: transparent;
+  font-size: 14px;
+}
+
+.password-input input::placeholder {
+  color: #aaa;
+}
+
+.password-input button {
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.password-input button:hover {
+  color: var(--navy);
+}
+
+/* =====================================================
+   ERRORS
+===================================================== */
+
+.field-error {
+  margin-top: 7px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #b42318;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.has-error .password-input {
+  border-color: #d64545;
+}
+
+/* =====================================================
+   PASSWORD RULES
+===================================================== */
+
+.password-rules {
+  margin: 20px 0;
+  padding: 16px;
+  border-radius: 13px;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.password-rules strong {
+  margin-bottom: 3px;
+  color: var(--navy);
+  font-size: 13px;
+}
+
+.password-rules span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.password-rules i {
+  color: var(--gold-deep);
+}
+
+/* =====================================================
+   ACTIONS
+===================================================== */
+
+.password-actions,
+.logout-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.password-cancel,
+.cancel-modal-btn {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--white);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.password-cancel:hover,
+.cancel-modal-btn:hover {
+  background: var(--cream);
+}
+
+.password-submit {
+  min-height: 48px;
+  padding: 0 21px;
+  border: none;
+  border-radius: 11px;
+  background: var(--navy);
+  color: var(--white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.password-submit:hover {
+  background: var(--navy-deep);
+  transform: translateY(-1px);
+}
+
+.password-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =====================================================
+   VERIFICATION
+===================================================== */
+
+.verification-view {
+  text-align: center;
+}
+
+.verification-big-icon {
+  width: 75px;
+  height: 75px;
+  margin: 0 auto 18px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--navy);
+  color: var(--gold);
+  font-size: 32px;
+}
+
+.verification-email {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 15px;
+  margin: 20px 0;
+  border-radius: 11px;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--navy);
+  font-size: 13px;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.verification-email i {
+  color: var(--gold-deep);
+}
+
+.verification-code-field input {
+  width: 100%;
+  height: 62px;
+  border: 2px solid var(--border);
+  border-radius: 13px;
+  outline: none;
+  text-align: center;
+  letter-spacing: 12px;
+  padding-left: 12px;
+  color: var(--navy);
+  font-size: 24px;
+  font-weight: 900;
+}
+
+.verification-code-field input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.12);
+}
+
+.verification-code-field.has-error input {
+  border-color: #d64545;
+}
+
+.verification-error {
+  justify-content: center;
+}
+
+.demo-code {
+  margin-top: 17px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #fff8e6;
+  border: 1px solid #eadba7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--gold-deep);
+  font-size: 12px;
+}
+
+.demo-code strong {
+  margin-left: 5px;
+  color: var(--navy);
+  letter-spacing: 2px;
+}
+
+/* =====================================================
+   SUCCESS
+===================================================== */
+
+.password-success {
+  padding: 25px 5px 5px;
+  text-align: center;
+}
+
+.success-icon {
+  width: 82px;
+  height: 82px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #edf8f1;
+  border: 1px solid #ccebd8;
+  color: #25804b;
+  font-size: 38px;
+}
+
+.password-success .password-submit {
+  margin-top: 15px;
+}
+
+/* =====================================================
+   SPINNER
+===================================================== */
+
+.button-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: var(--white);
+  border-radius: 50%;
+  animation: securitySpin 0.7s linear infinite;
+}
+
+@keyframes securitySpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =====================================================
+   LOGOUT MODAL
+===================================================== */
+
+.logout-dialog {
+  position: relative;
+  z-index: 2;
+  width: min(450px, 100%);
+  padding: 35px;
+  border-radius: 22px;
+  background: var(--white);
+  text-align: center;
+  box-shadow: 0 30px 80px rgba(7, 21, 47, 0.35);
+  animation: securityModalIn 0.25s ease;
+}
+
+.logout-dialog-icon {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 18px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff2f0;
+  color: #b42318;
+  font-size: 29px;
+}
+
+.logout-dialog h3 {
+  margin: 9px 0;
+  color: var(--navy);
+  font-size: 25px;
+}
+
+.logout-dialog p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+.logout-actions {
+  justify-content: center;
+}
+
+.confirm-logout-btn {
+  min-height: 48px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 11px;
+  background: #b42318;
+  color: var(--white);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.confirm-logout-btn:hover {
+  background: #8f1d15;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 900px) {
+  .security-settings {
+    max-width: 100%;
+  }
+
+  .security-header {
+    padding: 27px;
+  }
+
+  .security-list {
+    padding-left: 25px;
+    padding-right: 25px;
+  }
+}
+
+@media (max-width: 700px) {
+  .security-header {
+    min-height: auto;
+    align-items: flex-start;
+  }
+
+  .security-header-icon {
+    width: 58px;
+    height: 58px;
+    flex-basis: 58px;
+    font-size: 25px;
+  }
+
+  .security-header h2 {
+    font-size: 24px;
+  }
+
+  .security-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .security-item-left {
+    width: 100%;
+  }
+
+  .verified-badge,
+  .guest-badge {
+    margin-left: 76px;
+  }
+
+  .security-item .security-btn {
+    margin-left: 76px;
+  }
+
+  .session-box {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .session-box .security-btn {
+    width: 100%;
+  }
+
+  .guest-security-card {
+    flex-direction: column;
+    padding: 27px;
+  }
+
+  .danger-zone {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .delete-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .security-settings {
+    padding-bottom: 25px;
+  }
+
+  .security-card {
+    border-radius: 16px;
+  }
+
+  .security-header {
+    padding: 23px 20px;
+  }
+
+  .security-header-icon {
+    display: none;
+  }
+
+  .security-list {
+    padding: 5px 20px 15px;
+  }
+
+  .security-item {
+    padding: 20px 0;
+  }
+
+  .security-item-left {
+    gap: 14px;
+  }
+
+  .security-circle,
+  .session-icon {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+    font-size: 19px;
+  }
+
+  .verified-badge,
+  .guest-badge,
+  .security-item .security-btn {
+    margin-left: 62px;
+  }
+
+  .security-item .security-btn {
+    width: calc(100% - 62px);
+  }
+
+  .session-box {
+    padding: 20px;
+  }
+
+  .guest-security-card {
+    padding: 22px;
+  }
+
+  .danger-zone {
+    padding: 22px;
+    border-radius: 16px;
+  }
+
+  .password-modal,
+  .logout-modal {
+    padding: 14px;
+  }
+
+  .password-dialog {
+    padding: 23px 19px;
+    border-radius: 18px;
+  }
+
+  .password-dialog h3,
+  .verification-view h3,
+  .password-success h3 {
+    font-size: 23px;
+  }
+
+  .password-actions,
+  .logout-actions {
+    flex-direction: column-reverse;
+  }
+
+  .password-actions button,
+  .logout-actions button {
+    width: 100%;
+  }
+
+  .verification-code-field input {
+    letter-spacing: 8px;
+  }
+}

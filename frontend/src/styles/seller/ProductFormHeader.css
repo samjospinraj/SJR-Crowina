@@ -1,0 +1,727 @@
+/* =========================================================
+   ROOT THEME
+========================================================= */
+
+:root {
+  --navy: #071d49;
+  --navy-deep: #07152f;
+  --gold: #d4af37;
+  --gold-deep: #8c6818;
+  --cream: #f8f6ef;
+  --text: #17233c;
+  --muted: #666666;
+  --border: #e6e2d6;
+  --white: #ffffff;
+  --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+}
+
+
+/* =========================================================
+   MAIN HEADER
+========================================================= */
+
+.product-form-header {
+  width: 100%;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  margin-bottom: 24px;
+}
+
+
+/* =========================================================
+   HEADER INNER
+========================================================= */
+
+.product-form-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+
+  padding: 26px 30px;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--navy-deep),
+      var(--navy)
+    );
+
+  color: var(--white);
+}
+
+
+/* =========================================================
+   LEFT
+========================================================= */
+
+.product-form-header-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  min-width: 0;
+  flex: 1;
+}
+
+
+/* =========================================================
+   HEADER ICON
+========================================================= */
+
+.product-form-header-icon {
+  width: 58px;
+  height: 58px;
+
+  flex: 0 0 58px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 15px;
+
+  background: rgba(212, 175, 55, 0.14);
+  border: 1px solid rgba(212, 175, 55, 0.42);
+
+  color: var(--gold);
+
+  font-size: 27px;
+
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+
+/* =========================================================
+   HEADER CONTENT
+========================================================= */
+
+.product-form-header-content {
+  min-width: 0;
+}
+
+
+/* =========================================================
+   BREADCRUMB
+========================================================= */
+
+.product-form-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-bottom: 8px;
+
+  color: rgba(255, 255, 255, 0.66);
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.product-form-breadcrumb i {
+  color: var(--gold);
+  font-size: 10px;
+}
+
+.product-form-breadcrumb strong {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   TITLE
+========================================================= */
+
+.product-form-header-content h1 {
+  margin: 0 0 7px;
+
+  color: var(--white);
+
+  font-size: 27px;
+  line-height: 1.2;
+  font-weight: 800;
+
+  letter-spacing: -0.4px;
+}
+
+
+/* =========================================================
+   DESCRIPTION
+========================================================= */
+
+.product-form-header-content p {
+  margin: 0;
+
+  max-width: 720px;
+
+  color: rgba(255, 255, 255, 0.72);
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+
+/* =========================================================
+   RIGHT CONTENT
+========================================================= */
+
+.product-form-header-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+
+  flex-shrink: 0;
+}
+
+
+/* =========================================================
+   PRODUCT TYPE BADGE
+========================================================= */
+
+.product-type-badge {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  min-width: 175px;
+  max-width: 245px;
+
+  padding: 10px 13px;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  border: 1px solid rgba(255, 255, 255, 0.16);
+
+  border-radius: 12px;
+
+  backdrop-filter: blur(8px);
+}
+
+
+.product-type-badge-icon {
+  width: 34px;
+  height: 34px;
+
+  flex: 0 0 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 9px;
+
+  background: rgba(212, 175, 55, 0.16);
+
+  color: var(--gold);
+
+  font-size: 15px;
+}
+
+
+.product-type-badge-content {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+
+.product-type-badge-content small {
+  color: rgba(255, 255, 255, 0.55);
+
+  font-size: 10px;
+  font-weight: 600;
+
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+
+.product-type-badge-content strong {
+  display: block;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  color: var(--white);
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   STATUS BADGE
+========================================================= */
+
+.product-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+
+  min-height: 36px;
+
+  padding: 8px 13px;
+
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  white-space: nowrap;
+
+  border: 1px solid transparent;
+}
+
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+
+  flex: 0 0 8px;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+
+/* =========================================================
+   STATUS COLORS
+========================================================= */
+
+.product-status-draft {
+  color: #e7c85d;
+  background: rgba(212, 175, 55, 0.12);
+  border-color: rgba(212, 175, 55, 0.28);
+}
+
+
+.product-status-active,
+.product-status-published {
+  color: #69d39b;
+  background: rgba(53, 178, 111, 0.13);
+  border-color: rgba(53, 178, 111, 0.28);
+}
+
+
+.product-status-inactive,
+.product-status-archived {
+  color: #b9c0cc;
+  background: rgba(185, 192, 204, 0.1);
+  border-color: rgba(185, 192, 204, 0.2);
+}
+
+
+.product-status-pending,
+.product-status-scheduled {
+  color: #75b7ff;
+  background: rgba(67, 143, 226, 0.12);
+  border-color: rgba(67, 143, 226, 0.25);
+}
+
+
+.product-status-out-of-stock,
+.product-status-rejected {
+  color: #ff8f8f;
+  background: rgba(224, 77, 77, 0.12);
+  border-color: rgba(224, 77, 77, 0.25);
+}
+
+
+.product-status-default {
+  color: var(--gold);
+  background: rgba(212, 175, 55, 0.1);
+  border-color: rgba(212, 175, 55, 0.2);
+}
+
+
+/* =========================================================
+   SUMMARY
+========================================================= */
+
+.product-form-header-summary {
+  display: flex;
+  align-items: stretch;
+
+  min-height: 88px;
+
+  padding: 0 22px;
+
+  background: var(--cream);
+}
+
+
+/* =========================================================
+   SUMMARY ITEM
+========================================================= */
+
+.header-summary-item {
+  flex: 1;
+
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+
+  gap: 11px;
+
+  padding: 16px 14px;
+}
+
+
+/* Product gets more space */
+
+.header-summary-product {
+  flex: 1.7;
+}
+
+
+/* =========================================================
+   SUMMARY ICON
+========================================================= */
+
+.header-summary-icon {
+  width: 38px;
+  height: 38px;
+
+  flex: 0 0 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 10px;
+
+  background: var(--white);
+
+  border: 1px solid var(--border);
+
+  color: var(--navy);
+
+  font-size: 16px;
+
+  box-shadow:
+    0 3px 10px rgba(7, 21, 47, 0.05);
+}
+
+
+/* =========================================================
+   SUMMARY CONTENT
+========================================================= */
+
+.header-summary-content {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+
+.header-summary-content > span {
+  color: var(--muted);
+
+  font-size: 10px;
+  font-weight: 700;
+
+  text-transform: uppercase;
+  letter-spacing: 0.55px;
+}
+
+
+.header-summary-content > strong {
+  display: block;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  color: var(--text);
+
+  font-size: 13px;
+  font-weight: 800;
+}
+
+
+/* =========================================================
+   PROGRESS
+========================================================= */
+
+.header-summary-progress {
+  width: 100%;
+  max-width: 75px;
+
+  height: 4px;
+
+  margin-top: 3px;
+
+  overflow: hidden;
+
+  border-radius: 999px;
+
+  background: #ddd8c9;
+}
+
+
+.header-summary-progress span {
+  display: block;
+
+  height: 100%;
+
+  border-radius: inherit;
+
+  background:
+    linear-gradient(
+      90deg,
+      var(--gold-deep),
+      var(--gold)
+    );
+
+  transition:
+    width 0.3s ease;
+}
+
+
+/* =========================================================
+   DIVIDER
+========================================================= */
+
+.header-summary-divider {
+  width: 1px;
+
+  margin: 18px 0;
+
+  background: var(--border);
+}
+
+
+/* =========================================================
+   HOVER
+========================================================= */
+
+.header-summary-item {
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+
+.header-summary-item:hover {
+  background: rgba(212, 175, 55, 0.05);
+}
+
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1050px) {
+
+  .product-form-header-inner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .product-form-header-right {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .product-form-header-summary {
+    overflow-x: auto;
+  }
+
+  .header-summary-item {
+    min-width: 145px;
+  }
+
+  .header-summary-product {
+    min-width: 220px;
+  }
+
+}
+
+
+/* =========================================================
+   TABLET / SMALL
+========================================================= */
+
+@media (max-width: 768px) {
+
+  .product-form-header {
+    border-radius: 14px;
+  }
+
+  .product-form-header-inner {
+    padding: 22px 18px;
+  }
+
+  .product-form-header-left {
+    gap: 13px;
+  }
+
+  .product-form-header-icon {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+
+    font-size: 22px;
+  }
+
+  .product-form-header-content h1 {
+    font-size: 23px;
+  }
+
+  .product-form-header-content p {
+    font-size: 12px;
+  }
+
+  .product-form-header-right {
+    flex-wrap: wrap;
+  }
+
+  .product-type-badge {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .product-form-header-summary {
+    padding: 0 12px;
+  }
+
+  .header-summary-item {
+    min-width: 130px;
+    padding: 14px 10px;
+  }
+
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 560px) {
+
+  .product-form-header-inner {
+    padding: 18px 15px;
+  }
+
+  .product-form-header-left {
+    width: 100%;
+  }
+
+  .product-form-header-icon {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+
+    border-radius: 11px;
+
+    font-size: 20px;
+  }
+
+  .product-form-header-content h1 {
+    font-size: 20px;
+  }
+
+  .product-form-header-content p {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .product-form-breadcrumb {
+    font-size: 10px;
+    gap: 5px;
+  }
+
+  .product-form-header-right {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .product-type-badge {
+    width: 100%;
+    max-width: none;
+  }
+
+  .product-status-badge {
+    width: fit-content;
+  }
+
+  .product-form-header-summary {
+    min-height: auto;
+
+    overflow-x: auto;
+
+    scrollbar-width: thin;
+  }
+
+  .header-summary-item {
+    min-width: 125px;
+
+    padding: 13px 9px;
+
+    gap: 8px;
+  }
+
+  .header-summary-product {
+    min-width: 205px;
+  }
+
+  .header-summary-icon {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+
+    font-size: 14px;
+  }
+
+  .header-summary-content > strong {
+    font-size: 12px;
+  }
+
+}
+
+
+/* =========================================================
+   VERY SMALL MOBILE
+========================================================= */
+
+@media (max-width: 380px) {
+
+  .product-form-header-left {
+    align-items: flex-start;
+  }
+
+  .product-form-header-icon {
+    display: none;
+  }
+
+  .product-form-header-content h1 {
+    font-size: 19px;
+  }
+
+  .product-form-header-summary {
+    padding: 0 7px;
+  }
+
+  .header-summary-item {
+    min-width: 115px;
+  }
+
+  .header-summary-product {
+    min-width: 180px;
+  }
+
+}

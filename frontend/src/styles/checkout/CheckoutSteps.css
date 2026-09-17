@@ -1,0 +1,227 @@
+/* =====================================================
+   CHECKOUT STEPS
+===================================================== */
+
+.checkout-steps-wrapper {
+    width: 100%;
+
+    padding: 22px 24px;
+
+    background: #ffffff;
+
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+
+    box-shadow:
+        0 5px 20px rgba(15, 23, 42, 0.05);
+}
+
+
+/* =====================================================
+   LIST
+===================================================== */
+
+.checkout-steps {
+    width: 100%;
+
+    margin: 0;
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+
+    list-style: none;
+}
+
+
+/* =====================================================
+   STEP
+===================================================== */
+
+.checkout-step {
+    flex: 0 1 auto;
+
+    display: flex;
+    align-items: center;
+
+    gap: 10px;
+
+    min-width: 110px;
+}
+
+
+/* =====================================================
+   NUMBER / ICON
+===================================================== */
+
+.checkout-step-number {
+    flex: 0 0 42px;
+
+    width: 42px;
+    height: 42px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 2px solid #cbd5e1;
+    border-radius: 50%;
+
+    background: #ffffff;
+
+    color: #94a3b8;
+
+    font-size: 16px;
+
+    transition:
+        all 0.25s ease;
+}
+
+
+/* ACTIVE */
+
+.checkout-step.active
+.checkout-step-number {
+    border-color: #111827;
+
+    background: #111827;
+
+    color: #ffffff;
+
+    box-shadow:
+        0 5px 15px rgba(17, 24, 39, 0.18);
+}
+
+
+/* COMPLETED */
+
+.checkout-step.completed
+.checkout-step-number {
+    border-color: #059669;
+
+    background: #059669;
+
+    color: #ffffff;
+}
+
+
+/* =====================================================
+   CONTENT
+===================================================== */
+
+.checkout-step-content {
+    display: flex;
+    flex-direction: column;
+
+    gap: 2px;
+}
+
+
+.checkout-step-number-label {
+    color: #94a3b8;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+}
+
+
+.checkout-step-title {
+    color: #64748b;
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+
+.checkout-step.active
+.checkout-step-title {
+    color: #111827;
+}
+
+
+.checkout-step.completed
+.checkout-step-title {
+    color: #059669;
+}
+
+
+/* =====================================================
+   CONNECTOR
+===================================================== */
+
+.checkout-step-line {
+    flex: 1;
+
+    min-width: 30px;
+
+    height: 2px;
+
+    margin: 0 12px;
+
+    background: #e2e8f0;
+}
+
+
+.checkout-step-line span {
+    display: block;
+
+    width: 0;
+    height: 100%;
+
+    background: #059669;
+
+    transition: width 0.35s ease;
+}
+
+
+.checkout-step-line.completed span {
+    width: 100%;
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 760px) {
+
+    .checkout-steps-wrapper {
+        padding: 16px 12px;
+
+        overflow-x: auto;
+    }
+
+    .checkout-steps {
+        min-width: 650px;
+    }
+
+}
+
+
+@media (max-width: 480px) {
+
+    .checkout-steps-wrapper {
+        border-radius: 12px;
+    }
+
+    .checkout-step {
+        min-width: 105px;
+    }
+
+    .checkout-step-number {
+        width: 36px;
+        height: 36px;
+
+        flex-basis: 36px;
+
+        font-size: 14px;
+    }
+
+    .checkout-step-title {
+        font-size: 12px;
+    }
+
+}

@@ -1,0 +1,567 @@
+/* =========================================================
+   SJR CROWNIA — SHARED THEME TOKENS
+   (safe to repeat across files; identical values)
+========================================================= */
+:root{
+  --navy:#071d49;
+  --navy-deep:#07152f;
+  --navy-soft:#123a7a;
+  --navy-pale:#eef1f8;
+  --gold:#d4af37;
+  --gold-deep:#8c6818;
+  --gold-soft:#e3c766;
+  --gold-pale:#faf3df;
+  --cream:#f8f6ef;
+  --surface-alt:#fbfaf5;
+  --text:#17233c;
+  --text-soft:#3d4a63;
+  --muted:#666666;
+  --muted-light:#8b93a3;
+  --border:#e6e2d6;
+  --white:#ffffff;
+  --shadow:0 12px 30px rgba(7,21,47,.12);
+  --shadow-lg:0 20px 48px rgba(7,21,47,.16);
+  --shadow-gold:0 10px 26px rgba(140,104,24,.18);
+
+  --success:#2f6f4f;
+  --success-deep:#1f4d36;
+  --success-bg:#eef6f0;
+  --success-border:#cfe4d6;
+
+  --danger:#8c2f2f;
+  --danger-deep:#651f1f;
+  --danger-bg:#fbeeee;
+  --danger-border:#e8c9c9;
+
+  --warning:#97671b;
+  --warning-deep:#6e4b10;
+  --warning-bg:#fdf6e6;
+  --warning-border:#eddcae;
+
+  --ease-out: cubic-bezier(.16,.8,.24,1);
+}
+
+@keyframes crownia-fade-up{
+  from{ opacity:0; transform:translateY(16px); }
+  to{ opacity:1; transform:translateY(0); }
+}
+@keyframes crownia-fade-in{
+  from{ opacity:0; }
+  to{ opacity:1; }
+}
+@keyframes crownia-pop{
+  0%{ opacity:0; transform:scale(.94); }
+  100%{ opacity:1; transform:scale(1); }
+}
+@keyframes crownia-pulse-gold{
+  0%,100%{ box-shadow:0 0 0 0 rgba(212,175,55,.45); }
+  50%{ box-shadow:0 0 0 9px rgba(212,175,55,0); }
+}
+@keyframes crownia-spin{
+  to{ transform:rotate(360deg); }
+}
+
+/* =========================================================
+   ORDER SUCCESS PAGE
+========================================================= */
+
+.order-success-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--cream);
+    padding: 50px 20px 70px;
+}
+
+.order-success-container {
+    width: min(720px, 100%);
+    margin: 0 auto;
+}
+
+/* =========================================================
+   CARD
+========================================================= */
+
+.order-success-card {
+    position: relative;
+    overflow: hidden;
+
+    padding: 50px 42px 40px;
+
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+
+    box-shadow: var(--shadow-lg);
+
+    text-align: center;
+
+    animation: crownia-fade-up .55s var(--ease-out) both;
+}
+
+.order-success-card::before {
+    content: "";
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+
+    height: 6px;
+
+    background: linear-gradient(90deg, var(--navy), var(--gold), var(--navy));
+}
+
+/* =========================================================
+   ICON
+========================================================= */
+
+.order-success-icon-wrapper {
+    position: relative;
+
+    width: 96px;
+    height: 96px;
+
+    margin: 0 auto 26px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.order-success-icon-ring {
+    position: absolute;
+    inset: 0;
+
+    border-radius: 50%;
+
+    border: 2px solid var(--gold-soft);
+
+    animation: crownia-pulse-gold 2.2s ease-in-out infinite;
+}
+
+.order-success-icon {
+    position: relative;
+    z-index: 1;
+
+    width: 76px;
+    height: 76px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: linear-gradient(145deg, var(--navy), var(--navy-deep));
+    color: var(--gold);
+
+    font-size: 32px;
+
+    box-shadow: var(--shadow);
+
+    animation: crownia-pop .5s var(--ease-out) .1s both;
+}
+
+/* =========================================================
+   HEADER TEXT
+========================================================= */
+
+.order-success-label {
+    display: inline-block;
+
+    margin-bottom: 12px;
+
+    color: var(--gold-deep);
+
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+
+    animation: crownia-fade-in .6s ease .15s both;
+}
+
+.order-success-card h1 {
+    margin: 0 0 12px;
+
+    color: var(--navy);
+
+    font-size: clamp(26px, 4vw, 34px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.3px;
+
+    animation: crownia-fade-up .5s var(--ease-out) .1s both;
+}
+
+.order-success-card > p {
+    max-width: 480px;
+
+    margin: 0 auto;
+
+    color: var(--muted);
+
+    font-size: 15px;
+    line-height: 1.65;
+
+    animation: crownia-fade-up .5s var(--ease-out) .15s both;
+}
+
+/* =========================================================
+   ORDER REFERENCE STRIP
+========================================================= */
+
+.order-success-reference {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+
+    margin: 30px 0;
+    padding: 18px 22px;
+
+    border: 1px solid var(--border);
+    border-radius: 16px;
+
+    background: var(--surface-alt);
+
+    animation: crownia-fade-up .5s var(--ease-out) .2s both;
+}
+
+.order-success-reference-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.order-success-reference-item span {
+    color: var(--muted-light);
+
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.order-success-reference-item strong {
+    color: var(--navy);
+
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.order-success-reference-divider {
+    width: 1px;
+    height: 34px;
+
+    background: var(--border);
+}
+
+/* =========================================================
+   STEPS
+========================================================= */
+
+.order-success-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+
+    margin-bottom: 34px;
+
+    text-align: left;
+}
+
+.order-success-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 16px;
+
+    border: 1px solid var(--border);
+    border-radius: 14px;
+
+    background: var(--white);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        border-color 0.2s ease;
+
+    animation: crownia-fade-up .5s var(--ease-out) both;
+}
+
+.order-success-step:nth-child(1) { animation-delay: .22s; }
+.order-success-step:nth-child(2) { animation-delay: .28s; }
+.order-success-step:nth-child(3) { animation-delay: .34s; }
+
+.order-success-step:hover {
+    transform: translateY(-2px);
+    border-color: var(--gold-soft);
+    box-shadow: var(--shadow);
+}
+
+.order-success-step-icon {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+
+    background: var(--navy-pale);
+    color: var(--navy);
+
+    font-size: 15px;
+}
+
+.order-success-step-content strong {
+    display: block;
+
+    margin-bottom: 3px;
+
+    color: var(--text);
+
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.order-success-step-content span {
+    display: block;
+
+    color: var(--muted);
+
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+
+.order-success-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+
+    animation: crownia-fade-up .5s var(--ease-out) .38s both;
+}
+
+.order-success-primary-button,
+.order-success-secondary-button {
+    min-height: 50px;
+    min-width: 190px;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    padding: 0 24px;
+
+    border-radius: 13px;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+    text-decoration: none;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+.order-success-primary-button {
+    border: 1px solid var(--navy);
+    background: var(--navy);
+    color: var(--white);
+}
+
+.order-success-primary-button:hover {
+    background: var(--navy-deep);
+    border-color: var(--navy-deep);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+}
+
+.order-success-secondary-button {
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--text-soft);
+}
+
+.order-success-secondary-button:hover {
+    border-color: var(--gold);
+    color: var(--gold-deep);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-gold);
+}
+
+.order-success-primary-button:active,
+.order-success-secondary-button:active {
+    transform: translateY(0);
+}
+
+/* =========================================================
+   EMAIL NOTE
+========================================================= */
+
+.order-success-email-note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    margin-top: 24px;
+
+    color: var(--muted-light);
+
+    font-size: 12px;
+}
+
+.order-success-email-note strong {
+    color: var(--text-soft);
+    font-weight: 700;
+}
+
+/* =========================================================
+   FOCUS
+========================================================= */
+
+.order-success-page a:focus-visible,
+.order-success-page button:focus-visible {
+    outline: 3px solid rgba(212, 175, 55, 0.35);
+    outline-offset: 2px;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 720px) {
+
+    .order-success-card {
+        padding: 42px 28px 34px;
+        border-radius: 20px;
+    }
+
+    .order-success-steps {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+    .order-success-page {
+        padding: 34px 14px 50px;
+    }
+
+    .order-success-card {
+        padding: 34px 20px 28px;
+        border-radius: 18px;
+    }
+
+    .order-success-icon-wrapper {
+        width: 80px;
+        height: 80px;
+        margin-bottom: 20px;
+    }
+
+    .order-success-icon {
+        width: 64px;
+        height: 64px;
+        font-size: 27px;
+    }
+
+    .order-success-card h1 {
+        font-size: 24px;
+    }
+
+    .order-success-card > p {
+        font-size: 13px;
+    }
+
+    .order-success-reference {
+        gap: 16px;
+        padding: 15px;
+    }
+
+    .order-success-reference-divider {
+        height: 28px;
+    }
+
+    .order-success-primary-button,
+    .order-success-secondary-button {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .order-success-actions {
+        flex-direction: column;
+        width: 100%;
+    }
+}
+
+/* =========================================================
+   VERY SMALL DEVICES
+========================================================= */
+
+@media (max-width: 360px) {
+
+    .order-success-card {
+        padding: 28px 16px 24px;
+    }
+
+    .order-success-reference {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .order-success-reference-divider {
+        width: 100%;
+        height: 1px;
+    }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .order-success-card,
+    .order-success-icon-ring,
+    .order-success-icon,
+    .order-success-label,
+    .order-success-card h1,
+    .order-success-card > p,
+    .order-success-reference,
+    .order-success-step,
+    .order-success-actions {
+        animation: none !important;
+    }
+
+    .order-success-step,
+    .order-success-primary-button,
+    .order-success-secondary-button {
+        transition: none !important;
+    }
+}

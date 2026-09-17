@@ -1,0 +1,42 @@
+export const topSellers = [
+  {
+    id: "seller-001",
+    name: "Fresh Dairy Store",
+    category: "Food & Grocery",
+    logo: "https://placehold.co/200x200/FFE4B5/333?text=Fresh+Dairy",   // sample logo
+    rating: 4.9,
+    reviews: 1250,
+    productCount: 85,
+    verified: true,
+  },
+  {
+    id: "seller-002",
+    name: "Tech World",
+    category: "Mobile & Electronics",
+    logo: "https://placehold.co/200x200/B0C4DE/333?text=Tech+World",
+    rating: 4.8,
+    reviews: 980,
+    productCount: 120,
+    verified: true,
+  },
+  {
+    id: "seller-003",
+    name: "Fashion Point",
+    category: "Fashion",
+    logo: "https://placehold.co/200x200/FFB6C1/333?text=Fashion+Point",
+    rating: 4.7,
+    reviews: 760,
+    productCount: 210,
+    verified: true,
+  },
+  {
+    id: "seller-004",
+    name: "Home Comfort",
+    category: "Home & Furniture",
+    logo: "https://placehold.co/200x200/D2B48C/FFF?text=Home+Comfort",
+    rating: 4.6,
+    reviews: 540,
+    productCount: 95,
+    verified: true,
+  },
+];

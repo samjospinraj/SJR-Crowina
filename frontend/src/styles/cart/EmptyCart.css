@@ -1,0 +1,155 @@
+/* ============================================================
+   SJR CROWNIA — EMPTY CART
+============================================================ */
+
+.empty-cart {
+    width: 100%;
+    min-height: 420px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    box-sizing: border-box;
+
+    padding: 50px 20px;
+
+    background: #ffffff;
+
+    border: 1px solid var(--border);
+    border-radius: 16px;
+
+    text-align: center;
+}
+
+
+/* ============================================================
+   ICON
+============================================================ */
+
+.empty-cart-icon {
+    width: 90px;
+    height: 90px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 22px;
+
+    border-radius: 50%;
+
+    background: rgba(212, 175, 55, 0.12);
+
+    font-size: 42px;
+}
+
+
+/* ============================================================
+   TITLE
+============================================================ */
+
+.empty-cart h1 {
+    margin: 0 0 10px;
+
+    color: var(--navy);
+
+    font-size: 28px;
+
+    font-weight: 800;
+}
+
+
+/* ============================================================
+   DESCRIPTION
+============================================================ */
+
+.empty-cart p {
+    max-width: 420px;
+
+    margin: 0 0 24px;
+
+    color: var(--muted);
+
+    font-size: 14px;
+
+    line-height: 1.6;
+}
+
+
+/* ============================================================
+   BUTTON
+============================================================ */
+
+.empty-cart-button {
+    min-height: 46px;
+
+    display: inline-flex;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 24px;
+
+    border-radius: 8px;
+
+    background: var(--navy);
+
+    color: #ffffff;
+
+    text-decoration: none;
+
+    font-size: 14px;
+
+    font-weight: 800;
+
+    transition:
+        background 0.2s ease,
+        transform 0.2s ease;
+}
+
+.empty-cart-button:hover {
+    background: var(--navy-deep);
+
+    transform: translateY(-2px);
+}
+
+
+/* ============================================================
+   MOBILE
+============================================================ */
+
+@media (max-width: 600px) {
+
+    .empty-cart {
+        min-height: 350px;
+
+        padding: 40px 16px;
+
+        border-radius: 12px;
+    }
+
+    .empty-cart-icon {
+        width: 75px;
+        height: 75px;
+
+        font-size: 34px;
+    }
+
+    .empty-cart h1 {
+        font-size: 23px;
+    }
+
+    .empty-cart p {
+        font-size: 13px;
+    }
+
+    .empty-cart-button {
+        min-height: 42px;
+
+        padding: 0 20px;
+
+        font-size: 13px;
+    }
+}

@@ -1,0 +1,2055 @@
+/* =====================================================
+   SJR CROWNIA - REGISTER PAGE
+===================================================== */
+
+.register-page {
+  min-height: 100vh;
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 40px 20px;
+
+  box-sizing: border-box;
+
+  background:
+    radial-gradient(
+      circle at 10% 20%,
+      rgba(79, 70, 229, 0.08),
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 90% 80%,
+      rgba(124, 58, 237, 0.08),
+      transparent 30%
+    ),
+    #f5f7fb;
+
+  overflow-y: auto;
+
+  animation: pageFadeIn 0.5s ease-out forwards;
+}
+
+.dark-mode .register-page {
+  background:
+    radial-gradient(
+      circle at 10% 20%,
+      rgba(102, 126, 234, 0.05), /* Darker blue/purple */
+      transparent 30%
+    ),
+    radial-gradient(
+      circle at 90% 80%,
+      rgba(159, 122, 234, 0.05), /* Darker purple */
+      transparent 30%
+    ), #1e2733; /* Dark charcoal background */
+}
+
+
+/* =====================================================
+   REGISTER CONTAINER
+===================================================== */
+
+.register-container {
+  width: 100%;
+  max-width: 1080px;
+
+  min-height: 720px;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  background: #ffffff;
+
+  border-radius: 24px;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 30px 80px rgba(15, 23, 42, 0.12),
+    0 8px 25px rgba(15, 23, 42, 0.06);
+
+  animation:
+    registerContainerIn
+    0.8s
+    ease
+    both;
+}
+
+.dark-mode .register-container {
+  background: #2a3440; /* Dark slate background */
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.25),
+    0 8px 25px rgba(0, 0, 0, 0.15);
+
+  border: 1px solid rgba(255, 255, 255, 0.08); /* Subtle border */
+}
+
+
+@keyframes registerContainerIn {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(35px)
+      scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* =====================================================
+   LEFT BRAND
+===================================================== */
+
+.register-brand {
+  min-height: 720px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  padding: 60px;
+
+  position: relative;
+
+  overflow: hidden;
+
+  box-sizing: border-box;
+
+  background:
+    linear-gradient(
+      135deg,
+      #f8f9ff 0%,
+      #eef1ff 50%,
+      #f7f3ff 100%
+    );
+}
+
+.dark-mode .register-brand {
+  background:
+    linear-gradient(
+      135deg,
+      #2a3440 0%, /* Darker gradient start */
+      #374250 50%, /* Darker gradient mid */
+      #303a47 100% /* Darker gradient end */
+    );
+}
+
+
+/* =====================================================
+   DECORATIVE CIRCLES
+===================================================== */
+
+.register-brand::before {
+  content: "";
+
+  position: absolute;
+
+  width: 360px;
+  height: 360px;
+
+  border-radius: 50%;
+
+  top: -170px;
+  left: -150px;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(79, 70, 229, 0.12),
+      rgba(79, 70, 229, 0.02),
+      transparent 70%
+    );
+
+  animation:
+    registerCircleOne
+    8s
+    ease-in-out
+    infinite;
+
+  pointer-events: none;
+}
+
+.dark-mode .register-brand::before {
+  background:
+    radial-gradient(
+      circle,
+      rgba(102, 126, 234, 0.1), /* Darker blue/purple circle */
+      rgba(102, 126, 234, 0.03), /* Very light blue/purple circle */
+      transparent 70%
+    );
+}
+
+
+.register-brand::after {
+  content: "";
+
+  position: absolute;
+
+  width: 320px;
+  height: 320px;
+
+  border-radius: 50%;
+
+  right: -150px;
+  bottom: -150px;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(124, 58, 237, 0.12),
+      rgba(124, 58, 237, 0.02),
+      transparent 70%
+    );
+
+  animation:
+    registerCircleTwo
+    9s
+    ease-in-out
+    infinite;
+
+  pointer-events: none;
+}
+
+.dark-mode .register-brand::after {
+  background:
+    radial-gradient(
+      circle,
+      rgba(159, 122, 234, 0.1), /* Darker purple circle */
+      rgba(159, 122, 234, 0.03), /* Very light purple circle */
+      transparent 70%
+    );
+}
+
+
+@keyframes registerCircleOne {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(25px, 20px);
+  }
+}
+
+
+@keyframes registerCircleTwo {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(-25px, -20px);
+  }
+}
+
+
+/* =====================================================
+   BACKGROUND ICONS
+===================================================== */
+
+.register-background-icons {
+  position: absolute;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  pointer-events: none;
+
+  z-index: 1;
+}
+
+
+.register-background-icons i {
+  position: absolute;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: rgba(79, 70, 229, 0.10);
+
+  line-height: 1;
+
+  animation:
+    registerIconFloat
+    6s
+    ease-in-out
+    infinite;
+
+  pointer-events: none;
+}
+
+.dark-mode .register-background-icons i {
+  color: rgba(102, 126, 234, 0.1); /* Dark mode icon color */
+}
+
+
+/* =====================================================
+   ICON POSITIONS
+===================================================== */
+
+.register-icon-cart {
+  top: 8%;
+  left: 8%;
+
+  font-size: 52px !important;
+
+  animation-delay: 0s !important;
+}
+
+
+.register-icon-bag {
+  top: 13%;
+  right: 10%;
+
+  font-size: 58px !important;
+
+  animation-delay: 1s !important;
+}
+
+
+.register-icon-gift {
+  top: 7%;
+  left: 42%;
+
+  font-size: 38px !important;
+
+  animation-delay: 2s !important;
+}
+
+
+.register-icon-heart {
+  bottom: 14%;
+  left: 18%;
+
+  font-size: 40px !important;
+
+  animation-delay: 1.5s !important;
+}
+
+
+.register-icon-star {
+  top: 36%;
+  right: 28%;
+
+  font-size: 35px !important;
+
+  animation-delay: 2.5s !important;
+}
+
+
+.register-icon-box {
+  bottom: 8%;
+  right: 27%;
+
+  font-size: 48px !important;
+
+  animation-delay: 3.5s !important;
+}
+
+
+/* =====================================================
+   ICON ANIMATION
+===================================================== */
+
+@keyframes registerIconFloat {
+  0% {
+    opacity: 0.18;
+
+    transform:
+      translateY(0)
+      rotate(0deg)
+      scale(1);
+  }
+
+  25% {
+    opacity: 0.35;
+
+    transform:
+      translateY(-14px)
+      rotate(5deg)
+      scale(1.05);
+  }
+
+  50% {
+    opacity: 0.22;
+
+    transform:
+      translateY(0)
+      rotate(-3deg)
+      scale(1);
+  }
+
+  75% {
+    opacity: 0.35;
+
+    transform:
+      translateY(14px)
+      rotate(4deg)
+      scale(1.05);
+  }
+
+  100% {
+    opacity: 0.18;
+
+    transform:
+      translateY(0)
+      rotate(0deg)
+      scale(1);
+  }
+}
+
+
+/* =====================================================
+   LOGO
+===================================================== */
+
+.register-logo {
+  width: fit-content;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 16px;
+
+  margin-bottom: 55px;
+
+  color: #111827;
+
+  text-decoration: none;
+
+  font-size: 25px;
+
+  font-weight: 800;
+
+  letter-spacing: -0.4px;
+
+  position: relative;
+
+  z-index: 5;
+
+  animation:
+    registerLogoEntrance
+    0.8s
+    ease
+    0.1s
+    both;
+}
+
+.dark-mode .register-logo {
+  color: #e2e8f0; /* Light text for dark mode */
+}
+
+
+@keyframes registerLogoEntrance {
+  from {
+    opacity: 0;
+
+    transform:
+      translateX(-35px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateX(0);
+  }
+}
+
+
+/* =====================================================
+   LOGO IMAGE
+===================================================== */
+
+.register-logo img {
+  width: 100px;
+  height: 100px;
+
+  object-fit: contain;
+
+  display: block;
+
+  animation:
+    registerLogoFloat 3s ease-in-out infinite,
+    registerLogoGlow 2.5s ease-in-out infinite;
+
+  transition:
+    transform 0.35s ease;
+}
+
+
+.register-logo:hover img {
+  transform:
+    scale(1.1)
+    rotate(-5deg);
+}
+
+.dark-mode .register-logo img {
+  animation:
+    registerLogoFloat 3s ease-in-out infinite,
+    registerLogoGlowDark 2.5s ease-in-out infinite; /* Use dark mode glow */
+}
+
+/* Define dark mode glow animation */
+@keyframes registerLogoGlowDark {
+  0%, 100% { filter: drop-shadow(0 5px 10px rgba(102, 126, 234, 0.1)); }
+  50% { filter: drop-shadow(0 12px 25px rgba(102, 126, 234, 0.2)); }
+}
+
+
+
+@keyframes registerLogoFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-9px);
+  }
+}
+
+
+@keyframes registerLogoGlow {
+  0%,
+  100% {
+    filter:
+      drop-shadow(
+        0 5px 10px
+        rgba(79, 70, 229, 0.12)
+      );
+  }
+
+  50% {
+    filter:
+      drop-shadow(
+        0 12px 25px
+        rgba(79, 70, 229, 0.28)
+      );
+  }
+}
+
+
+/* =====================================================
+   BRAND TITLE
+===================================================== */
+
+.register-brand h1 {
+  margin: 0 0 18px;
+
+  max-width: 450px;
+
+  font-size: 44px;
+
+  line-height: 1.12;
+
+  letter-spacing: -1.2px;
+
+  color: #111827;
+
+  position: relative;
+
+  z-index: 5;
+
+  animation:
+    registerTextEntrance
+    0.8s
+    ease
+    0.25s
+    both;
+}
+
+.dark-mode .register-brand h1 {
+  color: #e2e8f0; /* Light text for dark mode */
+}
+
+
+.register-brand p {
+  max-width: 430px;
+
+  margin: 0;
+
+  font-size: 17px;
+
+  line-height: 1.75;
+
+  color: #6b7280;
+
+  position: relative;
+
+  z-index: 5;
+
+  animation:
+    registerTextEntrance
+    0.8s
+    ease
+    0.4s
+    both;
+}
+
+.dark-mode .register-brand p {
+  color: #a0aec0; /* Lighter gray text for dark mode */
+}
+
+
+@keyframes registerTextEntrance {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0);
+  }
+}
+
+
+/* =====================================================
+   REGISTER CARD
+===================================================== */
+
+.register-card {
+  display: flex;
+
+  flex-direction: column;
+  justify-content: center;
+
+  padding: 55px 65px;
+
+  background: #ffffff;
+
+  box-sizing: border-box;
+
+  animation:
+    registerCardEntrance
+    0.8s
+    ease
+    0.15s
+    both;
+}
+
+.dark-mode .register-card {
+  background: #2a3440; /* Dark slate background */
+}
+
+
+@keyframes registerCardEntrance {
+  from {
+    opacity: 0;
+
+    transform:
+      translateX(35px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateX(0);
+  }
+}
+
+
+/* =====================================================
+   REGISTER HEADER
+===================================================== */
+
+.register-header {
+  margin-bottom: 25px;
+}
+
+
+.register-header h2 {
+  margin: 0 0 8px;
+
+  color: #111827;
+
+  font-size: 34px;
+
+  line-height: 1.2;
+
+  font-weight: 800;
+
+  letter-spacing: -0.5px;
+}
+
+.dark-mode .register-header h2 {
+  color: #e2e8f0; /* Light text for dark mode */
+}
+
+
+.register-header p {
+  margin: 0;
+
+  color: #6b7280;
+
+  font-size: 15px;
+
+  line-height: 1.6;
+}
+
+.dark-mode .register-header p {
+  color: #a0aec0; /* Lighter gray text for dark mode */
+}
+
+
+/* =====================================================
+   ERROR
+===================================================== */
+
+.register-error {
+  display: flex;
+
+  align-items: center;
+
+  gap: 9px;
+
+  padding: 12px 14px;
+
+  margin-bottom: 18px;
+
+  border:
+    1px solid
+    rgba(220, 38, 38, 0.12);
+
+  border-radius: 9px;
+
+  background: #fff1f2;
+
+  color: #dc2626;
+
+  font-size: 14px;
+
+  line-height: 1.4;
+
+  animation:
+    registerErrorShake
+    0.35s
+    ease;
+}
+
+.dark-mode .register-error {
+  border:
+    1px solid
+    rgba(139, 0, 0, 0.3); /* Darker red border */
+  background: #3a101a; /* Dark red background */
+  color: #fca5a5; /* Light red text */
+}
+
+
+.register-error .bi {
+  font-size: 17px;
+}
+
+
+@keyframes registerErrorShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-5px);
+  }
+
+  50% {
+    transform: translateX(5px);
+  }
+
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+
+/* =====================================================
+   FORM GROUP
+===================================================== */
+
+.register-form-group {
+  margin-bottom: 17px;
+}
+
+
+.register-form-group > label {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: #374151;
+
+  font-size: 14px;
+
+  font-weight: 650;
+}
+
+.dark-mode .register-form-group > label {
+  color: #e2e8f0; /* Light text for dark mode */
+}
+
+
+/* =====================================================
+   NORMAL INPUT WRAPPER
+===================================================== */
+
+.register-input-wrapper {
+  width: 100%;
+  height: 48px;
+
+  display: flex;
+  align-items: center;
+
+  border:
+    1px solid
+    #d1d5db;
+
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  overflow: hidden;
+
+  box-sizing: border-box;
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease,
+    background 0.25s ease;
+}
+
+.dark-mode .register-input-wrapper {
+  background: #2a3440; /* Dark input background */
+  border-color: #4a5568; /* Darker gray border */
+}
+
+
+.register-input-wrapper > i {
+  width: 45px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  color: #9ca3af;
+
+  font-size: 17px;
+
+  transition:
+    color 0.25s ease;
+}
+
+.dark-mode .register-input-wrapper > i {
+  color: #a0aec0; /* Lighter icon color */
+}
+
+
+.register-input-wrapper input {
+  flex: 1;
+
+  width: 100%;
+  height: 100%;
+
+  padding:
+    0 14px 0 0;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  color: #e2e8f0; /* Light text for dark mode */
+
+  font-family: inherit;
+
+  font-size: 15px;
+
+  box-sizing: border-box;
+}
+
+.dark-mode .register-input-wrapper input {
+  color: #e2e8f0; /* Light text for dark mode */
+}
+
+.dark-mode .register-input-wrapper input:-webkit-autofill {
+  -webkit-text-fill-color: #e2e8f0 !important;
+}
+
+
+.register-input-wrapper input::placeholder {
+  color: #9ca3af;
+}
+
+.dark-mode .register-input-wrapper input::placeholder {
+  color: #a0aec0; /* Lighter placeholder color */
+}
+
+
+.register-input-wrapper:hover {
+  border-color: #a5a9b4;
+}
+
+.dark-mode .register-input-wrapper:hover {
+  border-color: #4a5568; /* Darker hover border */
+}
+
+
+.register-input-wrapper:focus-within {
+  border-color: #4f46e5;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 0 0 4px
+    rgba(79, 70, 229, 0.10);
+
+  transform:
+    translateY(-1px);
+}
+
+.dark-mode .register-input-wrapper:focus-within {
+  border-color: #5a72e0; /* Dark mode accent blue */
+  background: #2a3440; /* Keep dark input background */
+  box-shadow:
+    0 0 0 4px
+    rgba(102, 126, 234, 0.15); /* Dark mode focus shadow */
+}
+
+
+.register-input-wrapper:focus-within > i {
+  color: #4f46e5;
+}
+
+.dark-mode .register-input-wrapper:focus-within > i {
+  color: #5a72e0; /* Dark mode accent blue */
+}
+
+
+/* =====================================================
+   PASSWORD WRAPPER
+===================================================== */
+
+.register-password-wrapper {
+  position: relative;
+
+  width: 100%;
+  height: 48px;
+
+  display: flex;
+  align-items: center;
+
+  border:
+    1px solid
+    #d1d5db;
+
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  overflow: hidden;
+
+  box-sizing: border-box;
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.dark-mode .register-password-wrapper {
+  background: #2a3440; /* Dark input background */
+  border-color: #4a5568; /* Darker gray border */
+}
+
+
+.register-password-icon {
+  width: 45px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  color: #9ca3af;
+
+  font-size: 17px;
+
+  transition:
+    color 0.25s ease;
+}
+
+.dark-mode .register-password-icon {
+  color: #a0aec0; /* Lighter icon color */
+}
+
+
+.register-password-wrapper input {
+  flex: 1;
+
+  width: 100%;
+  height: 100%;
+
+  padding:
+    0 50px 0 0;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  color: #e2e8f0; /* Light text for dark mode */
+
+  font-family: inherit;
+
+  font-size: 15px;
+
+  box-sizing: border-box;
+}
+
+.dark-mode .register-password-wrapper input {
+  color: #e2e8f0; /* Light text for dark mode */
+}
+
+.dark-mode .register-password-wrapper input:-webkit-autofill {
+  -webkit-text-fill-color: #e2e8f0 !important;
+}
+
+
+.register-password-wrapper input::placeholder {
+  color: #9ca3af;
+}
+
+.dark-mode .register-password-wrapper input::placeholder {
+  color: #a0aec0; /* Lighter placeholder color */
+}
+
+
+.register-password-wrapper:hover {
+  border-color: #a5a9b4;
+}
+
+.dark-mode .register-password-wrapper:hover {
+  border-color: #4a5568; /* Darker hover border */
+}
+
+
+.register-password-wrapper:focus-within {
+  border-color: #4f46e5;
+
+  box-shadow:
+    0 0 0 4px
+    rgba(79, 70, 229, 0.10);
+
+  transform:
+    translateY(-1px);
+}
+
+.dark-mode .register-password-wrapper:focus-within {
+  border-color: #5a72e0; /* Dark mode accent blue */
+  box-shadow:
+    0 0 0 4px
+    rgba(102, 126, 234, 0.15); /* Dark mode focus shadow */
+}
+
+
+
+.register-password-wrapper:focus-within
+.register-password-icon {
+  color: #4f46e5;
+}
+
+.dark-mode .register-password-wrapper:focus-within .register-password-icon {
+  color: #5a72e0; /* Dark mode accent blue */
+}
+
+.dark-mode .register-password-wrapper:focus-within .register-password-icon {
+  color: #5a72e0; /* Dark mode accent blue */
+}
+
+
+/* =====================================================
+   PASSWORD TOGGLE
+===================================================== */
+
+.register-password-toggle {
+  position: absolute;
+
+  right: 7px;
+  top: 50%;
+
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transform:
+    translateY(-50%);
+
+  border: none;
+
+  border-radius: 50%;
+
+  background: transparent;
+
+  color: #6b7280;
+
+  cursor: pointer;
+
+  font-size: 18px;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.dark-mode .register-password-toggle {
+  color: #a0aec0; /* Lighter gray text */
+}
+
+
+.register-password-toggle:hover {
+  background: #f3f4f6;
+
+  color: #4f46e5;
+
+  transform:
+    translateY(-50%)
+    scale(1.08);
+}
+
+.dark-mode .register-password-toggle:hover {
+  background: #3a455a; /* Darker hover background */
+  color: #667eea; /* Dark mode accent blue */
+}
+
+
+.register-password-toggle:active {
+  transform:
+    translateY(-50%)
+    scale(0.95);
+}
+
+
+/* =====================================================
+   INPUT ERROR
+===================================================== */
+
+.register-input-wrapper.input-error,
+.register-password-wrapper.input-error {
+  border-color: #dc2626;
+}
+
+.dark-mode .register-input-wrapper.input-error,
+.dark-mode .register-password-wrapper.input-error {
+  border-color: #fca5a5; /* Lighter red for visibility */
+}
+
+
+.register-input-wrapper.input-error > i,
+.register-password-wrapper.input-error
+.register-password-icon {
+  color: #dc2626;
+}
+
+.dark-mode .register-input-wrapper.input-error > i,
+.dark-mode .register-password-wrapper.input-error .register-password-icon {
+  color: #fca5a5; /* Lighter red for visibility */
+}
+
+.register-input-wrapper.input-error:focus-within,
+.register-password-wrapper.input-error:focus-within {
+  border-color: #dc2626;
+
+  box-shadow:
+    0 0 0 4px
+    rgba(220, 38, 38, 0.10);
+}
+
+.dark-mode .register-input-wrapper.input-error:focus-within,
+.dark-mode .register-password-wrapper.input-error:focus-within {
+  border-color: #fca5a5; /* Lighter red for visibility */
+  box-shadow:
+    0 0 0 4px
+    rgba(252, 165, 165, 0.25); /* Light red focus shadow */
+}
+
+
+/* =====================================================
+   FIELD ERROR
+===================================================== */
+
+.register-field-error {
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  margin-top: 5px;
+
+  color: #dc2626;
+
+  font-size: 12px;
+
+  line-height: 1.4;
+
+  animation:
+    registerFieldError
+    0.25s
+    ease;
+}
+
+.dark-mode .register-field-error {
+  color: #e08080; /* Light red text */
+}
+
+
+.register-field-error i {
+  font-size: 13px;
+}
+
+
+@keyframes registerFieldError {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(-3px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0);
+  }
+}
+
+
+/* =====================================================
+   SECURITY / TERMS MESSAGE
+===================================================== */
+
+.register-terms {
+  display: flex;
+
+  align-items: flex-start;
+
+  gap: 8px;
+
+  margin-top: 2px;
+  margin-bottom: 18px;
+
+  padding: 10px 12px;
+
+  border:
+    1px solid
+    rgba(79, 70, 229, 0.10);
+
+  border-radius: 8px;
+
+  background:
+    rgba(79, 70, 229, 0.045);
+
+  color: #6b7280;
+
+  font-size: 12px;
+
+  line-height: 1.5;
+}
+
+.dark-mode .register-terms {
+  border:
+    1px solid
+    rgba(102, 126, 234, 0.1); /* Darker blue/purple border */
+  background:
+    rgba(102, 126, 234, 0.07); /* Darker blue/purple background */
+  color: #a0aec0; /* Lighter gray text */
+}
+
+
+.register-terms > i {
+  color: #4f46e5;
+
+  font-size: 15px;
+
+  flex-shrink: 0;
+
+  margin-top: 1px;
+}
+
+.dark-mode .register-terms > i {
+  color: #667eea; /* Dark mode accent blue */
+}
+
+
+/* =====================================================
+   REGISTER BUTTON
+===================================================== */
+
+.register-submit {
+  width: 100%;
+
+  height: 52px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  margin-top: 3px;
+
+  border: none;
+
+  border-radius: 9px;
+
+  background:
+    linear-gradient(
+      135deg,
+      #4f46e5,
+      #6366f1
+    );
+
+  color: #ffffff;
+
+  font-family: inherit;
+
+  font-size: 16px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 6px 15px
+    rgba(79, 70, 229, 0.20);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+.dark-mode .register-submit {
+  background:
+    linear-gradient(
+      135deg,
+      #5a72e0, /* Dark mode accent blue */
+      #8a6ed0 /* Dark mode accent purple */
+    );
+}
+
+
+.register-submit:hover {
+  transform:
+    translateY(-2px);
+
+  box-shadow:
+    0 10px 24px
+    rgba(79, 70, 229, 0.30);
+
+  filter:
+    brightness(1.04);
+}
+
+
+.register-submit:active {
+  transform:
+    translateY(0);
+
+  box-shadow:
+    0 5px 12px
+    rgba(79, 70, 229, 0.20);
+}
+
+
+.register-submit .bi {
+  font-size: 18px;
+
+  transition:
+    transform 0.25s ease;
+}
+
+
+.register-submit:hover .bi {
+  transform:
+    translateX(3px);
+}
+
+
+/* =====================================================
+   DISABLED BUTTON
+===================================================== */
+
+.register-submit:disabled {
+  opacity: 0.75;
+
+  cursor: not-allowed;
+
+  transform: none !important;
+
+  box-shadow: none;
+
+  filter: none;
+}
+
+
+/* =====================================================
+   REGISTER SPINNER
+===================================================== */
+
+.register-spinner {
+  width: 17px;
+  height: 17px;
+
+  border:
+    2px solid
+    rgba(255, 255, 255, 0.35);
+
+  border-top-color:
+    #ffffff;
+
+  border-radius: 50%;
+
+  animation:
+    registerSpinner
+    0.7s
+    linear
+    infinite;
+}
+
+
+@keyframes registerSpinner {
+  to {
+    transform:
+      rotate(360deg);
+  }
+}
+
+
+/* =====================================================
+   LOGIN LINK
+===================================================== */
+
+.register-login-link {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  margin-top: 20px;
+
+  color: #6b7280;
+
+  font-size: 14px;
+
+  line-height: 1.5;
+}
+
+.dark-mode .register-login-link {
+  color: #a0aec0; /* Lighter gray text */
+}
+
+
+.register-login-link a {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 5px;
+
+  color: #4f46e5;
+
+  font-weight: 700;
+
+  text-decoration: none;
+
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.dark-mode .register-login-link a {
+  color: #5a72e0; /* Dark mode accent blue */
+}
+
+
+.register-login-link a:hover {
+  color: #3730a3;
+
+  transform:
+    translateX(2px);
+}
+
+.dark-mode .register-login-link a:hover { /* Dark mode accent purple */
+  color: #8a6ed0;
+}
+
+
+.register-login-link .bi {
+  font-size: 14px;
+
+  transition:
+    transform 0.2s ease;
+}
+
+
+.register-login-link a:hover .bi {
+  transform:
+    translateX(3px);
+}
+
+
+/* =====================================================
+   LOGIN LINK (alias used by Register.jsx)
+===================================================== */
+
+.login-link {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  margin-top: 20px;
+
+  color: #6b7280;
+
+  font-size: 14px;
+
+  line-height: 1.5;
+}
+
+
+.login-link a {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 5px;
+
+  color: #4f46e5;
+
+  font-weight: 700;
+
+  text-decoration: none;
+
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.dark-mode .login-link a {
+  color: #5a72e0; /* Dark mode accent blue */
+}
+
+
+.login-link a:hover {
+  color: #3730a3;
+
+  transform:
+    translateX(2px);
+}
+
+.dark-mode .login-link a:hover { /* Dark mode accent purple */
+  color: #8a6ed0;
+}
+
+
+.login-link .bi {
+  font-size: 14px;
+
+  transition:
+    transform 0.2s ease;
+}
+
+
+.login-link a:hover .bi {
+  transform:
+    translateX(3px);
+}
+
+
+/* =====================================================
+   BOOTSTRAP ICON
+===================================================== */
+
+.register-page .bi {
+  vertical-align: middle;
+}
+
+
+/* =====================================================
+   AUTOFILL
+===================================================== */
+
+.register-page input:-webkit-autofill,
+.register-page input:-webkit-autofill:hover,
+.register-page input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #111827;
+
+  transition:
+    background-color
+    5000s
+    ease-in-out
+    0s;
+}
+
+.dark-mode .register-page input:-webkit-autofill,
+.dark-mode .register-page input:-webkit-autofill:hover,
+.dark-mode .register-page input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #e2e8f0; /* Light text for autofill in dark mode */
+}
+
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (max-width: 900px) {
+
+  .register-container {
+    max-width: 800px;
+
+    grid-template-columns:
+      0.9fr 1.1fr;
+  }
+
+
+  .register-brand {
+    padding: 45px;
+  }
+
+
+  .register-card {
+    padding: 45px;
+  }
+
+
+  .register-logo {
+    margin-bottom: 45px;
+  }
+
+
+  .register-logo img {
+    width: 85px;
+    height: 85px;
+  }
+
+
+  .register-brand h1 {
+    font-size: 36px;
+  }
+
+
+  .register-header h2 {
+    font-size: 30px;
+  }
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 768px) {
+
+  .register-page {
+    min-height: 100vh;
+
+    padding: 20px 15px;
+
+    align-items: flex-start;
+
+    overflow-y: auto;
+  }
+
+
+  .register-container {
+    width: 100%;
+
+    max-width: 520px;
+
+    min-height: auto;
+
+    grid-template-columns: 1fr;
+
+    border-radius: 20px;
+  }
+
+
+  /* BRAND */
+
+  .register-brand {
+    min-height: 360px;
+
+    padding: 40px 30px;
+
+    text-align: center;
+
+    align-items: center;
+  }
+
+
+  .register-logo {
+    justify-content: center;
+
+    margin-bottom: 30px;
+
+    font-size: 21px;
+  }
+
+
+  .register-logo img {
+    width: 80px;
+    height: 80px;
+  }
+
+
+  .register-brand h1 {
+    max-width: 100%;
+
+    font-size: 32px;
+  }
+
+
+  .register-brand p {
+    max-width: 400px;
+
+    font-size: 15px;
+  }
+
+
+  /* CARD */
+
+  .register-card {
+    padding: 40px 30px;
+  }
+
+
+  .register-header h2 {
+    font-size: 30px;
+  }
+
+
+  /* ICONS */
+
+  .register-icon-cart {
+    font-size: 42px !important;
+  }
+
+
+  .register-icon-bag {
+    font-size: 45px !important;
+  }
+
+
+  .register-icon-gift {
+    font-size: 30px !important;
+  }
+
+
+  .register-icon-heart {
+    font-size: 30px !important;
+  }
+
+
+  .register-icon-star {
+    font-size: 28px !important;
+  }
+
+
+  .register-icon-box {
+    font-size: 38px !important;
+  }
+}
+
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 480px) {
+
+  .register-page {
+    padding: 10px;
+  }
+
+
+  .register-container {
+    border-radius: 16px;
+  }
+
+
+  .register-brand {
+    min-height: 330px;
+
+    padding: 30px 20px;
+  }
+
+
+  .register-card {
+    padding: 30px 20px;
+  }
+
+
+  .register-logo {
+    gap: 10px;
+
+    margin-bottom: 25px;
+
+    font-size: 19px;
+  }
+
+
+  .register-logo img {
+    width: 68px;
+    height: 68px;
+  }
+
+
+  .register-brand h1 {
+    font-size: 28px;
+
+    letter-spacing: -0.6px;
+  }
+
+
+  .register-brand p {
+    font-size: 14px;
+
+    line-height: 1.6;
+  }
+
+
+  .register-header {
+    margin-bottom: 22px;
+  }
+
+
+  .register-header h2 {
+    font-size: 27px;
+  }
+
+
+  .register-header p {
+    font-size: 14px;
+  }
+
+
+  .register-form-group {
+    margin-bottom: 16px;
+  }
+
+
+  .register-input-wrapper,
+  .register-password-wrapper {
+    height: 46px;
+  }
+
+
+  .register-input-wrapper input,
+  .register-password-wrapper input {
+    font-size: 14px;
+  }
+
+
+  .register-terms {
+    font-size: 11.5px;
+
+    padding: 9px 10px;
+  }
+
+
+  .register-submit {
+    height: 50px;
+
+    font-size: 15px;
+  }
+
+
+  .register-login-link {
+    flex-direction: column;
+
+    gap: 4px;
+
+    text-align: center;
+  }
+
+
+  .login-link {
+    flex-direction: column;
+
+    gap: 4px;
+
+    text-align: center;
+  }
+
+
+  /* SMALL ICONS */
+
+  .register-background-icons i {
+    opacity: 0.07;
+  }
+
+
+  .register-icon-cart {
+    font-size: 35px !important;
+  }
+
+
+  .register-icon-bag {
+    font-size: 38px !important;
+  }
+
+
+  .register-icon-gift {
+    font-size: 25px !important;
+  }
+
+
+  .register-icon-heart {
+    font-size: 25px !important;
+  }
+
+
+  .register-icon-star {
+    font-size: 23px !important;
+  }
+
+
+  .register-icon-box {
+    font-size: 30px !important;
+  }
+}
+
+
+/* =====================================================
+   VERY SMALL DEVICES
+===================================================== */
+
+@media (max-width: 360px) {
+
+  .register-brand {
+    min-height: 310px;
+
+    padding: 25px 15px;
+  }
+
+
+  .register-card {
+    padding: 25px 15px;
+  }
+
+
+  .register-logo {
+    font-size: 17px;
+  }
+
+
+  .register-logo img {
+    width: 60px;
+    height: 60px;
+  }
+
+
+  .register-brand h1 {
+    font-size: 25px;
+  }
+
+
+  .register-header h2 {
+    font-size: 25px;
+  }
+
+
+  .register-form-group > label {
+    font-size: 13px;
+  }
+
+
+  .register-terms {
+    font-size: 11px;
+  }
+}
+
+
+/* =====================================================
+   ACCESSIBILITY
+===================================================== */
+
+.register-page button:focus-visible,
+.register-page a:focus-visible,
+.register-page input:focus-visible {
+  outline:
+    3px solid
+    rgba(79, 70, 229, 0.25);
+
+  outline-offset: 2px;
+}
+
+
+/* =====================================================
+   REDUCED MOTION
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .register-page *,
+  .register-page *::before,
+  .register-page *::after {
+
+    animation-duration:
+      0.01ms !important;
+
+    animation-iteration-count:
+      1 !important;
+
+    transition-duration:
+      0.01ms !important;
+  }
+}

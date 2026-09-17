@@ -1,0 +1,1152 @@
+/* =========================================================
+   SJR CROWNIA
+   SELLER HEADER
+   RESPONSIVE NAVY / GOLD / CREAM
+========================================================= */
+
+:root {
+  --navy: #071d49;
+  --navy-deep: #07152f;
+
+  --gold: #d4af37;
+  --gold-deep: #8c6818;
+
+  --cream: #f8f6ef;
+
+  --text: #17233c;
+  --muted: #666666;
+
+  --border: #e6e2d6;
+
+  --white: #ffffff;
+
+  --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+
+  --seller-sidebar-width: 280px;
+  --seller-header-height: 78px;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.seller-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+
+  width: 100%;
+  min-height: var(--seller-header-height);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  padding: 12px 24px;
+
+  background: var(--white);
+
+  border-bottom: 1px solid var(--border);
+
+  box-shadow: 0 4px 18px rgba(7, 21, 47, 0.06);
+
+  color: var(--text);
+}
+
+
+/* =========================================================
+   LEFT
+========================================================= */
+
+.seller-header-left {
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  flex: 1 1 auto;
+}
+
+
+/* =========================================================
+   MOBILE MENU
+========================================================= */
+
+.seller-mobile-menu {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+
+  display: none;
+
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--border);
+  border-radius: 11px;
+
+  background: var(--cream);
+
+  color: var(--navy);
+
+  font-size: 19px;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.seller-mobile-menu:hover {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--gold);
+}
+
+.seller-mobile-menu:active {
+  transform: scale(0.96);
+}
+
+
+/* =========================================================
+   BRAND
+========================================================= */
+
+.seller-header-brand {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  justify-content: center;
+}
+
+
+.seller-header-label {
+  display: block;
+
+  margin-bottom: 3px;
+
+  color: var(--gold-deep);
+
+  font-size: 9px;
+  font-weight: 800;
+
+  letter-spacing: 2px;
+  line-height: 1;
+
+  text-transform: uppercase;
+}
+
+
+.seller-header-brand h1 {
+  margin: 0;
+
+  color: var(--navy);
+
+  font-size: 20px;
+  font-weight: 800;
+
+  line-height: 1.25;
+
+  white-space: nowrap;
+}
+
+
+.seller-header-brand p {
+  margin: 3px 0 0;
+
+  color: var(--muted);
+
+  font-size: 11px;
+
+  line-height: 1.3;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+.seller-header-brand p strong {
+  color: var(--navy);
+
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   RIGHT
+========================================================= */
+
+.seller-header-right {
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  flex-shrink: 0;
+}
+
+
+/* =========================================================
+   SEARCH
+========================================================= */
+
+.seller-search {
+  position: relative;
+
+  width: 310px;
+  height: 43px;
+
+  display: flex;
+  align-items: center;
+
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  background: var(--cream);
+
+  overflow: hidden;
+
+  transition:
+    width 0.25s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+
+.seller-search:focus-within {
+  border-color: rgba(212, 175, 55, 0.75);
+
+  background: var(--white);
+
+  box-shadow:
+    0 0 0 3px rgba(212, 175, 55, 0.12);
+}
+
+
+/* =========================================================
+   SEARCH ICON
+========================================================= */
+
+.seller-search-icon {
+  width: 42px;
+  min-width: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--muted);
+
+  font-size: 14px;
+}
+
+
+.seller-search:focus-within .seller-search-icon {
+  color: var(--gold-deep);
+}
+
+
+/* =========================================================
+   SEARCH INPUT
+========================================================= */
+
+.seller-search input {
+  width: 100%;
+  height: 100%;
+
+  min-width: 0;
+
+  padding: 0 6px;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  color: var(--text);
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+
+.seller-search input::placeholder {
+  color: #8b8b8b;
+}
+
+
+.seller-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+
+/* =========================================================
+   CLEAR
+========================================================= */
+
+.seller-search-clear {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  background: transparent;
+
+  color: #999999;
+
+  font-size: 13px;
+
+  cursor: pointer;
+}
+
+
+.seller-search-clear:hover {
+  color: var(--navy);
+}
+
+
+/* =========================================================
+   SEARCH SUBMIT
+========================================================= */
+
+.seller-search-button {
+  width: 35px;
+  height: 35px;
+  min-width: 35px;
+
+  margin-right: 4px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 9px;
+
+  background: var(--navy);
+
+  color: var(--gold);
+
+  font-size: 13px;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease;
+}
+
+
+.seller-search-button:hover {
+  background: var(--navy-deep);
+
+  transform: translateX(1px);
+}
+
+
+/* =========================================================
+   SEARCH SHORTCUT
+========================================================= */
+
+.seller-search-shortcut {
+  position: absolute;
+
+  right: 47px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 3px;
+
+  pointer-events: none;
+
+  color: #929292;
+
+  font-size: 9px;
+}
+
+
+.seller-search-shortcut kbd,
+.seller-search-shortcut span {
+  min-width: 18px;
+  height: 18px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--border);
+  border-radius: 5px;
+
+  background: var(--white);
+
+  color: #777777;
+
+  font-family: inherit;
+
+  font-size: 8px;
+  font-weight: 700;
+}
+
+
+/* =========================================================
+   MOBILE SEARCH TRIGGER
+========================================================= */
+
+.seller-search-mobile-trigger {
+  display: none;
+
+  width: 100%;
+  height: 100%;
+
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  background: transparent;
+
+  color: var(--navy);
+
+  font-size: 17px;
+
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   MOBILE SEARCH CLOSE
+========================================================= */
+
+.seller-search-mobile-close {
+  display: none;
+
+  width: 35px;
+  height: 35px;
+  min-width: 35px;
+
+  margin-right: 4px;
+
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 8px;
+
+  background: rgba(7, 29, 73, 0.07);
+
+  color: var(--navy);
+
+  cursor: pointer;
+}
+
+
+/* =========================================================
+   HEADER ICON BUTTONS
+========================================================= */
+
+.seller-header-icon-button {
+  position: relative;
+
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--border);
+  border-radius: 11px;
+
+  background: var(--white);
+
+  color: var(--navy);
+
+  font-size: 17px;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+
+.seller-header-icon-button:hover {
+  background: var(--cream);
+
+  border-color: rgba(212, 175, 55, 0.5);
+
+  color: var(--gold-deep);
+
+  transform: translateY(-1px);
+}
+
+
+/* =========================================================
+   BADGE
+========================================================= */
+
+.seller-header-badge {
+  position: absolute;
+
+  top: -5px;
+  right: -4px;
+
+  min-width: 18px;
+  height: 18px;
+
+  padding: 0 4px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 2px solid var(--white);
+  border-radius: 50px;
+
+  background: var(--gold);
+
+  color: var(--navy-deep);
+
+  font-size: 8px;
+  font-weight: 800;
+
+  line-height: 1;
+}
+
+
+/* =========================================================
+   USER PROFILE BUTTON
+========================================================= */
+
+.seller-header-user {
+  min-width: 0;
+  max-width: 230px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  padding: 5px 8px 5px 5px;
+
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  background: var(--white);
+
+  color: var(--text);
+
+  cursor: pointer;
+
+  text-align: left;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+
+.seller-header-user:hover {
+  background: var(--cream);
+
+  border-color: rgba(212, 175, 55, 0.45);
+
+  box-shadow: 0 5px 15px rgba(7, 21, 47, 0.07);
+}
+
+
+/* =========================================================
+   HEADER AVATAR
+========================================================= */
+
+.seller-header-avatar {
+  width: 35px;
+  height: 35px;
+  min-width: 35px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+
+  border-radius: 50%;
+
+  background:
+    linear-gradient(
+      135deg,
+      var(--gold),
+      #efd36c
+    );
+
+  border: 1px solid rgba(212, 175, 55, 0.5);
+
+  color: var(--navy-deep);
+
+  font-size: 15px;
+}
+
+
+.seller-header-avatar img {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: cover;
+}
+
+
+.seller-header-avatar-fallback {
+  background: var(--gold);
+}
+
+
+/* =========================================================
+   USER INFO
+========================================================= */
+
+.seller-header-user-info {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+}
+
+
+.seller-header-user-info strong {
+  max-width: 145px;
+
+  display: block;
+
+  overflow: hidden;
+
+  color: var(--navy);
+
+  font-size: 11px;
+  font-weight: 800;
+
+  line-height: 1.2;
+
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+
+.seller-header-user-info span {
+  display: flex;
+  align-items: center;
+
+  gap: 4px;
+
+  color: var(--gold-deep);
+
+  font-size: 8px;
+  font-weight: 700;
+
+  line-height: 1;
+}
+
+
+.seller-header-user-info span i {
+  font-size: 9px;
+}
+
+
+/* =========================================================
+   USER ARROW
+========================================================= */
+
+.seller-header-user-arrow {
+  margin-left: 2px;
+
+  color: #8a8a8a;
+
+  font-size: 9px;
+
+  flex-shrink: 0;
+}
+
+
+/* =========================================================
+   FOCUS ACCESSIBILITY
+========================================================= */
+
+.seller-mobile-menu:focus-visible,
+.seller-search input:focus-visible,
+.seller-search-clear:focus-visible,
+.seller-search-button:focus-visible,
+.seller-search-mobile-trigger:focus-visible,
+.seller-search-mobile-close:focus-visible,
+.seller-header-icon-button:focus-visible,
+.seller-header-user:focus-visible {
+  outline: 2px solid var(--gold);
+
+  outline-offset: 2px;
+}
+
+
+/* =========================================================
+   LARGE DESKTOP
+   1200px+
+========================================================= */
+
+@media (min-width: 1200px) {
+
+  .seller-header {
+    padding-left: 28px;
+    padding-right: 28px;
+  }
+
+  .seller-search {
+    width: 340px;
+  }
+
+}
+
+
+/* =========================================================
+   DESKTOP / LAPTOP
+   992px - 1199px
+========================================================= */
+
+@media (min-width: 992px) and (max-width: 1199px) {
+
+  .seller-header {
+    padding-left: 20px;
+    padding-right: 20px;
+
+    gap: 12px;
+  }
+
+  .seller-search {
+    width: 250px;
+  }
+
+  .seller-header-brand h1 {
+    font-size: 18px;
+  }
+
+  .seller-header-user {
+    max-width: 190px;
+  }
+
+  .seller-header-user-info strong {
+    max-width: 110px;
+  }
+
+}
+
+
+/* =========================================================
+   TABLET
+   768px - 991px
+========================================================= */
+
+@media (max-width: 991px) {
+
+  .seller-header {
+    min-height: 68px;
+
+    padding: 10px 16px;
+
+    gap: 12px;
+  }
+
+  /* Menu becomes visible */
+
+  .seller-mobile-menu {
+    display: flex;
+  }
+
+  /* Brand */
+
+  .seller-header-brand h1 {
+    font-size: 17px;
+  }
+
+  .seller-header-label {
+    font-size: 8px;
+    letter-spacing: 1.6px;
+  }
+
+  .seller-header-brand p {
+    font-size: 10px;
+  }
+
+  /* Search */
+
+  .seller-search {
+    width: 220px;
+  }
+
+  /* Profile */
+
+  .seller-header-user {
+    max-width: 180px;
+  }
+
+  .seller-header-user-info strong {
+    max-width: 100px;
+  }
+
+}
+
+
+/* =========================================================
+   SMALL TABLET
+   600px - 767px
+========================================================= */
+
+@media (max-width: 767px) {
+
+  .seller-header {
+    min-height: 64px;
+
+    padding: 9px 13px;
+
+    gap: 8px;
+  }
+
+  .seller-header-left {
+    gap: 9px;
+  }
+
+  .seller-mobile-menu {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+  }
+
+  .seller-header-brand h1 {
+    font-size: 15px;
+  }
+
+  .seller-header-brand p {
+    display: none;
+  }
+
+  .seller-header-label {
+    margin-bottom: 4px;
+
+    font-size: 7px;
+  }
+
+  /* Hide full search */
+
+  .seller-search {
+    width: 42px;
+    height: 40px;
+
+    border-radius: 10px;
+  }
+
+  .seller-search:not(.seller-search-open) {
+    background: var(--cream);
+  }
+
+  .seller-search:not(.seller-search-open)
+  .seller-search-icon,
+  .seller-search:not(.seller-search-open) input,
+  .seller-search:not(.seller-search-open)
+  .seller-search-clear,
+  .seller-search:not(.seller-search-open)
+  .seller-search-button,
+  .seller-search:not(.seller-search-open)
+  .seller-search-shortcut {
+    display: none;
+  }
+
+  .seller-search-mobile-trigger {
+    display: flex;
+  }
+
+  /* Open mobile search */
+
+  .seller-search.seller-search-open {
+    position: absolute;
+
+    top: 8px;
+    left: 12px;
+    right: 12px;
+
+    width: auto;
+
+    z-index: 20;
+
+    background: var(--white);
+
+    box-shadow: var(--shadow);
+  }
+
+  .seller-search-open
+  .seller-search-mobile-close {
+    display: flex;
+  }
+
+  .seller-search-open
+  .seller-search-mobile-trigger {
+    display: none;
+  }
+
+  /* Header icons */
+
+  .seller-header-icon-button {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+
+    font-size: 15px;
+  }
+
+  /* Profile */
+
+  .seller-header-user {
+    width: 40px;
+    height: 40px;
+
+    min-width: 40px;
+
+    padding: 2px;
+
+    justify-content: center;
+
+    border-radius: 50%;
+  }
+
+  .seller-header-avatar {
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
+  }
+
+  .seller-header-user-info,
+  .seller-header-user-arrow {
+    display: none;
+  }
+
+}
+
+
+/* =========================================================
+   MOBILE
+   480px - 599px
+========================================================= */
+
+@media (max-width: 599px) {
+
+  .seller-header {
+    min-height: 62px;
+
+    padding: 8px 10px;
+  }
+
+  .seller-header-left {
+    gap: 7px;
+  }
+
+  .seller-mobile-menu {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+
+    border-radius: 9px;
+
+    font-size: 17px;
+  }
+
+  .seller-header-brand h1 {
+    font-size: 14px;
+  }
+
+  .seller-header-label {
+    font-size: 6.5px;
+    letter-spacing: 1.3px;
+  }
+
+  .seller-header-right {
+    gap: 5px;
+  }
+
+  .seller-search {
+    width: 38px;
+    height: 38px;
+  }
+
+  .seller-header-icon-button {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+
+    border-radius: 9px;
+
+    font-size: 14px;
+  }
+
+  .seller-header-user {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+  }
+
+  .seller-header-avatar {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+
+  .seller-header-badge {
+    top: -4px;
+    right: -3px;
+
+    min-width: 16px;
+    height: 16px;
+
+    font-size: 7px;
+  }
+
+}
+
+
+/* =========================================================
+   VERY SMALL MOBILE
+   <= 390px
+========================================================= */
+
+@media (max-width: 390px) {
+
+  .seller-header {
+    padding: 7px 8px;
+  }
+
+  .seller-header-brand {
+    max-width: 125px;
+  }
+
+  .seller-header-brand h1 {
+    font-size: 13px;
+  }
+
+  .seller-header-label {
+    font-size: 6px;
+  }
+
+  .seller-header-right {
+    gap: 4px;
+  }
+
+  .seller-mobile-menu {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+
+  .seller-search {
+    width: 36px;
+    height: 36px;
+  }
+
+  .seller-header-icon-button {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+
+  .seller-header-user {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+
+  .seller-header-avatar {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+  }
+
+}
+
+
+/* =========================================================
+   EXTRA SMALL MOBILE
+   <= 340px
+========================================================= */
+
+@media (max-width: 340px) {
+
+  .seller-header-brand {
+    max-width: 105px;
+  }
+
+  .seller-header-brand h1 {
+    font-size: 12px;
+  }
+
+  .seller-header-label {
+    display: none;
+  }
+
+  .seller-header-right {
+    gap: 3px;
+  }
+
+  .seller-header-icon-button,
+  .seller-search,
+  .seller-header-user {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+  }
+
+  .seller-header-avatar {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+  }
+
+}
+
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .seller-header *,
+  .seller-header {
+    transition: none !important;
+    animation: none !important;
+  }
+
+}
+
+.seller-search input:focus {
+  outline: none;
+  box-shadow: none;
+}
