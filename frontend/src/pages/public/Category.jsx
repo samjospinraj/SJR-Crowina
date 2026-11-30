@@ -1,4 +1,4 @@
-import React, {
+import {
   useEffect,
   useMemo,
   useState,
@@ -20,6 +20,7 @@ import Pagination from "../../components/category/Pagination";
 
 import { products } from "../../data/products/products";
 import { categories } from "../../data/categories/categories";
+import { publicProductApi } from "../../api/publicProductApi";
 
 import "../../styles/category/CategoryPage.css";
 import CategoryMenu from "../../components/header/CategoryMenu";
@@ -93,7 +94,49 @@ const Category = () => {
   const [currentPage, setCurrentPage] =
     useState(1);
 
+  const [approvedProducts, setApprovedProducts] =
+    useState([]);
+
+  const [productLoadError, setProductLoadError] =
+    useState("");
+
   const productsPerPage = 12;
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    publicProductApi
+      .listAll({ signal: controller.signal })
+      .then(({ items }) => {
+        setApprovedProducts(items);
+        setProductLoadError("");
+      })
+      .catch((error) => {
+        if (error.name !== "AbortError") {
+          setProductLoadError(error.message);
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  const allProducts = useMemo(() => {
+    const productById = new Map();
+    approvedProducts.forEach((product) => {
+      productById.set(String(product.id), product);
+    });
+
+    (Array.isArray(products) ? products : [])
+      .filter(Boolean)
+      .forEach((product) => {
+        const id = String(product.id);
+        if (!productById.has(id)) {
+          productById.set(id, product);
+        }
+      });
+
+    return [...productById.values()];
+  }, [approvedProducts]);
 
   /* =====================================================
      RESET WHEN CATEGORY CHANGES
@@ -119,24 +162,20 @@ const Category = () => {
   ===================================================== */
 
   const categoryProducts = useMemo(() => {
-    if (!Array.isArray(products)) {
-      return [];
-    }
-
     /* -----------------------------------------------
        NO CATEGORY
        Show all products
     ----------------------------------------------- */
 
     if (!selectedCategory) {
-      return products.filter(Boolean);
+      return allProducts;
     }
 
     /* -----------------------------------------------
        CATEGORY FILTER
     ----------------------------------------------- */
 
-    return products.filter((product) => {
+    return allProducts.filter((product) => {
       if (!product) {
         return false;
       }
@@ -146,13 +185,23 @@ const Category = () => {
       )
         .trim()
         .toLowerCase();
+      const productCategoryId = String(
+        product.categoryId || ""
+      )
+        .trim()
+        .toLowerCase();
+      const productCategoryKey = productCategory
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
 
       return (
         productCategory ===
-        selectedCategory
+          selectedCategory ||
+        productCategoryKey === selectedCategory ||
+        productCategoryId === selectedCategory
       );
     });
-  }, [selectedCategory]);
+  }, [allProducts, selectedCategory]);
 
   /* =====================================================
      SUBCATEGORIES
@@ -588,6 +637,12 @@ const Category = () => {
           <p>
             {categoryDescription}
           </p>
+
+          {productLoadError && (
+            <p className="product-load-error" role="status">
+              Live products could not be loaded: {productLoadError}
+            </p>
+          )}
 
           <span className="category-product-count">
             {filteredProducts.length}{" "}

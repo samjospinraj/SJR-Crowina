@@ -1,10 +1,18 @@
-import React, { useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 
 import "bootstrap-icons/font/bootstrap-icons.css";
 import "../../../styles/seller/SellerProductDetails.css";
-
-import productsData from "../../../data/products/sellerproducts";
+import {
+  deleteProduct,
+  fetchProduct,
+} from "../../../redux/seller/slices/productSlice";
+import {
+  fetchSellerProfile,
+  selectProfileFetchLoading,
+  selectSellerProfile,
+} from "../../../redux/seller/slices/sellerProfileSlice";
 
 /* ================================================================
    CONSTANTS
@@ -182,9 +190,22 @@ const DetailValue = ({ value }) => {
 ================================================================ */
 
 const getProductStatus = (product) => {
+  const status = String(product?.status || "").toUpperCase();
+  const knownStatuses = {
+    DRAFT: "Draft",
+    PENDING: "Pending Review",
+    INACTIVE: "Inactive",
+    REJECTED: "Needs Changes",
+  };
+  if (knownStatuses[status]) return knownStatuses[status];
+
   const stock = Number(
     product?.stock ?? product?.stack ?? 0
   );
+
+  if (status !== "ACTIVE" && status) {
+    return "Inactive";
+  }
 
   if (stock <= 0) {
     return "Out of Stock";
@@ -205,6 +226,13 @@ const getStatusClass = (status) => {
   switch (status) {
     case "Active":
       return "status-active";
+    case "Draft":
+    case "Inactive":
+      return "status-low";
+    case "Pending Review":
+      return "status-low";
+    case "Needs Changes":
+      return "status-out";
 
     case "Low Stock":
       return "status-low";
@@ -489,52 +517,256 @@ const DetailsSection = ({
 
 const SellerProductDetails = () => {
   const navigate = useNavigate();
-
+  const dispatch = useDispatch();
   const { id } = useParams();
-
-  /* ============================================================
-     FIND PRODUCT
-  ============================================================ */
-
-  const product = useMemo(() => {
-    return productsData.find(
-      (item) =>
-        String(item.id) === String(id)
-    );
-  }, [id]);
+  const sellerProfile = useSelector(selectSellerProfile);
+  const sellerProfileLoading = useSelector(selectProfileFetchLoading);
+  const sellerProfileFetchStarted = useRef(false);
 
   /* ============================================================
      STATES
   ============================================================ */
 
+  const [requestState, setRequestState] = useState({
+    productId: null,
+    status: "loading",
+    product: null,
+    error: "",
+  });
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState(false);
   const [selectedImage, setSelectedImage] =
     useState(0);
 
   const [lightboxOpen, setLightboxOpen] =
     useState(false);
 
+  const loading = requestState.productId !== id || requestState.status === "loading";
+  const product = requestState.productId === id ? requestState.product : null;
+  const loadError = requestState.productId === id ? requestState.error : "";
+
+  useEffect(() => {
+    if (sellerProfile || sellerProfileLoading || sellerProfileFetchStarted.current) return;
+    sellerProfileFetchStarted.current = true;
+    dispatch(fetchSellerProfile());
+  }, [dispatch, sellerProfile, sellerProfileLoading]);
+
+  useEffect(() => {
+    if (!id) return undefined;
+
+    let active = true;
+    let hasLoadedProduct = false;
+    let requestSequence = 0;
+
+    const loadProduct = () => {
+      const currentRequest = ++requestSequence;
+      dispatch(fetchProduct(id))
+        .unwrap()
+        .then((response) => {
+        if (!active || currentRequest !== requestSequence) return;
+        const rawProduct =
+          response?.data?.product ??
+          response?.product ??
+          response?.data ??
+          response;
+
+        if (
+          !rawProduct ||
+          typeof rawProduct !== "object" ||
+          Array.isArray(rawProduct)
+        ) {
+          throw new Error("The product response was empty or invalid.");
+        }
+
+        const media = Array.isArray(rawProduct.media)
+          ? rawProduct.media
+          : [];
+        const mainImage = media.find((item) => item.type === "MAIN_IMAGE");
+        const galleryImages = media.filter(
+          (item) => item.type === "GALLERY_IMAGE"
+        );
+        const videos = media.filter((item) => item.type === "VIDEO");
+        const details = rawProduct.details || {};
+        const nutrition = rawProduct.nutrition || {};
+        const rawSeller =
+          rawProduct.seller && typeof rawProduct.seller === "object"
+            ? rawProduct.seller
+            : {};
+
+        const normalizedProduct = {
+          ...rawProduct,
+          id: rawProduct.id || rawProduct.productId || id,
+          name:
+            rawProduct.name ||
+            rawProduct.basic?.productName ||
+            "Unnamed Product",
+          image: mainImage?.url || rawProduct.image || "",
+          images: galleryImages,
+          videos,
+          stock:
+            rawProduct.stockQuantity ??
+            rawProduct.stock ??
+            rawProduct.stack ??
+            0,
+          price: rawProduct.price ?? rawProduct.basic?.price ?? 0,
+          oldPrice: rawProduct.oldPrice ?? rawProduct.basic?.oldPrice ?? 0,
+          category:
+            rawProduct.category?.name ||
+            rawProduct.categoryName ||
+            (typeof rawProduct.category === "string" ? rawProduct.category : "") ||
+            "Uncategorized",
+          subcategory:
+            rawProduct.subcategory?.name ||
+            rawProduct.subcategoryName ||
+            (typeof rawProduct.subcategory === "string"
+              ? rawProduct.subcategory
+              : "") ||
+            "No Subcategory",
+          seller:
+            rawProduct.sellerInformation?.storeName ||
+            rawProduct.sellerInformation?.businessName ||
+            rawProduct.sellerInfo?.storeName ||
+            rawProduct.sellerInfo?.businessName ||
+            rawSeller.storeName ||
+            rawSeller.businessName ||
+            rawSeller.sellerName ||
+            rawSeller.name ||
+            rawProduct.seller?.storeName ||
+            rawProduct.seller?.name ||
+            (typeof rawProduct.seller === "string" ? rawProduct.seller : "") ||
+            "Your store",
+          sellerInfo:
+            rawProduct.sellerInfo ||
+            rawProduct.sellerInformation ||
+            (Object.keys(rawSeller).length ? rawSeller : null),
+          productStatus: getProductStatus(rawProduct),
+          rejectionReason:
+            rawProduct.rejectionReason || rawProduct.rejection_reason || "",
+          ingredients: details.ingredients || nutrition.ingredients || "",
+          benefits: details.benefits || "",
+          usage: details.usage || "",
+          usageSteps: rawProduct.usageSteps || details.usageSteps || [],
+          careInstructions: details.careInstructions || "",
+          safety: details.safetyWarning || "",
+          whatsInTheBox: details.whatsInTheBox || "",
+          specifications: rawProduct.specifications || [],
+          foodDetails: nutrition,
+          nutrition,
+          shipping: rawProduct.shipping || null,
+          offer: rawProduct.offer || null,
+          coupon: rawProduct.coupon || null,
+          reward: rawProduct.reward || null,
+          returnPolicy: rawProduct.returnPolicy || null,
+          warranty: rawProduct.warranty || null,
+          compliance: rawProduct.compliance || null,
+        };
+        setRequestState({
+          productId: id,
+          status: "ready",
+          product: normalizedProduct,
+          error: "",
+        });
+        if (!hasLoadedProduct) setSelectedImage(0);
+        hasLoadedProduct = true;
+      })
+      .catch((error) => {
+        if (!active || currentRequest !== requestSequence) return;
+        setRequestState({
+          productId: id,
+          status: "error",
+          product: null,
+          error:
+            typeof error === "string"
+              ? error
+              : error?.message || "Unable to load this product.",
+        });
+      });
+    };
+
+    const handleProductChanged = (event) => {
+      const changedProductId = String(event.detail?.productId || "");
+      if (
+        changedProductId === String(id) &&
+        event.detail?.action !== "deleted"
+      ) {
+        loadProduct();
+      }
+    };
+
+    loadProduct();
+    window.addEventListener("sjr:product-changed", handleProductChanged);
+
+    return () => {
+      active = false;
+      window.removeEventListener("sjr:product-changed", handleProductChanged);
+    };
+  }, [dispatch, id]);
+
+  const sellerInfo = product
+    ? {
+        ...(sellerProfile || {}),
+        ...(typeof product.seller === "object" && product.seller !== null
+          ? product.seller
+          : {}),
+        ...(product.sellerInformation || {}),
+        ...(product.sellerInfo || {}),
+      }
+    : null;
+  const sellerDisplayName =
+    sellerInfo?.sellerName ||
+    sellerInfo?.name ||
+    sellerInfo?.fullName ||
+    product?.seller ||
+    "Your store";
+  const sellerStoreName =
+    sellerInfo?.businessName ||
+    sellerInfo?.storeName ||
+    product?.storeName ||
+    "";
+  const sellerAddress = [
+    sellerInfo?.address,
+    sellerInfo?.landmark,
+    sellerInfo?.area,
+    sellerInfo?.city,
+    sellerInfo?.state,
+    sellerInfo?.pincode,
+    sellerInfo?.country,
+  ]
+    .filter((part) => String(part || "").trim())
+    .join(", ");
+  const sellerDetails = [
+    { icon: "bi-shop", label: "Store name", value: sellerStoreName },
+    { icon: "bi-person", label: "Seller", value: sellerDisplayName },
+    { icon: "bi-telephone", label: "Phone", value: sellerInfo?.phone },
+    { icon: "bi-whatsapp", label: "WhatsApp", value: sellerInfo?.whatsappNumber },
+    { icon: "bi-envelope", label: "Email", value: sellerInfo?.email },
+    { icon: "bi-geo-alt", label: "Business address", value: sellerAddress },
+    { icon: "bi-card-text", label: "GST number", value: sellerInfo?.gstNumber },
+    { icon: "bi-person-vcard", label: "PAN number", value: sellerInfo?.panNumber },
+  ].filter((item) => String(item.value || "").trim());
+
   /* ============================================================
      PRODUCT NOT FOUND
   ============================================================ */
 
-  if (!product) {
+  if (loading || !product) {
     return (
       <div className="seller-product-details">
 
         <div className="product-details-not-found">
 
           <div className="not-found-icon">
-            <i className="bi bi-box-seam"></i>
+            <i className={`bi ${loading ? "bi-arrow-repeat" : "bi-box-seam"}`}></i>
           </div>
 
           <h1>
-            Product Not Found
+            {loading ? "Loading product…" : "Product unavailable"}
           </h1>
 
           <p>
-            The product you are looking for
-            does not exist or may have been
-            removed.
+            {loading
+              ? "Please wait while we fetch the latest product information."
+              : loadError || "The product does not exist or may have been removed."}
           </p>
 
           <button
@@ -628,7 +860,7 @@ const SellerProductDetails = () => {
      DELETE
   ============================================================ */
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     const confirmed =
       window.confirm(
         `Are you sure you want to delete "${product.name}"?`
@@ -638,14 +870,19 @@ const SellerProductDetails = () => {
       return;
     }
 
-    /*
-      This page currently uses static JSON data.
-
-      Actual delete should be connected
-      to your backend / context / localStorage.
-    */
-
-    navigate("/seller/products");
+    setDeleting(true);
+    setDeleteError("");
+    try {
+      await dispatch(deleteProduct(product.id)).unwrap();
+      navigate("/seller/products", { replace: true });
+    } catch (error) {
+      setDeleteError(
+        typeof error === "string"
+          ? error
+          : error?.message || "Unable to delete this product."
+      );
+      setDeleting(false);
+    }
   };
 
   /* ============================================================
@@ -695,17 +932,24 @@ const SellerProductDetails = () => {
             type="button"
             className="details-delete-button"
             onClick={handleDelete}
+            disabled={deleting}
           >
-            <i className="bi bi-trash3"></i>
+            <i className={`bi ${deleting ? "bi-arrow-repeat" : "bi-trash3"}`}></i>
 
             <span>
-              Delete
+              {deleting ? "Deleting…" : "Delete"}
             </span>
           </button>
 
         </div>
 
       </div>
+
+      {deleteError && (
+        <div className="product-details-error" role="alert">
+          {deleteError}
+        </div>
+      )}
 
       {/* ======================================================
           HEADING
@@ -740,6 +984,12 @@ const SellerProductDetails = () => {
         </span>
 
       </div>
+
+      {productStatus === "Needs Changes" && product.rejectionReason && (
+        <div className="product-details-error" role="alert">
+          <strong>Product rejected:</strong> {product.rejectionReason}
+        </div>
+      )}
 
       {/* ======================================================
           PRODUCT OVERVIEW
@@ -1974,16 +2224,16 @@ const SellerProductDetails = () => {
           SELLER INFORMATION
       ====================================================== */}
 
-      {product.sellerInfo && (
+      {(sellerDetails.length > 0 || product.seller) && (
         <DetailsSection
           icon="bi-shop"
           title="Seller Information"
-          description="Seller profile and performance information"
+          description="Store, contact and business details"
         >
 
           <div className="seller-profile-card">
 
-            <div className="seller-profile-icon">
+            <div className="seller-profile-icon" aria-hidden="true">
               <i className="bi bi-shop-window"></i>
             </div>
 
@@ -1991,110 +2241,29 @@ const SellerProductDetails = () => {
 
               <div className="seller-profile-title">
 
-                <h3>
-                  {product.sellerInfo.name ||
-                    product.seller ||
-                    "-"}
-                </h3>
+                <div className="seller-profile-heading">
+                  <h3>{sellerStoreName || sellerDisplayName}</h3>
+                  {sellerStoreName && sellerDisplayName !== sellerStoreName && (
+                    <p>{sellerDisplayName}</p>
+                  )}
+                </div>
 
-                {product.sellerInfo
-                  .verified && (
+                {sellerInfo?.verified && (
                     <span className="verified-badge">
                       <i className="bi bi-patch-check-fill"></i>
                       Verified Seller
                     </span>
-                  )}
+                )}
 
               </div>
 
-              <div className="seller-profile-grid">
-
-                <div>
-                  <span>
-                    Seller Rating
-                  </span>
-
-                  <strong>
-                    <i className="bi bi-star-fill small-star"></i>
-                    {product.sellerInfo
-                      .rating ??
-                      "-"}
-                  </strong>
-                </div>
-
-                <div>
-                  <span>
-                    Total Products
-                  </span>
-
-                  <strong>
-                    {product.sellerInfo
-                      .totalProducts ??
-                      "-"}
-                  </strong>
-                </div>
-
-                <div>
-                  <span>
-                    Location
-                  </span>
-
-                  <strong>
-                    {product.sellerInfo
-                      .location ||
-                      "-"}
-                  </strong>
-                </div>
-
-                <div>
-                  <span>
-                    Response Rate
-                  </span>
-
-                  <strong>
-                    {product.sellerInfo
-                      .responseRate ||
-                      "-"}
-                  </strong>
-                </div>
-
-                <div>
-                  <span>
-                    Response Time
-                  </span>
-
-                  <strong>
-                    {product.sellerInfo
-                      .responseTime ||
-                      "-"}
-                  </strong>
-                </div>
-
-                <div>
-                  <span>
-                    Customer Support
-                  </span>
-
-                  <strong>
-                    {product.sellerInfo
-                      .customerSupport ||
-                      "-"}
-                  </strong>
-                </div>
-
-                <div>
-                  <span>
-                    Store Name
-                  </span>
-
-                  <strong>
-                    {product.sellerInfo
-                      .storeName ||
-                      product.storeName ||
-                      "-"}
-                  </strong>
-                </div>
-
+              <div className="seller-profile-grid" aria-label="Seller profile details">
+                {sellerDetails.map(({ icon, label, value }) => (
+                  <div className="seller-profile-detail" key={label}>
+                    <span><i className={`bi ${icon}`} aria-hidden="true"></i>{label}</span>
+                    <strong>{value}</strong>
+                  </div>
+                ))}
               </div>
 
             </div>

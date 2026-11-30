@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import Header from "../../components/header/Header";
@@ -11,6 +11,7 @@ import TopSellers from "../../components/seller/TopSellers";
 
 import { categories } from "../../data/categories/categories";
 import { products } from "../../data/products/products";
+import { publicProductApi } from "../../api/publicProductApi";
 
 import "../../styles/home/Home.css";
 import "../../styles/public/RoyalHeader.css";
@@ -170,6 +171,26 @@ const useDragScroll = () => {
 
 const Home = () => {
   const categoryDrag = useDragScroll();
+  const [approvedProducts, setApprovedProducts] = useState([]);
+  const [productLoadError, setProductLoadError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    publicProductApi
+      .listAll({ signal: controller.signal })
+      .then(({ items }) => {
+        setApprovedProducts(items);
+        setProductLoadError("");
+      })
+      .catch((error) => {
+        if (error.name !== "AbortError") {
+          setProductLoadError(error.message);
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
 
   /*
     Make sure categories is always an array
@@ -185,11 +206,20 @@ const Home = () => {
     Make sure products is always an array
   */
 
-  const productList = Array.isArray(
+  const demoProductList = Array.isArray(
     products
   )
     ? products.filter(Boolean)
     : [];
+  const approvedIds = new Set(
+    approvedProducts.map((product) => String(product.id))
+  );
+  const productList = [
+    ...approvedProducts,
+    ...demoProductList.filter(
+      (product) => !approvedIds.has(String(product.id))
+    ),
+  ];
 
   return (
     <div className="home-page">
@@ -238,7 +268,6 @@ const Home = () => {
           </div>
 
         </div>
-
 
         {/* ----------------------------------------------------
             HORIZONTAL CATEGORY SCROLL
@@ -428,6 +457,11 @@ const Home = () => {
 
         </div>
 
+        {productLoadError && (
+          <p className="product-load-error" role="status">
+            Live products could not be loaded: {productLoadError}
+          </p>
+        )}
 
         {/* ----------------------------------------------------
             PRODUCT GRID

@@ -1,5 +1,52 @@
-
 "use strict";
+
+/* =========================================================
+   SJR CROWNIA
+   SELLER SIDEBAR
+
+   FILE:
+   src/components/seller/layout/SellerSidebar.jsx
+
+   COMPANION:
+   src/components/seller/layout/SellerHeader.jsx
+
+   BREAKPOINT CONTRACT (from src/index.css @theme)
+   ---------------------------------------------------------
+     2xs  320px
+     xs   360px
+     sm   375px
+     smd  480px
+     md   640px
+     lg   768px   ← tablet: drawer still hidden
+     xl   1024px  ← true desktop: sidebar locks in place
+     2xl  1280px
+     3xl  1536px
+     4xl  1920px
+     5xl  2560px
+
+   The header shows its hamburger at xl:hidden, so the
+   sidebar MUST become a permanent pane at xl too, or the
+   two components would fight at 768–1023px.
+
+   FIX IN THIS REVISION
+   ---------------------------------------------------------
+   • owner / storeName use the shared priority chain
+     (sellerName → owner → fullName → name → firstName +
+     lastName → single name → storeName) with fragment
+     rejection ("sa", "as", "sa as", single chars).
+   • Prefers the context's pre-cleaned fields when available.
+   • Never renders "sa as" or partial garbage.
+
+   RESPONSIBILITIES
+   ---------------------------------------------------------
+   • Drawer on tablet / mobile (below xl)
+   • Permanent pane on desktop (xl+)
+   • Mobile backdrop with blur
+   • Route-change auto-close (below xl)
+   • ESC to close
+   • Body scroll lock (below xl)
+   • Focus-visible rings, reduced-motion support
+========================================================= */
 
 import React, {
   useEffect,
@@ -19,7 +66,10 @@ import {
    CONSTANTS
 ========================================================= */
 
+/* Sidebar is a permanent pane at xl (1024px) and above. */
 const DESKTOP_BREAKPOINT = 1024;
+
+const LOGO_SRC = "/images/sjr-crownia.png";
 
 /* =========================================================
    NAVIGATION ITEMS
@@ -159,6 +209,206 @@ const navigationItems = [
 ];
 
 /* =========================================================
+   SAFE HELPERS
+========================================================= */
+
+const safeString = (value, fallback = "") => {
+  if (value === null || value === undefined) return fallback;
+  const str = String(value).trim();
+  return str || fallback;
+};
+
+const getInitial = (value) => {
+  const str = safeString(value, "S");
+  return str.charAt(0).toUpperCase();
+};
+
+const firstNonEmptyString = (...candidates) => {
+  for (const c of candidates) {
+    if (typeof c === "string") {
+      const trimmed = c.trim();
+      if (trimmed) return trimmed;
+    }
+  }
+  return "";
+};
+
+/**
+ * Rejects the specific corrupted fragments that arise from
+ * a bad firstName/lastName split, plus 1-char results.
+ */
+const isSuspectFragment = (s) => {
+  if (!s || typeof s !== "string") return true;
+  const t = s.trim().toLowerCase();
+  if (!t || t.length < 2) return true;
+  if (t === "sa" || t === "as") return true;
+  return false;
+};
+
+/**
+ * Derive the seller's display name (the person).
+ *
+ * Priority:
+ *   1. sellerName / seller_name
+ *   2. owner / fullName / full_name
+ *   3. name
+ *   4. firstName + lastName (only when BOTH pass validation)
+ *   5. firstName alone (if valid)
+ *   6. lastName alone (if valid)
+ *   7. storeName (business fallback)
+ *   8. ""
+ */
+const deriveOwnerName = (seller) => {
+  if (!seller || typeof seller !== "object") return "";
+
+  const explicit = firstNonEmptyString(
+    seller.sellerName,
+    seller.seller_name,
+    seller.owner,
+    seller.fullName,
+    seller.full_name,
+    seller.name
+  );
+  if (explicit) return explicit;
+
+  const first =
+    typeof seller.firstName === "string"
+      ? seller.firstName
+      : typeof seller.first_name === "string"
+      ? seller.first_name
+      : "";
+
+  const last =
+    typeof seller.lastName === "string"
+      ? seller.lastName
+      : typeof seller.last_name === "string"
+      ? seller.last_name
+      : "";
+
+  const firstOk = !isSuspectFragment(first);
+  const lastOk = !isSuspectFragment(last);
+
+  if (firstOk && lastOk) {
+    const combined = `${first.trim()} ${last.trim()}`
+      .replace(/\s+/g, " ")
+      .trim();
+    if (combined.toLowerCase() !== "sa as") return combined;
+  }
+
+  if (firstOk) return first.trim();
+  if (lastOk) return last.trim();
+
+  const store = firstNonEmptyString(
+    seller.storeName,
+    seller.store_name,
+    seller.businessName,
+    seller.business_name
+  );
+  if (store) return store;
+
+  return "";
+};
+
+/**
+ * Derive the seller's store / business name.
+ */
+const deriveStoreName = (seller) => {
+  if (!seller || typeof seller !== "object") return "";
+  return firstNonEmptyString(
+    seller.storeName,
+    seller.store_name,
+    seller.businessName,
+    seller.business_name
+  );
+};
+
+/* =========================================================
+   BRAND LOGO (with graceful fallback)
+========================================================= */
+
+const BrandLogo = () => {
+  const [failed, setFailed] = React.useState(false);
+
+  return (
+    <div
+      className="
+        relative
+        flex
+        h-11
+        w-11
+        shrink-0
+        items-center
+        justify-center
+        overflow-hidden
+
+        rounded-xl
+
+        border
+        border-seller-gold/45
+
+        bg-white
+
+        shadow-seller-gold
+
+        transition-transform
+        duration-300
+
+        hover:scale-[1.03]
+
+        motion-reduce:transition-none
+        motion-reduce:hover:scale-100
+      "
+    >
+      <div
+        aria-hidden="true"
+        className="
+          absolute
+          inset-0
+          rounded-xl
+
+          bg-gradient-to-br
+          from-seller-gold/10
+          via-transparent
+          to-seller-navy/5
+        "
+      />
+
+      {failed ? (
+        <span
+          aria-hidden="true"
+          className="
+            relative
+
+            text-sm
+            font-black
+
+            text-seller-navy
+          "
+        >
+          SJR
+        </span>
+      ) : (
+        <img
+          src={LOGO_SRC}
+          alt=""
+          loading="eager"
+          decoding="async"
+          draggable={false}
+          onError={() => setFailed(true)}
+          className="
+            relative
+            h-full
+            w-full
+            object-contain
+            p-1.5
+          "
+        />
+      )}
+    </div>
+  );
+};
+
+/* =========================================================
    SELLER SIDEBAR
 ========================================================= */
 
@@ -168,36 +418,64 @@ const SellerSidebar = ({
 }) => {
   const location = useLocation();
 
-  const {
-    seller,
-    logoutSeller,
-  } = useSeller();
+  const sellerCtx = useSeller();
+  const seller = sellerCtx?.seller || null;
+  const logoutSeller = sellerCtx?.logoutSeller;
 
   /* =======================================================
      SELLER DATA
+     ---------------------------------------------------------
+     Prefer the context's pre-cleaned fields, then fall
+     back to local derivation with fragment rejection.
   ======================================================= */
 
-  const owner =
-    seller?.owner ||
-    seller?.name ||
-    "Seller";
+  const owner = useMemo(() => {
+    const fromContext = firstNonEmptyString(
+      sellerCtx?.sellerName,
+      seller?.sellerName,
+      seller?.seller_name
+    );
+    if (fromContext) return fromContext;
 
-  const storeName =
-    seller?.storeName ||
-    "SJR Fresh Dairy";
+    const derived = deriveOwnerName(seller);
+    if (derived) return derived;
 
-  const profileImage =
-    seller?.avatar ||
-    seller?.profileImage ||
-    seller?.image ||
-    "";
+    return "Seller";
+  }, [seller, sellerCtx?.sellerName]);
 
-  const verified =
-    seller?.verified ?? true;
+  const storeName = useMemo(() => {
+    const fromContext = firstNonEmptyString(
+      sellerCtx?.storeName,
+      seller?.storeName,
+      seller?.store_name,
+      seller?.businessName,
+      seller?.business_name
+    );
+    if (fromContext) return fromContext;
 
-  const ownerInitial =
-    owner?.trim()?.charAt(0)?.toUpperCase() ||
-    "S";
+    const derived = deriveStoreName(seller);
+    if (derived) return derived;
+
+    return "SJR Fresh Dairy";
+  }, [seller, sellerCtx?.storeName]);
+
+  const profileImage = useMemo(() => {
+    return firstNonEmptyString(
+      seller?.avatar,
+      seller?.profileImage,
+      seller?.profile_image,
+      seller?.image,
+      seller?.logo
+    );
+  }, [seller]);
+
+  const verified = useMemo(() => {
+    if (!seller) return true;
+    const v = seller.verified ?? seller.isVerified ?? seller.is_verified;
+    return v === undefined ? true : Boolean(v);
+  }, [seller]);
+
+  const ownerInitial = useMemo(() => getInitial(owner), [owner]);
 
   /* =======================================================
      ACTIVE ROUTE
@@ -209,14 +487,18 @@ const SellerSidebar = ({
   );
 
   /* =======================================================
-     CLOSE SIDEBAR ON ROUTE CHANGE
+     CLOSE SIDEBAR ON ROUTE CHANGE (below xl only)
   ======================================================= */
 
   useEffect(() => {
     if (
-      typeof onClose === "function" &&
-      window.innerWidth < DESKTOP_BREAKPOINT
+      typeof window === "undefined" ||
+      typeof onClose !== "function"
     ) {
+      return;
+    }
+
+    if (window.innerWidth < DESKTOP_BREAKPOINT) {
       onClose();
     }
   }, [
@@ -230,9 +512,7 @@ const SellerSidebar = ({
   ======================================================= */
 
   useEffect(() => {
-    if (!open) {
-      return undefined;
-    }
+    if (!open) return undefined;
 
     const handleKeyDown = (event) => {
       if (event.key === "Escape") {
@@ -240,24 +520,15 @@ const SellerSidebar = ({
       }
     };
 
-    window.addEventListener(
-      "keydown",
-      handleKeyDown
-    );
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      window.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
+      window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [
-    open,
-    onClose,
-  ]);
+  }, [open, onClose]);
 
   /* =======================================================
-     BODY SCROLL LOCK
+     BODY SCROLL LOCK (below xl only)
   ======================================================= */
 
   useEffect(() => {
@@ -269,8 +540,7 @@ const SellerSidebar = ({
     }
 
     const shouldLock =
-      open &&
-      window.innerWidth < DESKTOP_BREAKPOINT;
+      open && window.innerWidth < DESKTOP_BREAKPOINT;
 
     if (shouldLock) {
       document.body.style.overflow = "hidden";
@@ -291,6 +561,7 @@ const SellerSidebar = ({
     try {
       await logoutSeller?.();
     } catch (error) {
+      // eslint-disable-next-line no-console
       console.error(
         "SJR CROWNIA seller logout error:",
         error
@@ -303,8 +574,7 @@ const SellerSidebar = ({
   ======================================================= */
 
   const renderNavItem = (item) => {
-    const isCurrentItem =
-      currentPath === item.path;
+    const isCurrentItem = currentPath === item.path;
 
     return (
       <NavLink
@@ -365,10 +635,7 @@ const SellerSidebar = ({
           }
         `}
       >
-        {/* =================================================
-            ACTIVE BACKGROUND GLOW
-        ================================================= */}
-
+        {/* ACTIVE BACKGROUND GLOW */}
         <span
           aria-hidden="true"
           className={`
@@ -385,18 +652,13 @@ const SellerSidebar = ({
             transition-opacity
             duration-300
 
-            ${
-              isCurrentItem
-                ? "opacity-100"
-                : "opacity-0"
-            }
+            ${isCurrentItem ? "opacity-100" : "opacity-0"}
+
+            motion-reduce:transition-none
           `}
         />
 
-        {/* =================================================
-            ACTIVE GOLD INDICATOR
-        ================================================= */}
-
+        {/* ACTIVE GOLD INDICATOR */}
         <span
           aria-hidden="true"
           className={`
@@ -418,18 +680,13 @@ const SellerSidebar = ({
             transition-all
             duration-300
 
-            ${
-              isCurrentItem
-                ? "opacity-100"
-                : "opacity-0"
-            }
+            ${isCurrentItem ? "opacity-100" : "opacity-0"}
+
+            motion-reduce:transition-none
           `}
         />
 
-        {/* =================================================
-            ICON
-        ================================================= */}
-
+        {/* ICON */}
         <span
           className={`
             relative
@@ -488,10 +745,7 @@ const SellerSidebar = ({
           />
         </span>
 
-        {/* =================================================
-            LABEL
-        ================================================= */}
-
+        {/* LABEL */}
         <span
           className="
             relative
@@ -507,10 +761,7 @@ const SellerSidebar = ({
           {item.label}
         </span>
 
-        {/* =================================================
-            ARROW
-        ================================================= */}
-
+        {/* ARROW */}
         <i
           className="
             bi
@@ -536,10 +787,7 @@ const SellerSidebar = ({
           aria-hidden="true"
         />
 
-        {/* =================================================
-            HOVER SHINE
-        ================================================= */}
-
+        {/* HOVER SHINE */}
         <span
           aria-hidden="true"
           className="
@@ -578,16 +826,13 @@ const SellerSidebar = ({
   return (
     <>
       {/* =====================================================
-          MOBILE BACKDROP
+          MOBILE / TABLET BACKDROP (below xl)
       ===================================================== */}
 
       <div
         aria-hidden={!open}
         onMouseDown={(event) => {
-          if (
-            event.target ===
-            event.currentTarget
-          ) {
+          if (event.target === event.currentTarget) {
             onClose?.();
           }
         }}
@@ -603,7 +848,7 @@ const SellerSidebar = ({
           transition-all
           duration-300
 
-          lg:hidden
+          xl:hidden
 
           ${
             open
@@ -661,14 +906,11 @@ const SellerSidebar = ({
               : "-translate-x-full"
           }
 
-          lg:translate-x-0
-          lg:shadow-[8px_0_35px_rgba(7,21,47,0.12)]
+          xl:translate-x-0
+          xl:shadow-[8px_0_35px_rgba(7,21,47,0.12)]
         `}
       >
-        {/* ===================================================
-            BACKGROUND DECORATION
-        =================================================== */}
-
+        {/* BACKGROUND DECORATION */}
         <div
           aria-hidden="true"
           className="
@@ -729,10 +971,7 @@ const SellerSidebar = ({
           />
         </div>
 
-        {/* ===================================================
-            CONTENT LAYER
-        =================================================== */}
-
+        {/* CONTENT LAYER */}
         <div
           className="
             relative
@@ -774,77 +1013,9 @@ const SellerSidebar = ({
               "
             >
               {/* Logo */}
-
-              <div
-                className="
-                  relative
-                  flex
-                  h-11
-                  w-11
-                  shrink-0
-
-                  items-center
-                  justify-center
-                  overflow-hidden
-
-                  rounded-xl
-
-                  border
-                  border-seller-gold/45
-
-                  bg-white
-
-                  shadow-seller-gold
-
-                  transition-transform
-                  duration-300
-
-                  hover:scale-[1.03]
-
-                  motion-reduce:transition-none
-                "
-              >
-                <img
-                  src="/images/logo.png"
-                  alt="SJR CROWNIA"
-                  className="
-                    h-full
-                    w-full
-                    object-contain
-                    p-1.5
-                  "
-                  onError={(event) => {
-                    event.currentTarget.style.display =
-                      "none";
-
-                    const fallback =
-                      event.currentTarget
-                        .nextElementSibling;
-
-                    if (fallback) {
-                      fallback.classList.remove(
-                        "hidden"
-                      );
-                    }
-                  }}
-                />
-
-                <span
-                  className="
-                    hidden
-
-                    text-sm
-                    font-black
-
-                    text-seller-navy
-                  "
-                >
-                  S
-                </span>
-              </div>
+              <BrandLogo />
 
               {/* Brand */}
-
               <div
                 className="
                   min-w-0
@@ -911,8 +1082,7 @@ const SellerSidebar = ({
                 </div>
               </div>
 
-              {/* Mobile close */}
-
+              {/* Close (below xl only) */}
               <button
                 type="button"
                 onClick={onClose}
@@ -948,7 +1118,7 @@ const SellerSidebar = ({
                   focus-visible:ring-2
                   focus-visible:ring-seller-gold/70
 
-                  lg:hidden
+                  xl:hidden
 
                   motion-reduce:transition-none
                   motion-reduce:active:scale-100
@@ -1029,15 +1199,18 @@ const SellerSidebar = ({
 
                   blur-2xl
 
+                  opacity-0
+
                   transition-opacity
                   duration-300
 
                   group-hover:opacity-100
+
+                  motion-reduce:transition-none
                 "
               />
 
               {/* Avatar */}
-
               <div
                 className="
                   relative
@@ -1069,6 +1242,11 @@ const SellerSidebar = ({
                   <img
                     src={profileImage}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
+                    onError={(event) => {
+                      event.currentTarget.style.display = "none";
+                    }}
                     className="
                       h-full
                       w-full
@@ -1077,6 +1255,7 @@ const SellerSidebar = ({
                   />
                 ) : (
                   <div
+                    aria-hidden="true"
                     className="
                       flex
                       h-full
@@ -1100,6 +1279,7 @@ const SellerSidebar = ({
                 )}
 
                 <span
+                  aria-hidden="true"
                   className="
                     absolute
                     bottom-0
@@ -1123,7 +1303,6 @@ const SellerSidebar = ({
               </div>
 
               {/* Seller information */}
-
               <div
                 className="
                   relative
@@ -1188,7 +1367,6 @@ const SellerSidebar = ({
               </div>
 
               {/* Profile arrow */}
-
               <i
                 className="
                   bi
@@ -1237,80 +1415,70 @@ const SellerSidebar = ({
               [scrollbar-color:rgba(212,175,55,.45)_transparent]
             "
           >
-            {navigationItems.map(
-              (section) => (
+            {navigationItems.map((section) => (
+              <div
+                key={section.section}
+                className="
+                  mb-5
+                  last:mb-1
+                "
+              >
+                {/* Section title */}
                 <div
-                  key={section.section}
                   className="
-                    mb-5
-                    last:mb-1
+                    mb-2
+
+                    flex
+                    items-center
+                    gap-2
+
+                    px-3
                   "
                 >
-                  {/* Section title */}
-
-                  <div
+                  <span
+                    aria-hidden="true"
                     className="
-                      mb-2
+                      h-px
+                      w-4
+                      shrink-0
 
-                      flex
-                      items-center
-                      gap-2
+                      bg-seller-gold/40
+                    "
+                  />
 
-                      px-3
+                  <span
+                    className="
+                      truncate
+
+                      text-[9px]
+                      font-black
+                      uppercase
+                      tracking-[0.18em]
+
+                      text-seller-gold-light/55
                     "
                   >
-                    <span
-                      aria-hidden="true"
-                      className="
-                        h-px
-                        w-4
-                        shrink-0
+                    {section.section}
+                  </span>
 
-                        bg-seller-gold/40
-                      "
-                    />
-
-                    <span
-                      className="
-                        truncate
-
-                        text-[9px]
-                        font-black
-                        uppercase
-                        tracking-[0.18em]
-
-                        text-seller-gold-light/55
-                      "
-                    >
-                      {section.section}
-                    </span>
-
-                    <span
-                      aria-hidden="true"
-                      className="
-                        h-px
-                        min-w-0
-                        flex-1
-
-                        bg-white/[0.05]
-                      "
-                    />
-                  </div>
-
-                  {/* Section links */}
-
-                  <div
+                  <span
+                    aria-hidden="true"
                     className="
-                      space-y-1
+                      h-px
+                      min-w-0
+                      flex-1
+
+                      bg-white/[0.05]
                     "
-                  >
-                    {section.items.map(
-                      renderNavItem
-                    )}
-                  </div>
+                  />
                 </div>
-              )
-            )}
+
+                {/* Section links */}
+                <div className="space-y-1">
+                  {section.items.map(renderNavItem)}
+                </div>
+              </div>
+            ))}
           </nav>
 
           {/* =================================================
@@ -1330,7 +1498,6 @@ const SellerSidebar = ({
             "
           >
             {/* Store status */}
-
             <div
               className="
                 mb-3
@@ -1359,6 +1526,7 @@ const SellerSidebar = ({
                 "
               >
                 <span
+                  aria-hidden="true"
                   className="
                     h-2
                     w-2
@@ -1405,7 +1573,6 @@ const SellerSidebar = ({
             </div>
 
             {/* Logout */}
-
             <button
               type="button"
               onClick={handleLogout}
@@ -1488,9 +1655,7 @@ const SellerSidebar = ({
                 />
               </span>
 
-              <span className="truncate">
-                Logout
-              </span>
+              <span className="truncate">Logout</span>
 
               <i
                 className="

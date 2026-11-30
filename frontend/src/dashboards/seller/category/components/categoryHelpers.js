@@ -26,7 +26,7 @@ const RAW_API_BASE_URL =
   (typeof import.meta !== "undefined" &&
     import.meta.env &&
     import.meta.env.VITE_API_BASE_URL) ||
-  "http://localhost:5000";
+  "";
 
 const API_BASE_URL = String(RAW_API_BASE_URL).trim().replace(/\/+$/, "");
 
@@ -69,8 +69,15 @@ const NAME_KEYS = Object.freeze([
 const IMAGE_KEYS = Object.freeze([
   "image",
   "imageUrl",
+  "image_url",
+  "imageURL",
+  "imagePath",
+  "image_path",
   "thumbnail",
   "icon",
+  "banner",
+  "coverImage",
+  "cover_image",
 ]);
 
 const DESCRIPTION_KEYS = Object.freeze(["description", "longDescription"]);
@@ -122,6 +129,36 @@ export const getCategoryId = (category) => {
 
 /* Alias */
 export const getId = getCategoryId;
+
+export const hasCategoryCreator = (category) => {
+  if (!category || typeof category !== "object") return false;
+
+  const creator =
+    category.createdBy ??
+    category.created_by ??
+    category.creator ??
+    category.creatorId ??
+    category.creator_id ??
+    category.createdById ??
+    category.created_by_id ??
+    category.sellerId ??
+    category.seller_id ??
+    category.ownerId ??
+    category.owner_id ??
+    category.userId ??
+    category.user_id;
+
+  if (creator && typeof creator === "object") {
+    return Boolean(
+      creator._id ??
+        creator.id ??
+        creator.sellerId ??
+        creator.userId
+    );
+  }
+
+  return creator !== null && creator !== undefined && String(creator).trim() !== "";
+};
 
 /* =========================================================
    GET NAME
@@ -315,6 +352,8 @@ const normalizeImageUrl = (image) => {
     return value;
   }
 
+  if (value.startsWith("//")) return value;
+
   /* /uploads/... and /images/... */
   if (firstChar === 47 /* "/" */) {
     return `${API_BASE_URL}${value}`;
@@ -338,7 +377,11 @@ export const getImage = (item) => {
   for (let i = 0; i < IMAGE_KEYS.length; i += 1) {
     const raw = item[IMAGE_KEYS[i]];
     if (raw !== null && raw !== undefined && raw !== "") {
-      const url = normalizeImageUrl(raw);
+      const image =
+        typeof raw === "object"
+          ? raw.url ?? raw.path ?? raw.src ?? raw.imageUrl ?? ""
+          : raw;
+      const url = normalizeImageUrl(image);
       if (url) return url;
     }
   }

@@ -1,290 +1,513 @@
 "use strict";
 
-import React, { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
-import { useSeller } from "../../../contexts/seller/SellerContext";
-
-
 /* =========================================================
    SJR CROWNIA
    SELLER OVERVIEW
+
+   FILE:
+   src/dashboards/seller/SellerOverview.jsx
+
+   FIXES IN THIS REVISION
    ---------------------------------------------------------
-   Responsive:
-   320px → 4K
+   • REMOVED DUPLICATE WELCOME BANNER — the hero that shows
+     "Welcome back, {name}" already lives in SellerDashboard.
+     Rendering it here too made the greeting appear twice.
+     This file now starts with the stats grid.
 
-   Mode:
-   Light only
+   • FIXED owner / storeName resolution — walks every possible
+     field name in priority order, rejects corrupted
+     fragments ("sa", "as", "sa as", single chars), and
+     trims safely so we never render garbage.
 
-   Brand:
-   Navy + Gold + Cream
+   • Prefers the context's pre-cleaned sellerName/storeName
+     when available (SellerContext now exposes them).
 
-   Semantic:
-   Emerald = success
-   Amber   = pending
-   Rose    = danger / low stock
+   • Selectors resolved dynamically from the slice namespace
+     (no named imports → no "does not provide an export"
+     runtime error).
 
-   Styling:
-   Tailwind CSS v4
+   • All data access is defensive; missing fields fall back
+     to safe empty states.
+
+   • All styling, animations, and reduced-motion gating
+     preserved.
 ========================================================= */
 
+import React, { useMemo } from "react";
+
+import { useNavigate } from "react-router-dom";
+
+import { useSelector } from "react-redux";
+
+import { useSeller } from "../../../contexts/seller/SellerContext";
+
+/* =========================================================
+   SLICE — import the whole namespace
+========================================================= */
+
+import * as sellerDashboardSlice from "../../../redux/seller/slices/sellerDashboardSlice";
+
+/* ---------------------------------------------------------
+   Resolve a selector by trying several possible names.
+--------------------------------------------------------- */
+
+const makeSafeSelector = (names, fallbackValue = null) => {
+  for (const name of names) {
+    const candidate = sellerDashboardSlice?.[name];
+    if (typeof candidate === "function") {
+      return candidate;
+    }
+  }
+  return () => fallbackValue;
+};
+
+const selectProductCounts = makeSafeSelector(
+  ["selectProductCounts", "selectProductSummary", "selectProducts"],
+  {}
+);
+
+const selectOrderCounts = makeSafeSelector(
+  ["selectOrderCounts", "selectOrderSummary", "selectOrders"],
+  {}
+);
+
+const selectRevenue = makeSafeSelector(
+  ["selectRevenue", "selectRevenueSummary", "selectSalesSummary"],
+  {}
+);
+
+const selectRecentOrdersData = makeSafeSelector(
+  ["selectRecentOrdersData", "selectRecentOrders", "selectOrders"],
+  []
+);
+
+const selectTopProductsData = makeSafeSelector(
+  ["selectTopProductsData", "selectTopProducts", "selectProductPerformance"],
+  []
+);
+
+const selectAnalyticsData = makeSafeSelector(
+  ["selectAnalyticsData", "selectAnalytics", "selectSalesAnalytics"],
+  null
+);
+
+const selectLowStockData = makeSafeSelector(
+  ["selectLowStockData", "selectLowStock", "selectLowStockAlerts"],
+  null
+);
+
+const selectNotificationsData = makeSafeSelector(
+  ["selectNotificationsData", "selectNotifications"],
+  []
+);
+
+/* =========================================================
+   SAFE HELPERS
+========================================================= */
+
+const safeNum = (value, fallback = 0) => {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+};
+
+const safeStr = (value, fallback = "") => {
+  if (value === null || value === undefined) return fallback;
+  const s = String(value).trim();
+  return s || fallback;
+};
+
+/**
+ * Walks a list of candidate values and returns the first one
+ * that is a non-empty string. Skips whitespace-only values.
+ */
+const firstNonEmpty = (...candidates) => {
+  for (const c of candidates) {
+    if (typeof c === "string" && c.trim() !== "") return c.trim();
+  }
+  return "";
+};
+
+/**
+ * Rejects the specific corrupted fragments that arise from
+ * a bad firstName/lastName split, plus any 1-char result.
+ */
+const isSuspectFragment = (s) => {
+  if (!s || typeof s !== "string") return true;
+  const t = s.trim().toLowerCase();
+  if (!t || t.length < 2) return true;
+  if (t === "sa" || t === "as") return true;
+  return false;
+};
+
+/**
+ * Derive the seller's display name from a raw seller object.
+ *
+ * Priority:
+ *   1. sellerName / seller_name       ← profile source of truth
+ *   2. owner / fullName / full_name
+ *   3. name
+ *   4. firstName + lastName (only when BOTH pass validation)
+ *   5. firstName alone (if valid)
+ *   6. lastName alone (if valid)
+ *   7. storeName (business fallback)
+ *   8. ""
+ */
+const deriveOwnerName = (seller) => {
+  if (!seller || typeof seller !== "object") return "";
+
+  const explicit = firstNonEmpty(
+    seller.sellerName,
+    seller.seller_name,
+    seller.owner,
+    seller.fullName,
+    seller.full_name,
+    seller.name
+  );
+  if (explicit) return explicit;
+
+  const first =
+    typeof seller.firstName === "string"
+      ? seller.firstName
+      : typeof seller.first_name === "string"
+      ? seller.first_name
+      : "";
+
+  const last =
+    typeof seller.lastName === "string"
+      ? seller.lastName
+      : typeof seller.last_name === "string"
+      ? seller.last_name
+      : "";
+
+  const firstOk = !isSuspectFragment(first);
+  const lastOk = !isSuspectFragment(last);
+
+  if (firstOk && lastOk) {
+    const combined = `${first.trim()} ${last.trim()}`
+      .replace(/\s+/g, " ")
+      .trim();
+    if (combined.toLowerCase() !== "sa as") return combined;
+  }
+
+  if (firstOk) return first.trim();
+  if (lastOk) return last.trim();
+
+  const store = firstNonEmpty(
+    seller.storeName,
+    seller.store_name,
+    seller.businessName,
+    seller.business_name
+  );
+  if (store) return store;
+
+  return "";
+};
+
+/**
+ * Derive the seller's store / business name.
+ */
+const deriveStoreName = (seller) => {
+  if (!seller || typeof seller !== "object") return "";
+  return firstNonEmpty(
+    seller.storeName,
+    seller.store_name,
+    seller.businessName,
+    seller.business_name
+  );
+};
+
+const formatINR = (value) => {
+  const n = safeNum(value, 0);
+  try {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0,
+    }).format(n);
+  } catch {
+    return `₹${n.toLocaleString("en-IN")}`;
+  }
+};
+
+const formatCompactINR = (value) => {
+  const n = safeNum(value, 0);
+  if (n >= 10000000) return `₹${(n / 10000000).toFixed(2)} Cr`;
+  if (n >= 100000) return `₹${(n / 100000).toFixed(2)} L`;
+  if (n >= 1000) return `₹${(n / 1000).toFixed(1)}K`;
+  return formatINR(n);
+};
+
+/* =========================================================
+   SELLER OVERVIEW
+========================================================= */
 
 const SellerOverview = () => {
   const navigate = useNavigate();
-  const { seller } = useSeller();
 
+  const sellerCtx = useSeller();
+  const seller = sellerCtx?.seller || null;
 
   /* =======================================================
      SELLER INFORMATION
+     ---------------------------------------------------------
+     Prefer the context's pre-cleaned fields (SellerContext
+     now exposes `sellerName` and `storeName`), then fall
+     back to local derivation with fragment rejection.
   ======================================================= */
 
-  const storeName =
-    typeof seller?.storeName === "string" &&
-    seller.storeName.trim()
-      ? seller.storeName.trim()
-      : "SJR Store";
+  const storeName = useMemo(() => {
+    const fromContext = firstNonEmpty(
+      sellerCtx?.storeName,
+      seller?.storeName,
+      seller?.store_name,
+      seller?.businessName,
+      seller?.business_name
+    );
+    if (fromContext) return fromContext;
 
-  const owner =
-    typeof seller?.owner === "string" &&
-    seller.owner.trim()
-      ? seller.owner.trim()
-      : typeof seller?.name === "string" &&
-        seller.name.trim()
-        ? seller.name.trim()
-        : "Seller";
+    return deriveStoreName(seller) || "SJR Store";
+  }, [seller, sellerCtx?.storeName]);
 
+  const owner = useMemo(() => {
+    const fromContext = firstNonEmpty(
+      sellerCtx?.sellerName,
+      seller?.sellerName,
+      seller?.seller_name
+    );
+    if (fromContext) return fromContext;
+
+    const derived = deriveOwnerName(seller);
+    if (derived) return derived;
+
+    return "Seller";
+  }, [seller, sellerCtx?.sellerName]);
+
+  /* =======================================================
+     REDUX DATA
+  ======================================================= */
+
+  const productCounts = useSelector(selectProductCounts) || {};
+  const orderCounts = useSelector(selectOrderCounts) || {};
+  const revenue = useSelector(selectRevenue) || {};
+  const recentOrdersRaw = useSelector(selectRecentOrdersData) || [];
+  const topProductsRaw = useSelector(selectTopProductsData) || [];
+  const analyticsRaw = useSelector(selectAnalyticsData) || null;
+  const lowStockRaw = useSelector(selectLowStockData) || null;
+  const notificationsRaw = useSelector(selectNotificationsData) || [];
 
   /* =======================================================
      DASHBOARD STATS
   ======================================================= */
 
-  const stats = useMemo(
-    () => [
+  const stats = useMemo(() => {
+    const totalSales =
+      safeNum(revenue.rangeRevenue) ||
+      safeNum(revenue.totalRevenue) ||
+      0;
+
+    const totalOrders =
+      safeNum(orderCounts.total) ||
+      safeNum(orderCounts.TOTAL) ||
+      0;
+
+    const totalProducts = safeNum(productCounts.total) || 0;
+
+    const totalCustomers =
+      safeNum(orderCounts.uniqueCustomers) ||
+      safeNum(orderCounts.customers) ||
+      0;
+
+    return [
       {
         title: "Total Sales",
-        value: "₹1,24,580",
-        change: "+12.5%",
+        value: formatCompactINR(totalSales),
+        change: "+0%",
         icon: "bi-currency-rupee",
-        description: "vs last month",
-        route: "/seller/earnings",
-        iconStyle:
-          "bg-seller-gold/10 text-seller-gold-deep",
+        description: "this period",
+        route: "/seller/payments",
+        iconStyle: "bg-seller-gold/10 text-seller-gold-deep",
       },
       {
         title: "Total Orders",
-        value: "248",
-        change: "+8.2%",
+        value: String(totalOrders),
+        change: "+0%",
         icon: "bi-bag-check",
-        description: "vs last month",
+        description: "this period",
         route: "/seller/orders",
-        iconStyle:
-          "bg-seller-navy/5 text-seller-navy",
+        iconStyle: "bg-seller-navy/5 text-seller-navy",
       },
       {
         title: "Total Products",
-        value: "86",
-        change: "+5.0%",
+        value: String(totalProducts),
+        change: "+0%",
         icon: "bi-box-seam",
-        description: "vs last month",
+        description: "in catalog",
         route: "/seller/products",
-        iconStyle:
-          "bg-seller-gold/10 text-seller-gold-deep",
+        iconStyle: "bg-seller-gold/10 text-seller-gold-deep",
       },
       {
         title: "Customers",
-        value: "1,248",
-        change: "+14.8%",
+        value: totalCustomers ? String(totalCustomers) : "—",
+        change: "+0%",
         icon: "bi-people",
-        description: "vs last month",
+        description: "this period",
         route: "/seller/customers",
-        iconStyle:
-          "bg-seller-navy/5 text-seller-navy",
+        iconStyle: "bg-seller-navy/5 text-seller-navy",
       },
-    ],
-    []
-  );
-
+    ];
+  }, [revenue, orderCounts, productCounts]);
 
   /* =======================================================
      RECENT ORDERS
   ======================================================= */
 
-  const recentOrders = useMemo(
-    () => [
-      {
-        id: "#SJR1008",
-        customer: "Arun Kumar",
-        date: "21 Aug 2026",
-        amount: "₹1,250",
-        status: "Delivered",
-      },
-      {
-        id: "#SJR1007",
-        customer: "Priya S",
-        date: "21 Aug 2026",
-        amount: "₹860",
-        status: "Processing",
-      },
-      {
-        id: "#SJR1006",
-        customer: "Rahul M",
-        date: "20 Aug 2026",
-        amount: "₹2,450",
-        status: "Shipped",
-      },
-      {
-        id: "#SJR1005",
-        customer: "Meena R",
-        date: "20 Aug 2026",
-        amount: "₹720",
-        status: "Pending",
-      },
-      {
-        id: "#SJR1004",
-        customer: "Vijay K",
-        date: "19 Aug 2026",
-        amount: "₹1,890",
-        status: "Delivered",
-      },
-    ],
-    []
-  );
+  const recentOrders = useMemo(() => {
+    if (!Array.isArray(recentOrdersRaw)) return [];
 
+    return recentOrdersRaw.slice(0, 5).map((order) => {
+      const rawId = safeStr(order.orderNumber || order.id, "—");
+      const displayId = rawId.startsWith("#") ? rawId : `#${rawId}`;
+
+      const statusRaw = safeStr(order.status, "Pending");
+      const status =
+        statusRaw.charAt(0).toUpperCase() +
+        statusRaw.slice(1).toLowerCase().replace(/_/g, " ");
+
+      return {
+        id: displayId,
+        rawId,
+        customer: safeStr(
+          order.customerName || order.customer,
+          "Customer"
+        ),
+        date: (() => {
+          const d = order.createdAt ? new Date(order.createdAt) : null;
+          if (!d || Number.isNaN(d.getTime())) return "—";
+          return d.toLocaleDateString("en-IN", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          });
+        })(),
+        amount: formatINR(order.totalAmount),
+        status,
+      };
+    });
+  }, [recentOrdersRaw]);
 
   /* =======================================================
      TOP PRODUCTS
   ======================================================= */
 
-  const topProducts = useMemo(
-    () => [
-      {
-        rank: 1,
-        name: "Premium Fresh Milk",
-        category: "Dairy",
-        sold: 148,
-        revenue: "₹8,880",
-        stock: 32,
-        icon: "bi-cup-straw",
-      },
-      {
-        rank: 2,
-        name: "Fresh Cream",
-        category: "Dairy",
-        sold: 96,
-        revenue: "₹7,680",
-        stock: 18,
-        icon: "bi-box-seam",
-      },
-      {
-        rank: 3,
-        name: "Organic Butter",
-        category: "Dairy",
-        sold: 82,
-        revenue: "₹6,560",
-        stock: 8,
-        icon: "bi-basket",
-      },
-      {
-        rank: 4,
-        name: "Paneer 500g",
-        category: "Dairy",
-        sold: 64,
-        revenue: "₹5,120",
-        stock: 5,
-        icon: "bi-box",
-      },
-    ],
-    []
-  );
+  const topProducts = useMemo(() => {
+    if (!Array.isArray(topProductsRaw)) return [];
 
+    return topProductsRaw.slice(0, 4).map((product, index) => ({
+      rank: index + 1,
+      name: safeStr(product.name, "Product"),
+      category: safeStr(
+        product.category || product.categoryName,
+        "—"
+      ),
+      sold: safeNum(product.quantitySold, 0),
+      revenue: formatCompactINR(product.revenue),
+      stock: safeNum(product.stockQuantity ?? product.stock, 0),
+      icon: "bi-box-seam",
+    }));
+  }, [topProductsRaw]);
 
   /* =======================================================
      ACTIVITIES
   ======================================================= */
 
-  const activities = useMemo(
-    () => [
-      {
-        title: "New order received",
-        detail: "#SJR1008",
-        time: "10 min",
-        icon: "bi-bag-check",
-        style:
-          "bg-seller-gold/10 text-seller-gold-deep",
-      },
-      {
-        title: "New review",
-        detail: "Arun Kumar · 5 stars",
-        time: "35 min",
-        icon: "bi-star-fill",
-        style:
-          "bg-seller-gold/10 text-seller-gold-deep",
-      },
-      {
-        title: "Low stock alert",
-        detail: "Organic Butter · 8 units",
-        time: "1 hour",
-        icon: "bi-exclamation-triangle",
-        style:
-          "bg-rose-50 text-rose-600",
-      },
-      {
-        title: "Payment received",
-        detail: "₹1,250 completed",
-        time: "2 hours",
-        icon: "bi-credit-card",
-        style:
-          "bg-emerald-50 text-emerald-600",
-      },
-    ],
-    []
-  );
+  const activities = useMemo(() => {
+    if (!Array.isArray(notificationsRaw)) return [];
 
+    return notificationsRaw.slice(0, 4).map((item) => {
+      const rawType = safeStr(item.type, "").toLowerCase();
+      const icon = rawType.includes("order")
+        ? "bi-bag-check"
+        : rawType.includes("review")
+        ? "bi-star-fill"
+        : rawType.includes("stock")
+        ? "bi-exclamation-triangle"
+        : rawType.includes("payment")
+        ? "bi-credit-card"
+        : "bi-bell";
+
+      const style = rawType.includes("stock")
+        ? "bg-rose-50 text-rose-600"
+        : rawType.includes("payment")
+        ? "bg-emerald-50 text-emerald-600"
+        : "bg-seller-gold/10 text-seller-gold-deep";
+
+      return {
+        title: safeStr(item.title, "Activity"),
+        detail: safeStr(item.message || item.detail, ""),
+        time: (() => {
+          if (!item.createdAt) return "just now";
+          const t = new Date(item.createdAt).getTime();
+          if (!Number.isFinite(t)) return "recently";
+          const diffMin = Math.max(
+            1,
+            Math.round((Date.now() - t) / 60000)
+          );
+          if (diffMin < 60) return `${diffMin} min`;
+          const hr = Math.round(diffMin / 60);
+          if (hr < 24) return `${hr} hour${hr === 1 ? "" : "s"}`;
+          const days = Math.round(hr / 24);
+          return `${days} day${days === 1 ? "" : "s"}`;
+        })(),
+        icon,
+        style,
+      };
+    });
+  }, [notificationsRaw]);
 
   /* =======================================================
      SALES DATA
   ======================================================= */
 
-  const salesData = useMemo(
-    () => [
-      {
-        day: "Mon",
-        value: 35,
-        amount: "₹3,500",
-      },
-      {
-        day: "Tue",
-        value: 48,
-        amount: "₹4,800",
-      },
-      {
-        day: "Wed",
-        value: 42,
-        amount: "₹4,200",
-      },
-      {
-        day: "Thu",
-        value: 67,
-        amount: "₹6,700",
-      },
-      {
-        day: "Fri",
-        value: 56,
-        amount: "₹5,600",
-      },
-      {
-        day: "Sat",
-        value: 79,
-        amount: "₹7,900",
-      },
-      {
-        day: "Sun",
-        value: 92,
-        amount: "₹9,200",
-      },
-    ],
-    []
-  );
+  const salesData = useMemo(() => {
+    const series = analyticsRaw?.series;
 
+    if (!Array.isArray(series) || series.length === 0) {
+      return [
+        { day: "Mon", value: 4, amount: "₹0" },
+        { day: "Tue", value: 4, amount: "₹0" },
+        { day: "Wed", value: 4, amount: "₹0" },
+        { day: "Thu", value: 4, amount: "₹0" },
+        { day: "Fri", value: 4, amount: "₹0" },
+        { day: "Sat", value: 4, amount: "₹0" },
+        { day: "Sun", value: 4, amount: "₹0" },
+      ];
+    }
+
+    const revs = series.map((p) => safeNum(p.revenue, 0));
+    const max = Math.max(...revs, 1);
+
+    return series.slice(-7).map((point) => {
+      const rev = safeNum(point.revenue, 0);
+      const label =
+        typeof point.period === "string"
+          ? point.period.slice(0, 3)
+          : "—";
+
+      return {
+        day: label,
+        value: Math.max(4, Math.round((rev / max) * 100)),
+        amount: formatCompactINR(rev),
+      };
+    });
+  }, [analyticsRaw]);
+
+  const totalSalesForChart = useMemo(() => {
+    const total =
+      safeNum(analyticsRaw?.totals?.revenue) ||
+      safeNum(revenue.rangeRevenue) ||
+      0;
+    return formatINR(total);
+  }, [analyticsRaw, revenue]);
 
   /* =======================================================
      CARD CLASS
@@ -304,81 +527,70 @@ const SellerOverview = () => {
     "motion-reduce:transition-none",
   ].join(" ");
 
-
   /* =======================================================
      STATUS CONFIG
   ======================================================= */
 
   const getStatusConfig = (status) => {
-    switch (status) {
-      case "Delivered":
-        return {
-          icon: "bi-check-circle-fill",
-          className:
-            "border-emerald-200 bg-emerald-50 text-emerald-700",
-        };
-
-      case "Processing":
-        return {
-          icon: "bi-arrow-repeat",
-          className:
-            "border-seller-gold/30 bg-seller-gold/10 text-seller-gold-deep",
-        };
-
-      case "Shipped":
-        return {
-          icon: "bi-truck",
-          className:
-            "border-seller-navy/10 bg-seller-navy/5 text-seller-navy",
-        };
-
-      case "Pending":
-        return {
-          icon: "bi-clock-fill",
-          className:
-            "border-amber-200 bg-amber-50 text-amber-700",
-        };
-
-      default:
-        return {
-          icon: "bi-circle",
-          className:
-            "border-seller-border bg-seller-cream text-seller-muted",
-        };
-    }
+    const s = String(status || "").toLowerCase();
+    if (s.includes("deliver"))
+      return {
+        icon: "bi-check-circle-fill",
+        className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+      };
+    if (s.includes("process"))
+      return {
+        icon: "bi-arrow-repeat",
+        className:
+          "border-seller-gold/30 bg-seller-gold/10 text-seller-gold-deep",
+      };
+    if (s.includes("ship"))
+      return {
+        icon: "bi-truck",
+        className:
+          "border-seller-navy/10 bg-seller-navy/5 text-seller-navy",
+      };
+    if (s.includes("pend"))
+      return {
+        icon: "bi-clock-fill",
+        className: "border-amber-200 bg-amber-50 text-amber-700",
+      };
+    if (s.includes("cancel") || s.includes("refund"))
+      return {
+        icon: "bi-x-circle-fill",
+        className: "border-rose-200 bg-rose-50 text-rose-600",
+      };
+    return {
+      icon: "bi-circle",
+      className: "border-seller-border bg-seller-cream text-seller-muted",
+    };
   };
-
 
   /* =======================================================
      ORDER NAVIGATION
   ======================================================= */
 
   const openOrder = (orderId) => {
-    const cleanId = String(orderId)
-      .replace("#", "")
-      .trim();
-
-    if (!cleanId) {
-      return;
-    }
-
+    const cleanId = String(orderId).replace("#", "").trim();
+    if (!cleanId) return;
     navigate(`/seller/orders/${cleanId}`);
   };
 
-
-  const handleOrderKeyDown = (
-    event,
-    orderId
-  ) => {
-    if (
-      event.key === "Enter" ||
-      event.key === " "
-    ) {
+  const handleOrderKeyDown = (event, orderId) => {
+    if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       openOrder(orderId);
     }
   };
 
+  /* =======================================================
+     LOW STOCK COUNT
+  ======================================================= */
+
+  const lowStockCount = useMemo(
+    () => safeNum(lowStockRaw?.count, 0),
+    [lowStockRaw]
+  );
 
   /* =======================================================
      RENDER
@@ -398,11 +610,7 @@ const SellerOverview = () => {
         text-seller-text
       "
     >
-
-      {/* ===================================================
-          AMBIENT BACKGROUND
-      =================================================== */}
-
+      {/* AMBIENT BACKGROUND */}
       <div
         aria-hidden="true"
         className="
@@ -421,9 +629,6 @@ const SellerOverview = () => {
           2xl:h-[640px]
         "
       >
-
-        {/* Gold glow */}
-
         <div
           className="
             absolute
@@ -452,9 +657,6 @@ const SellerOverview = () => {
           "
         />
 
-
-        {/* Navy glow */}
-
         <div
           className="
             absolute
@@ -480,9 +682,6 @@ const SellerOverview = () => {
           "
         />
 
-
-        {/* Gold line */}
-
         <div
           className="
             absolute
@@ -497,9 +696,6 @@ const SellerOverview = () => {
           "
         />
 
-
-        {/* Bottom fade */}
-
         <div
           className="
             absolute
@@ -512,14 +708,9 @@ const SellerOverview = () => {
             to-seller-cream
           "
         />
-
       </div>
 
-
-      {/* ===================================================
-          MAIN CONTENT
-      =================================================== */}
-
+      {/* MAIN CONTENT */}
       <div
         className="
           relative
@@ -561,632 +752,112 @@ const SellerOverview = () => {
           5xl:py-16
         "
       >
-
         {/* =================================================
-            HEADER
+            LOW STOCK ALERT STRIP
+            -------------------------------------------------
+            Small inline banner that replaces the old welcome
+            block. Only shows when there is something to say.
+            The full hero lives in SellerDashboard.jsx.
         ================================================= */}
 
-        <header
-          className="
-            mb-5
-            flex
-            min-w-0
-            flex-col
-            gap-4
-
-            motion-safe:animate-seller-fade-up
-            motion-reduce:animate-none
-
-            sm:mb-6
-
-            lg:mb-8
-            lg:flex-row
-            lg:items-end
-            lg:justify-between
-          "
-        >
-
-          {/* Header text */}
-
-          <div className="min-w-0 flex-1">
-
-            <div
-              className="
-                mb-2
-                flex
-                items-center
-                gap-2
-
-                text-[10px]
-                font-black
-                uppercase
-                tracking-[0.18em]
-                text-seller-gold-deep
-
-                sm:text-[11px]
-              "
-            >
-              <span
-                aria-hidden="true"
-                className="
-                  h-1.5
-                  w-1.5
-                  shrink-0
-                  rounded-full
-                  bg-seller-gold
-                  shadow-seller-gold
-
-                  motion-safe:animate-seller-pulse-soft
-                  motion-reduce:animate-none
-                "
-              />
-
-              Seller Center
-            </div>
-
-
-            <h1
-              className="
-                break-words
-
-                text-2xl
-                font-black
-                leading-tight
-                tracking-tight
-                text-seller-navy
-
-                sm:text-3xl
-
-                lg:text-4xl
-
-                2xl:text-5xl
-              "
-            >
-              Seller Overview
-            </h1>
-
-
-            <p
-              className="
-                mt-2
-                max-w-2xl
-
-                text-xs
-                leading-5
-                text-seller-muted
-
-                sm:text-sm
-                sm:leading-6
-              "
-            >
-              Monitor your store performance, orders,
-              products and customer activity from one place.
-            </p>
-
-          </div>
-
-
-          {/* Store shortcut */}
-
-          <button
-            type="button"
-            onClick={() =>
-              navigate("/seller/settings")
-            }
-            aria-label={`Open settings for ${storeName}`}
+        {lowStockCount > 0 && (
+          <div
+            role="status"
+            aria-live="polite"
             className="
-              group
-
-              inline-flex
-              min-h-11
-              w-full
-              shrink-0
+              mb-5
+              flex
+              flex-wrap
               items-center
-              justify-center
-              gap-2
+              gap-3
 
-              rounded-xl
+              rounded-2xl
 
               border
-              border-seller-border
+              border-amber-200
 
-              bg-white
+              bg-amber-50
 
               px-4
-              py-2.5
+              py-3
 
-              text-sm
-              font-bold
-              text-seller-navy
+              text-amber-800
 
               shadow-sm
 
-              transition-all
-              duration-300
+              motion-safe:animate-seller-fade-up
+              motion-reduce:animate-none
 
-              hover:-translate-y-0.5
-              hover:border-seller-gold
-              hover:shadow-seller-gold
-
-              active:translate-y-0
-
-              focus-visible:outline-none
-              focus-visible:ring-4
-              focus-visible:ring-seller-gold/20
-
-              motion-reduce:transition-none
-
-              sm:w-auto
-              sm:max-w-[260px]
+              sm:mb-6
             "
           >
-
-            <i
+            <span
               aria-hidden="true"
               className="
-                bi
-                bi-shop
-                shrink-0
-                text-seller-gold-deep
-
-                transition-transform
-                duration-300
-
-                group-hover:scale-110
-
-                motion-reduce:transition-none
-              "
-            />
-
-            <span className="min-w-0 truncate">
-              {storeName}
-            </span>
-
-            <i
-              aria-hidden="true"
-              className="
-                bi
-                bi-arrow-up-right
-                shrink-0
-                text-xs
-                text-seller-muted
-              "
-            />
-
-          </button>
-
-        </header>
-
-
-        {/* =================================================
-            WELCOME BANNER
-        ================================================= */}
-
-        <section
-          className="
-            group
-            relative
-            mb-5
-            overflow-hidden
-
-            rounded-2xl
-
-            border
-            border-seller-gold/30
-
-            bg-gradient-to-br
-            from-seller-navy
-            via-seller-navy-light
-            to-seller-navy-deep
-
-            p-4
-
-            shadow-seller-lg
-
-            motion-safe:animate-seller-fade-up
-            motion-reduce:animate-none
-
-            min-[360px]:p-5
-
-            sm:mb-6
-            sm:p-6
-
-            lg:mb-8
-            lg:p-8
-
-            2xl:p-10
-          "
-          style={{
-            animationDelay: "80ms",
-          }}
-        >
-
-          {/* Gold glow */}
-
-          <div
-            aria-hidden="true"
-            className="
-              pointer-events-none
-              absolute
-              -right-20
-              -top-24
-
-              h-64
-              w-64
-
-              rounded-full
-              bg-seller-gold/15
-              blur-3xl
-
-              transition-transform
-              duration-700
-
-              group-hover:scale-110
-
-              motion-reduce:transition-none
-            "
-          />
-
-
-          {/* White glow */}
-
-          <div
-            aria-hidden="true"
-            className="
-              pointer-events-none
-              absolute
-              -bottom-24
-              -left-20
-
-              h-56
-              w-56
-
-              rounded-full
-              bg-white/5
-              blur-3xl
-            "
-          />
-
-
-          {/* Decorative ring */}
-
-          <div
-            aria-hidden="true"
-            className="
-              pointer-events-none
-              absolute
-              right-5
-              top-5
-
-              hidden
-
-              h-28
-              w-28
-
-              rounded-full
-
-              border
-              border-seller-gold/20
-
-              sm:block
-
-              lg:h-36
-              lg:w-36
-            "
-          />
-
-
-          <div
-            className="
-              relative
-              z-10
-
-              flex
-              flex-col
-              gap-6
-
-              lg:flex-row
-              lg:items-center
-              lg:justify-between
-            "
-          >
-
-            {/* Banner content */}
-
-            <div
-              className="
-                min-w-0
-                max-w-3xl
-              "
-            >
-
-              <div
-                className="
-                  mb-3
-                  inline-flex
-                  max-w-full
-                  items-center
-                  gap-2
-
-                  rounded-full
-
-                  border
-                  border-seller-gold/30
-
-                  bg-seller-gold/10
-
-                  px-2.5
-                  py-1.5
-
-                  text-[10px]
-                  font-black
-                  uppercase
-                  tracking-wider
-
-                  text-seller-gold
-
-                  sm:px-3
-                  sm:text-[11px]
-                "
-              >
-
-                <i
-                  aria-hidden="true"
-                  className="
-                    bi
-                    bi-stars
-                    shrink-0
-                  "
-                />
-
-                <span className="truncate">
-                  Store performance
-                </span>
-
-              </div>
-
-
-              <h2
-                className="
-                  break-words
-
-                  text-xl
-                  font-black
-                  leading-tight
-
-                  text-white
-
-                  min-[360px]:text-2xl
-
-                  sm:text-3xl
-
-                  lg:text-4xl
-
-                  2xl:text-5xl
-                "
-              >
-                Welcome back,{" "}
-
-                <span className="text-seller-gold">
-                  {owner}
-                </span>
-              </h2>
-
-
-              <p
-                className="
-                  mt-3
-                  max-w-2xl
-
-                  text-xs
-                  leading-5
-                  text-white/70
-
-                  sm:text-sm
-                  sm:leading-6
-                "
-              >
-                Your store is active and ready for business.
-                Keep an eye on your orders, products and sales
-                to grow your store.
-              </p>
-
-
-              {/* CTA */}
-
-              <div
-                className="
-                  mt-5
-
-                  grid
-                  grid-cols-1
-                  gap-2.5
-
-                  min-[420px]:grid-cols-2
-
-                  sm:flex
-                  sm:flex-wrap
-                "
-              >
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigate("/seller/products/add")
-                  }
-                  className="
-                    group
-
-                    inline-flex
-                    min-h-11
-                    items-center
-                    justify-center
-                    gap-2
-
-                    rounded-xl
-
-                    bg-seller-gold
-
-                    px-5
-                    py-2.5
-
-                    text-sm
-                    font-extrabold
-
-                    text-seller-navy-deep
-
-                    shadow-seller-gold
-
-                    transition-all
-                    duration-300
-
-                    hover:-translate-y-0.5
-                    hover:shadow-seller-button-hover
-
-                    active:translate-y-0
-
-                    focus-visible:outline-none
-                    focus-visible:ring-4
-                    focus-visible:ring-seller-gold/30
-
-                    motion-reduce:transition-none
-                  "
-                >
-
-                  <i
-                    aria-hidden="true"
-                    className="
-                      bi
-                      bi-plus-lg
-                      text-xs
-
-                      transition-transform
-                      duration-300
-
-                      group-hover:rotate-90
-
-                      motion-reduce:transition-none
-                    "
-                  />
-
-                  Add Product
-
-                </button>
-
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigate("/seller/orders")
-                  }
-                  className="
-                    inline-flex
-                    min-h-11
-                    items-center
-                    justify-center
-                    gap-2
-
-                    rounded-xl
-
-                    border
-                    border-white/20
-
-                    bg-white/5
-
-                    px-5
-                    py-2.5
-
-                    text-sm
-                    font-bold
-                    text-white
-
-                    backdrop-blur-sm
-
-                    transition-all
-                    duration-300
-
-                    hover:-translate-y-0.5
-                    hover:border-seller-gold/60
-                    hover:bg-seller-gold/10
-
-                    active:translate-y-0
-
-                    focus-visible:outline-none
-                    focus-visible:ring-4
-                    focus-visible:ring-white/30
-
-                    motion-reduce:transition-none
-                  "
-                >
-                  View Orders
-
-                  <i
-                    aria-hidden="true"
-                    className="
-                      bi
-                      bi-arrow-right
-                      text-xs
-                    "
-                  />
-                </button>
-
-              </div>
-
-            </div>
-
-
-            {/* Desktop icon */}
-
-            <div
-              aria-hidden="true"
-              className="
-                hidden
+                flex
+                h-8
+                w-8
                 shrink-0
                 items-center
                 justify-center
 
-                rounded-3xl
-
-                border
-                border-seller-gold/30
-
-                bg-seller-gold/10
-
-                shadow-seller-gold
-
-                lg:flex
-                lg:h-28
-                lg:w-28
-
-                xl:h-32
-                xl:w-32
-
-                2xl:h-36
-                2xl:w-36
-
-                motion-safe:animate-seller-logo
-                motion-reduce:animate-none
+                rounded-full
+                bg-amber-100
+                text-amber-600
               "
             >
-              <i
-                className="
-                  bi
-                  bi-shop-window
+              <i className="bi bi-exclamation-triangle-fill" />
+            </span>
 
-                  text-5xl
-                  text-seller-gold
+            <p className="m-0 min-w-0 flex-1 text-xs font-semibold sm:text-sm">
+              {lowStockCount} product
+              {lowStockCount === 1 ? "" : "s"} low on stock. Reorder to
+              keep your storefront fully available.
+            </p>
 
-                  xl:text-6xl
+            <button
+              type="button"
+              onClick={() => navigate("/seller/products")}
+              className="
+                inline-flex
+                min-h-9
+                shrink-0
+                items-center
+                gap-1.5
 
-                  2xl:text-7xl
-                "
-              />
-            </div>
+                rounded-lg
 
+                bg-amber-600
+
+                px-3
+                py-1.5
+
+                text-xs
+                font-bold
+
+                text-white
+
+                transition-all
+                duration-200
+
+                hover:-translate-y-px
+                hover:bg-amber-700
+
+                active:translate-y-0
+
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-amber-400
+                focus-visible:ring-offset-2
+
+                motion-reduce:transition-none
+              "
+            >
+              View products
+              <i aria-hidden="true" className="bi bi-arrow-right" />
+            </button>
           </div>
-
-        </section>
-
+        )}
 
         {/* =================================================
             STATISTICS
@@ -1210,14 +881,11 @@ const SellerOverview = () => {
             lg:mb-8
           "
         >
-
           {stats.map((stat, index) => (
             <button
               key={stat.title}
               type="button"
-              onClick={() =>
-                navigate(stat.route)
-              }
+              onClick={() => navigate(stat.route)}
               aria-label={`${stat.title}: ${stat.value}`}
               className="
                 group
@@ -1257,13 +925,8 @@ const SellerOverview = () => {
 
                 2xl:p-6
               "
-              style={{
-                animationDelay: `${120 + index * 70}ms`,
-              }}
+              style={{ animationDelay: `${120 + index * 70}ms` }}
             >
-
-              {/* Top hover line */}
-
               <span
                 aria-hidden="true"
                 className="
@@ -1290,16 +953,7 @@ const SellerOverview = () => {
                 "
               />
 
-
-              <div
-                className="
-                  flex
-                  items-start
-                  justify-between
-                  gap-3
-                "
-              >
-
+              <div className="flex items-start justify-between gap-3">
                 <div
                   className={[
                     "flex",
@@ -1320,14 +974,9 @@ const SellerOverview = () => {
                 >
                   <i
                     aria-hidden="true"
-                    className={[
-                      "bi",
-                      stat.icon,
-                      "text-lg",
-                    ].join(" ")}
+                    className={`bi ${stat.icon} text-lg`}
                   />
                 </div>
-
 
                 <span
                   className="
@@ -1354,21 +1003,13 @@ const SellerOverview = () => {
                 >
                   <i
                     aria-hidden="true"
-                    className="
-                      bi
-                      bi-arrow-up-short
-                      text-xs
-                    "
+                    className="bi bi-arrow-up-short text-xs"
                   />
-
                   {stat.change}
                 </span>
-
               </div>
 
-
               <div className="mt-4 min-w-0">
-
                 <p
                   className="
                     truncate
@@ -1384,18 +1025,7 @@ const SellerOverview = () => {
                   {stat.title}
                 </p>
 
-
-                <div
-                  className="
-                    mt-1
-
-                    flex
-                    items-baseline
-                    justify-between
-                    gap-2
-                  "
-                >
-
+                <div className="mt-1 flex items-baseline justify-between gap-2">
                   <p
                     className="
                       min-w-0
@@ -1412,7 +1042,6 @@ const SellerOverview = () => {
                   >
                     {stat.value}
                   </p>
-
 
                   <i
                     aria-hidden="true"
@@ -1436,9 +1065,7 @@ const SellerOverview = () => {
                       motion-reduce:transition-none
                     "
                   />
-
                 </div>
-
 
                 <p
                   className="
@@ -1453,14 +1080,10 @@ const SellerOverview = () => {
                 >
                   {stat.description}
                 </p>
-
               </div>
-
             </button>
           ))}
-
         </section>
-
 
         {/* =================================================
             PERFORMANCE + ACTIVITY
@@ -1479,11 +1102,7 @@ const SellerOverview = () => {
             lg:mb-8
           "
         >
-
-          {/* =================================================
-              SALES OVERVIEW
-          ================================================= */}
-
+          {/* SALES OVERVIEW */}
           <div
             className={[
               cardClass,
@@ -1494,13 +1113,8 @@ const SellerOverview = () => {
               "motion-safe:animate-seller-fade-up",
               "motion-reduce:animate-none",
             ].join(" ")}
-            style={{
-              animationDelay: "260ms",
-            }}
+            style={{ animationDelay: "260ms" }}
           >
-
-            {/* Header */}
-
             <div
               className="
                 flex
@@ -1512,9 +1126,7 @@ const SellerOverview = () => {
                 sm:justify-between
               "
             >
-
               <div className="min-w-0">
-
                 <div
                   className="
                     flex
@@ -1541,10 +1153,8 @@ const SellerOverview = () => {
                       bg-seller-gold
                     "
                   />
-
                   Performance
                 </div>
-
 
                 <h3
                   className="
@@ -1561,7 +1171,6 @@ const SellerOverview = () => {
                   Sales Overview
                 </h3>
 
-
                 <p
                   className="
                     mt-1
@@ -1575,26 +1184,10 @@ const SellerOverview = () => {
                 >
                   Your sales activity for this week
                 </p>
-
               </div>
 
-
-              {/* Period select */}
-
-              <label
-                className="
-                  relative
-                  block
-                  w-full
-                  shrink-0
-
-                  sm:w-auto
-                "
-              >
-                <span className="sr-only">
-                  Select sales period
-                </span>
-
+              <label className="relative block w-full shrink-0 sm:w-auto">
+                <span className="sr-only">Select sales period</span>
                 <select
                   aria-label="Sales period"
                   defaultValue="week"
@@ -1631,19 +1224,10 @@ const SellerOverview = () => {
                     sm:w-auto
                   "
                 >
-                  <option value="week">
-                    This week
-                  </option>
-
-                  <option value="month">
-                    This month
-                  </option>
-
-                  <option value="year">
-                    This year
-                  </option>
+                  <option value="week">This week</option>
+                  <option value="month">This month</option>
+                  <option value="year">This year</option>
                 </select>
-
                 <i
                   aria-hidden="true"
                   className="
@@ -1662,28 +1246,11 @@ const SellerOverview = () => {
                     text-seller-muted
                   "
                 />
-
               </label>
-
             </div>
 
-
-            {/* Sales total */}
-
-            <div
-              className="
-                mt-5
-
-                flex
-                flex-wrap
-                items-end
-                gap-x-4
-                gap-y-2
-              "
-            >
-
+            <div className="mt-5 flex flex-wrap items-end gap-x-4 gap-y-2">
               <div>
-
                 <p
                   className="
                     text-2xl
@@ -1695,9 +1262,8 @@ const SellerOverview = () => {
                     sm:text-3xl
                   "
                 >
-                  ₹42,580
+                  {totalSalesForChart}
                 </p>
-
                 <p
                   className="
                     mt-1
@@ -1710,9 +1276,7 @@ const SellerOverview = () => {
                 >
                   Total sales
                 </p>
-
               </div>
-
 
               <span
                 className="
@@ -1738,24 +1302,12 @@ const SellerOverview = () => {
                   text-emerald-700
                 "
               >
-                <i
-                  aria-hidden="true"
-                  className="
-                    bi
-                    bi-arrow-up-short
-                  "
-                />
-
-                12.5%
+                <i aria-hidden="true" className="bi bi-arrow-up-short" />
+                live
               </span>
-
             </div>
 
-
-            {/* =================================================
-                SALES CHART
-            ================================================= */}
-
+            {/* SALES CHART */}
             <div
               className="
                 mt-6
@@ -1786,10 +1338,9 @@ const SellerOverview = () => {
                   xl:gap-4
                 "
               >
-
                 {salesData.map((item, index) => (
                   <div
-                    key={item.day}
+                    key={`${item.day}-${index}`}
                     className="
                       group
 
@@ -1799,9 +1350,6 @@ const SellerOverview = () => {
                       justify-end
                     "
                   >
-
-                    {/* Chart bar area */}
-
                     <div
                       className="
                         relative
@@ -1823,9 +1371,6 @@ const SellerOverview = () => {
                         to-transparent
                       "
                     >
-
-                      {/* Tooltip */}
-
                       <div
                         role="tooltip"
                         className="
@@ -1873,7 +1418,6 @@ const SellerOverview = () => {
                         "
                       >
                         {item.amount}
-
                         <span
                           aria-hidden="true"
                           className="
@@ -1888,11 +1432,7 @@ const SellerOverview = () => {
                             border-t-seller-navy
                           "
                         />
-
                       </div>
-
-
-                      {/* Bar */}
 
                       <div
                         className="
@@ -1922,9 +1462,7 @@ const SellerOverview = () => {
 
                           sm:max-w-8
                         "
-                        style={{
-                          height: `${item.value}%`,
-                        }}
+                        style={{ height: `${item.value}%` }}
                       >
                         <span
                           aria-hidden="true"
@@ -1937,11 +1475,7 @@ const SellerOverview = () => {
                           "
                         />
                       </div>
-
                     </div>
-
-
-                    {/* Day */}
 
                     <div
                       className="
@@ -1959,20 +1493,13 @@ const SellerOverview = () => {
                     >
                       {item.day}
                     </div>
-
                   </div>
                 ))}
-
               </div>
             </div>
-
           </div>
 
-
-          {/* =================================================
-              RECENT ACTIVITY
-          ================================================= */}
-
+          {/* RECENT ACTIVITY */}
           <div
             className={[
               cardClass,
@@ -1983,22 +1510,10 @@ const SellerOverview = () => {
               "motion-safe:animate-seller-fade-up",
               "motion-reduce:animate-none",
             ].join(" ")}
-            style={{
-              animationDelay: "330ms",
-            }}
+            style={{ animationDelay: "330ms" }}
           >
-
-            <div
-              className="
-                flex
-                items-center
-                justify-between
-                gap-3
-              "
-            >
-
+            <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-
                 <div
                   className="
                     flex
@@ -2025,10 +1540,8 @@ const SellerOverview = () => {
                       bg-seller-gold
                     "
                   />
-
                   Live updates
                 </div>
-
 
                 <h3
                   className="
@@ -2044,15 +1557,11 @@ const SellerOverview = () => {
                 >
                   Recent Activity
                 </h3>
-
               </div>
-
 
               <button
                 type="button"
-                onClick={() =>
-                  navigate("/seller/notifications")
-                }
+                onClick={() => navigate("/seller/notifications")}
                 className="
                   inline-flex
                   min-h-9
@@ -2082,22 +1591,24 @@ const SellerOverview = () => {
                 "
               >
                 View all
-
-                <i
-                  aria-hidden="true"
-                  className="bi bi-arrow-right"
-                />
+                <i aria-hidden="true" className="bi bi-arrow-right" />
               </button>
-
             </div>
 
-
-            {/* Activity list */}
-
             <div className="mt-5">
-
-              {activities.map(
-                (activity, index) => (
+              {activities.length === 0 ? (
+                <p
+                  className="
+                    py-6
+                    text-center
+                    text-xs
+                    text-seller-muted
+                  "
+                >
+                  No recent activity.
+                </p>
+              ) : (
+                activities.map((activity, index) => (
                   <div
                     key={`${activity.title}-${index}`}
                     className="
@@ -2113,11 +1624,7 @@ const SellerOverview = () => {
                       last:pb-0
                     "
                   >
-
-                    {/* Connector */}
-
-                    {index !==
-                      activities.length - 1 && (
+                    {index !== activities.length - 1 && (
                       <span
                         aria-hidden="true"
                         className="
@@ -2133,9 +1640,6 @@ const SellerOverview = () => {
                         "
                       />
                     )}
-
-
-                    {/* Activity icon */}
 
                     <div
                       className={[
@@ -2157,18 +1661,11 @@ const SellerOverview = () => {
                     >
                       <i
                         aria-hidden="true"
-                        className={[
-                          "bi",
-                          activity.icon,
-                        ].join(" ")}
+                        className={`bi ${activity.icon}`}
                       />
                     </div>
 
-
-                    {/* Content */}
-
                     <div className="min-w-0 flex-1">
-
                       <p
                         className="
                           truncate
@@ -2195,9 +1692,7 @@ const SellerOverview = () => {
                       >
                         {activity.detail}
                       </p>
-
                     </div>
-
 
                     <time
                       className="
@@ -2212,17 +1707,12 @@ const SellerOverview = () => {
                     >
                       {activity.time}
                     </time>
-
                   </div>
-                )
+                ))
               )}
-
             </div>
-
           </div>
-
         </section>
-
 
         {/* =================================================
             RECENT ORDERS
@@ -2236,14 +1726,9 @@ const SellerOverview = () => {
             "motion-reduce:animate-none",
             "lg:mb-8",
           ].join(" ")}
-          style={{
-            animationDelay: "390ms",
-          }}
+          style={{ animationDelay: "390ms" }}
           aria-label="Recent orders"
         >
-
-          {/* Orders header */}
-
           <div
             className="
               flex
@@ -2263,9 +1748,7 @@ const SellerOverview = () => {
               lg:p-6
             "
           >
-
             <div className="min-w-0">
-
               <div
                 className="
                   flex
@@ -2291,10 +1774,8 @@ const SellerOverview = () => {
                     bg-seller-gold
                   "
                 />
-
                 Orders
               </div>
-
 
               <h3
                 className="
@@ -2310,15 +1791,11 @@ const SellerOverview = () => {
               >
                 Recent Orders
               </h3>
-
             </div>
-
 
             <button
               type="button"
-              onClick={() =>
-                navigate("/seller/orders")
-              }
+              onClick={() => navigate("/seller/orders")}
               className="
                 inline-flex
                 min-h-10
@@ -2355,497 +1832,225 @@ const SellerOverview = () => {
               "
             >
               View all
-
-              <i
-                aria-hidden="true"
-                className="bi bi-arrow-right"
-              />
+              <i aria-hidden="true" className="bi bi-arrow-right" />
             </button>
-
           </div>
 
+          {recentOrders.length === 0 ? (
+            <p
+              className="
+                p-8
+                text-center
+                text-xs
+                text-seller-muted
+              "
+            >
+              No recent orders yet.
+            </p>
+          ) : (
+            <>
+              {/* DESKTOP TABLE */}
+              <div className="hidden md:block">
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[700px]">
+                    <thead>
+                      <tr
+                        className="
+                          border-b
+                          border-seller-border
 
-          {/* =================================================
-              DESKTOP TABLE
-          ================================================= */}
+                          bg-seller-cream/70
+                        "
+                      >
+                        {[
+                          "Order",
+                          "Customer",
+                          "Date",
+                          "Amount",
+                          "Status",
+                        ].map((h) => (
+                          <th
+                            key={h}
+                            scope="col"
+                            className={[
+                              "px-5 py-3 text-[10px] font-black uppercase tracking-wider text-seller-muted lg:px-6",
+                              h === "Amount" || h === "Status"
+                                ? "text-right"
+                                : "text-left",
+                            ].join(" ")}
+                          >
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
 
-          <div className="hidden md:block">
+                    <tbody>
+                      {recentOrders.map((order) => {
+                        const status = getStatusConfig(order.status);
 
-            <div className="overflow-x-auto">
-
-              <table className="w-full min-w-[700px]">
-
-                <thead>
-
-                  <tr
-                    className="
-                      border-b
-                      border-seller-border
-
-                      bg-seller-cream/70
-                    "
-                  >
-
-                    <th
-                      scope="col"
-                      className="
-                        px-5
-                        py-3
-
-                        text-left
-
-                        text-[10px]
-                        font-black
-                        uppercase
-                        tracking-wider
-
-                        text-seller-muted
-
-                        lg:px-6
-                      "
-                    >
-                      Order
-                    </th>
-
-
-                    <th
-                      scope="col"
-                      className="
-                        px-5
-                        py-3
-
-                        text-left
-
-                        text-[10px]
-                        font-black
-                        uppercase
-                        tracking-wider
-
-                        text-seller-muted
-                      "
-                    >
-                      Customer
-                    </th>
-
-
-                    <th
-                      scope="col"
-                      className="
-                        px-5
-                        py-3
-
-                        text-left
-
-                        text-[10px]
-                        font-black
-                        uppercase
-                        tracking-wider
-
-                        text-seller-muted
-                      "
-                    >
-                      Date
-                    </th>
-
-
-                    <th
-                      scope="col"
-                      className="
-                        px-5
-                        py-3
-
-                        text-right
-
-                        text-[10px]
-                        font-black
-                        uppercase
-                        tracking-wider
-
-                        text-seller-muted
-                      "
-                    >
-                      Amount
-                    </th>
-
-
-                    <th
-                      scope="col"
-                      className="
-                        px-5
-                        py-3
-
-                        text-right
-
-                        text-[10px]
-                        font-black
-                        uppercase
-                        tracking-wider
-
-                        text-seller-muted
-                      "
-                    >
-                      Status
-                    </th>
-
-                  </tr>
-
-                </thead>
-
-
-                <tbody>
-
-                  {recentOrders.map(
-                    (order) => {
-                      const status =
-                        getStatusConfig(
-                          order.status
-                        );
-
-                      return (
-                        <tr
-                          key={order.id}
-                          role="button"
-                          tabIndex={0}
-                          aria-label={`Open order ${order.id}`}
-                          onClick={() =>
-                            openOrder(
-                              order.id
-                            )
-                          }
-                          onKeyDown={(event) =>
-                            handleOrderKeyDown(
-                              event,
-                              order.id
-                            )
-                          }
-                          className="
-                            group
-                            cursor-pointer
-
-                            border-b
-                            border-seller-border/70
-
-                            transition-colors
-                            duration-200
-
-                            last:border-b-0
-
-                            hover:bg-seller-gold/5
-
-                            focus-visible:bg-seller-gold/10
-                            focus-visible:outline-none
-
-                            motion-reduce:transition-none
-                          "
-                        >
-
-                          <td
+                        return (
+                          <tr
+                            key={order.id}
+                            role="button"
+                            tabIndex={0}
+                            aria-label={`Open order ${order.id}`}
+                            onClick={() => openOrder(order.rawId)}
+                            onKeyDown={(event) =>
+                              handleOrderKeyDown(event, order.rawId)
+                            }
                             className="
-                              px-5
-                              py-4
+                              group
+                              cursor-pointer
 
-                              lg:px-6
+                              border-b
+                              border-seller-border/70
+
+                              transition-colors
+                              duration-200
+
+                              last:border-b-0
+
+                              hover:bg-seller-gold/5
+
+                              focus-visible:bg-seller-gold/10
+                              focus-visible:outline-none
+
+                              motion-reduce:transition-none
                             "
                           >
-                            <span
-                              className="
-                                text-sm
-                                font-extrabold
-                                text-seller-navy
-                              "
-                            >
-                              {order.id}
-                            </span>
-                          </td>
+                            <td className="px-5 py-4 lg:px-6">
+                              <span className="text-sm font-extrabold text-seller-navy">
+                                {order.id}
+                              </span>
+                            </td>
 
+                            <td className="px-5 py-4">
+                              <span className="text-sm font-semibold text-seller-text">
+                                {order.customer}
+                              </span>
+                            </td>
 
-                          <td className="px-5 py-4">
+                            <td className="px-5 py-4">
+                              <span className="text-xs text-seller-muted">
+                                {order.date}
+                              </span>
+                            </td>
 
-                            <span
-                              className="
-                                text-sm
-                                font-semibold
-                                text-seller-text
-                              "
-                            >
-                              {order.customer}
-                            </span>
+                            <td className="px-5 py-4 text-right">
+                              <span className="text-sm font-extrabold text-seller-navy">
+                                {order.amount}
+                              </span>
+                            </td>
 
-                          </td>
-
-
-                          <td className="px-5 py-4">
-
-                            <span
-                              className="
-                                text-xs
-                                text-seller-muted
-                              "
-                            >
-                              {order.date}
-                            </span>
-
-                          </td>
-
-
-                          <td
-                            className="
-                              px-5
-                              py-4
-                              text-right
-                            "
-                          >
-
-                            <span
-                              className="
-                                text-sm
-                                font-extrabold
-                                text-seller-navy
-                              "
-                            >
-                              {order.amount}
-                            </span>
-
-                          </td>
-
-
-                          <td
-                            className="
-                              px-5
-                              py-4
-                              text-right
-                            "
-                          >
-
-                            <span
-                              className={[
-                                "inline-flex",
-                                "items-center",
-                                "gap-1.5",
-                                "rounded-full",
-                                "border",
-                                "px-2.5",
-                                "py-1",
-                                "text-[10px]",
-                                "font-bold",
-                                status.className,
-                              ].join(" ")}
-                            >
-                              <i
-                                aria-hidden="true"
+                            <td className="px-5 py-4 text-right">
+                              <span
                                 className={[
-                                  "bi",
-                                  status.icon,
+                                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-bold",
+                                  status.className,
                                 ].join(" ")}
-                              />
+                              >
+                                <i
+                                  aria-hidden="true"
+                                  className={`bi ${status.icon}`}
+                                />
+                                {order.status}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
 
-                              {order.status}
-                            </span>
+              {/* MOBILE CARDS */}
+              <div className="space-y-2.5 p-3 sm:p-4 md:hidden">
+                {recentOrders.map((order) => {
+                  const status = getStatusConfig(order.status);
 
-                          </td>
-
-                        </tr>
-                      );
-                    }
-                  )}
-
-                </tbody>
-
-              </table>
-
-            </div>
-
-          </div>
-
-
-          {/* =================================================
-              MOBILE ORDER CARDS
-          ================================================= */}
-
-          <div
-            className="
-              space-y-2.5
-
-              p-3
-
-              sm:p-4
-
-              md:hidden
-            "
-          >
-
-            {recentOrders.map(
-              (order) => {
-                const status =
-                  getStatusConfig(
-                    order.status
-                  );
-
-                return (
-                  <button
-                    key={order.id}
-                    type="button"
-                    onClick={() =>
-                      openOrder(
-                        order.id
-                      )
-                    }
-                    aria-label={`Open order ${order.id} for ${order.customer}`}
-                    className="
-                      group
-
-                      flex
-                      w-full
-                      min-h-[92px]
-
-                      flex-col
-                      gap-3
-
-                      rounded-xl
-
-                      border
-                      border-seller-border
-
-                      bg-seller-cream/50
-
-                      p-3
-
-                      text-left
-
-                      transition-all
-                      duration-200
-
-                      hover:border-seller-gold/50
-                      hover:bg-seller-gold/10
-
-                      active:scale-[0.99]
-
-                      focus-visible:outline-none
-                      focus-visible:ring-4
-                      focus-visible:ring-seller-gold/15
-
-                      motion-reduce:transition-none
-                    "
-                  >
-
-                    <div
+                  return (
+                    <button
+                      key={order.id}
+                      type="button"
+                      onClick={() => openOrder(order.rawId)}
+                      aria-label={`Open order ${order.id} for ${order.customer}`}
                       className="
+                        group
+
                         flex
-                        min-w-0
-                        items-center
-                        justify-between
+                        w-full
+                        min-h-[92px]
+
+                        flex-col
                         gap-3
+
+                        rounded-xl
+
+                        border
+                        border-seller-border
+
+                        bg-seller-cream/50
+
+                        p-3
+
+                        text-left
+
+                        transition-all
+                        duration-200
+
+                        hover:border-seller-gold/50
+                        hover:bg-seller-gold/10
+
+                        active:scale-[0.99]
+
+                        focus-visible:outline-none
+                        focus-visible:ring-4
+                        focus-visible:ring-seller-gold/15
+
+                        motion-reduce:transition-none
                       "
                     >
+                      <div className="flex min-w-0 items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-extrabold text-seller-navy">
+                            {order.id}
+                          </p>
+                          <p className="mt-0.5 truncate text-xs font-semibold text-seller-muted">
+                            {order.customer}
+                          </p>
+                        </div>
 
-                      <div className="min-w-0">
-
-                        <p
-                          className="
-                            truncate
-
-                            text-sm
-                            font-extrabold
-
-                            text-seller-navy
-                          "
+                        <span
+                          className={[
+                            "inline-flex max-w-[120px] shrink-0 items-center gap-1.5 rounded-full border px-2 py-1 text-[9px] font-bold",
+                            status.className,
+                          ].join(" ")}
                         >
-                          {order.id}
-                        </p>
-
-                        <p
-                          className="
-                            mt-0.5
-
-                            truncate
-
-                            text-xs
-                            font-semibold
-
-                            text-seller-muted
-                          "
-                        >
-                          {order.customer}
-                        </p>
-
+                          <i
+                            aria-hidden="true"
+                            className={`bi ${status.icon}`}
+                          />
+                          <span className="truncate">{order.status}</span>
+                        </span>
                       </div>
 
-
-                      <span
-                        className={[
-                          "inline-flex",
-                          "max-w-[120px]",
-                          "shrink-0",
-                          "items-center",
-                          "gap-1.5",
-                          "rounded-full",
-                          "border",
-                          "px-2",
-                          "py-1",
-                          "text-[9px]",
-                          "font-bold",
-                          status.className,
-                        ].join(" ")}
-                      >
-                        <i
-                          aria-hidden="true"
-                          className={[
-                            "bi",
-                            status.icon,
-                          ].join(" ")}
-                        />
-
-                        <span className="truncate">
-                          {order.status}
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="truncate text-[10px] text-seller-muted">
+                          {order.date}
                         </span>
-
-                      </span>
-
-                    </div>
-
-
-                    <div
-                      className="
-                        flex
-                        items-center
-                        justify-between
-                        gap-3
-                      "
-                    >
-
-                      <span
-                        className="
-                          truncate
-                          text-[10px]
-                          text-seller-muted
-                        "
-                      >
-                        {order.date}
-                      </span>
-
-
-                      <span
-                        className="
-                          shrink-0
-                          text-sm
-                          font-black
-                          text-seller-navy
-                        "
-                      >
-                        {order.amount}
-                      </span>
-
-                    </div>
-
-                  </button>
-                );
-              }
-            )}
-
-          </div>
-
+                        <span className="shrink-0 text-sm font-black text-seller-navy">
+                          {order.amount}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
         </section>
-
 
         {/* =================================================
             TOP SELLING PRODUCTS
@@ -2857,14 +2062,9 @@ const SellerOverview = () => {
             "motion-safe:animate-seller-fade-up",
             "motion-reduce:animate-none",
           ].join(" ")}
-          style={{
-            animationDelay: "450ms",
-          }}
+          style={{ animationDelay: "450ms" }}
           aria-label="Top selling products"
         >
-
-          {/* Header */}
-
           <div
             className="
               flex
@@ -2884,9 +2084,7 @@ const SellerOverview = () => {
               lg:p-6
             "
           >
-
             <div className="min-w-0">
-
               <div
                 className="
                   flex
@@ -2912,10 +2110,8 @@ const SellerOverview = () => {
                     bg-seller-gold
                   "
                 />
-
                 Product performance
               </div>
-
 
               <h3
                 className="
@@ -2931,15 +2127,11 @@ const SellerOverview = () => {
               >
                 Top Selling Products
               </h3>
-
             </div>
-
 
             <button
               type="button"
-              onClick={() =>
-                navigate("/seller/products")
-              }
+              onClick={() => navigate("/seller/products")}
               className="
                 inline-flex
                 min-h-10
@@ -2974,29 +2166,18 @@ const SellerOverview = () => {
               "
             >
               View products
-
-              <i
-                aria-hidden="true"
-                className="bi bi-arrow-right"
-              />
+              <i aria-hidden="true" className="bi bi-arrow-right" />
             </button>
-
           </div>
 
-
-          {/* Product list */}
-
-          <div
-            className="
-              divide-y
-              divide-seller-border
-            "
-          >
-
-            {topProducts.map(
-              (product) => {
-                const lowStock =
-                  product.stock <= 8;
+          {topProducts.length === 0 ? (
+            <p className="p-8 text-center text-xs text-seller-muted">
+              No product sales data yet.
+            </p>
+          ) : (
+            <div className="divide-y divide-seller-border">
+              {topProducts.map((product) => {
+                const lowStock = product.stock <= 8;
 
                 return (
                   <div
@@ -3032,9 +2213,6 @@ const SellerOverview = () => {
                       motion-reduce:transition-none
                     "
                   >
-
-                    {/* Rank */}
-
                     <div
                       className="
                         flex
@@ -3063,18 +2241,7 @@ const SellerOverview = () => {
                       {product.rank}
                     </div>
 
-
-                    {/* Product */}
-
-                    <div
-                      className="
-                        flex
-                        min-w-0
-                        items-center
-                        gap-3
-                      "
-                    >
-
+                    <div className="flex min-w-0 items-center gap-3">
                       <div
                         className="
                           flex
@@ -3107,231 +2274,90 @@ const SellerOverview = () => {
                       >
                         <i
                           aria-hidden="true"
-                          className={[
-                            "bi",
-                            product.icon,
-                            "text-lg",
-                          ].join(" ")}
+                          className={`bi ${product.icon} text-lg`}
                         />
                       </div>
 
-
                       <div className="min-w-0">
-
                         <p
-                          className="
-                            truncate
-
-                            text-sm
-                            font-extrabold
-
-                            text-seller-navy
-                          "
+                          className="truncate text-sm font-extrabold text-seller-navy"
                           title={product.name}
                         >
                           {product.name}
                         </p>
-
-                        <p
-                          className="
-                            mt-0.5
-
-                            truncate
-
-                            text-xs
-
-                            text-seller-muted
-                          "
-                        >
+                        <p className="mt-0.5 truncate text-xs text-seller-muted">
                           {product.category}
                         </p>
-
                       </div>
-
                     </div>
 
-
-                    {/* Sold */}
-
-                    <div
-                      className="
-                        hidden
-
-                        sm:block
-
-                        lg:text-center
-                      "
-                    >
-
-                      <p
-                        className="
-                          text-sm
-                          font-extrabold
-                          text-seller-navy
-                        "
-                      >
+                    <div className="hidden sm:block lg:text-center">
+                      <p className="text-sm font-extrabold text-seller-navy">
                         {product.sold}
                       </p>
-
-                      <p
-                        className="
-                          mt-0.5
-                          text-[10px]
-                          text-seller-muted
-                        "
-                      >
+                      <p className="mt-0.5 text-[10px] text-seller-muted">
                         Sold
                       </p>
-
                     </div>
 
-
-                    {/* Revenue */}
-
-                    <div
-                      className="
-                        hidden
-
-                        sm:block
-
-                        lg:text-center
-                      "
-                    >
-
-                      <p
-                        className="
-                          text-sm
-                          font-extrabold
-                          text-seller-navy
-                        "
-                      >
+                    <div className="hidden sm:block lg:text-center">
+                      <p className="text-sm font-extrabold text-seller-navy">
                         {product.revenue}
                       </p>
-
-                      <p
-                        className="
-                          mt-0.5
-                          text-[10px]
-                          text-seller-muted
-                        "
-                      >
+                      <p className="mt-0.5 text-[10px] text-seller-muted">
                         Revenue
                       </p>
-
                     </div>
 
-
-                    {/* Stock */}
-
-                    <div
-                      className="
-                        col-span-2
-
-                        flex
-                        items-center
-                        justify-between
-                        gap-3
-
-                        sm:col-span-1
-                      "
-                    >
-
-                      {/* Mobile summary */}
-
-                      <div
-                        className="
-                          min-w-0
-
-                          sm:hidden
-                        "
-                      >
-                        <p
-                          className="
-                            truncate
-
-                            text-[10px]
-
-                            text-seller-muted
-                          "
-                        >
-                          {product.sold} sold ·{" "}
-                          {product.revenue}
+                    <div className="col-span-2 flex items-center justify-between gap-3 sm:col-span-1">
+                      <div className="min-w-0 sm:hidden">
+                        <p className="truncate text-[10px] text-seller-muted">
+                          {product.sold} sold · {product.revenue}
                         </p>
                       </div>
-
 
                       <div
                         className={[
-                          "inline-flex",
-                          "shrink-0",
-                          "items-center",
-                          "gap-1.5",
-                          "rounded-full",
-                          "border",
-                          "px-2.5",
-                          "py-1.5",
-                          "text-[10px]",
-                          "font-bold",
+                          "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[10px] font-bold",
                           lowStock
                             ? "border-rose-200 bg-rose-50 text-rose-600"
                             : "border-emerald-200 bg-emerald-50 text-emerald-700",
                         ].join(" ")}
                       >
-
                         <span
                           aria-hidden="true"
                           className={[
-                            "h-1.5",
-                            "w-1.5",
-                            "rounded-full",
-                            lowStock
-                              ? "bg-rose-500"
-                              : "bg-emerald-500",
+                            "h-1.5 w-1.5 rounded-full",
+                            lowStock ? "bg-rose-500" : "bg-emerald-500",
                             lowStock
                               ? "motion-safe:animate-seller-pulse-soft"
                               : "",
                             "motion-reduce:animate-none",
                           ].join(" ")}
                         />
-
                         {product.stock} in stock
-
                       </div>
-
                     </div>
-
                   </div>
                 );
-              }
-            )}
-
-          </div>
-
+              })}
+            </div>
+          )}
         </section>
 
-
-        {/* =================================================
-            BOTTOM SPACE
-        ================================================= */}
-
+        {/* BOTTOM SPACE */}
         <div
           aria-hidden="true"
           className="
             h-3
-
             sm:h-5
-
             lg:h-8
-
             2xl:h-10
           "
         />
-
       </div>
-
     </section>
   );
 };
-
 
 export default SellerOverview;

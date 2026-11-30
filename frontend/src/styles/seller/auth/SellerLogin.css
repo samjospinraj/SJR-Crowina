@@ -2982,3 +2982,200 @@
   }
 
 }
+
+
+/* =========================================================
+   SJR CROWNIA
+   SELLER LOGIN STYLES
+========================================================= */
+
+.seller-login-page {
+  min-height: 100vh;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  color: #e2e8f0;
+  isolation: isolate;
+}
+
+/* =========================================================
+   ANIMATED BACKGROUND
+========================================================= */
+
+.seller-login-background {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.seller-login-circle {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.35;
+  will-change: transform;
+}
+
+.seller-login-circle-one {
+  width: 420px;
+  height: 420px;
+  background: radial-gradient(
+    circle at 30% 30%,
+    rgba(251, 191, 36, 0.55),
+    transparent 70%
+  );
+  top: -120px;
+  left: -120px;
+  animation: seller-login-float-a 18s ease-in-out infinite alternate;
+}
+
+.seller-login-circle-two {
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(
+    circle at 60% 40%,
+    rgba(129, 140, 248, 0.5),
+    transparent 70%
+  );
+  bottom: -180px;
+  right: -140px;
+  animation: seller-login-float-b 22s ease-in-out infinite alternate;
+}
+
+.seller-login-circle-three {
+  width: 360px;
+  height: 360px;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(45, 212, 191, 0.35),
+    transparent 70%
+  );
+  top: 40%;
+  left: 55%;
+  animation: seller-login-float-c 26s ease-in-out infinite alternate;
+}
+
+.seller-login-pattern {
+  background-image: radial-gradient(
+      rgba(255, 255, 255, 0.05) 1px,
+      transparent 1px
+    ),
+    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px, 64px 64px;
+  background-position: 0 0, 16px 16px;
+  mix-blend-mode: overlay;
+  opacity: 0.6;
+}
+
+@keyframes seller-login-float-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(60px, 80px, 0) scale(1.08);
+  }
+}
+
+@keyframes seller-login-float-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-70px, -60px, 0) scale(1.06);
+  }
+}
+
+@keyframes seller-login-float-c {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(50px, -40px, 0) scale(1.1);
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .seller-login-circle,
+  .seller-login-circle-one,
+  .seller-login-circle-two,
+  .seller-login-circle-three {
+    animation: none !important;
+  }
+
+  .animate-in {
+    animation: none !important;
+  }
+}
+
+/* =========================================================
+   SIMPLE ENTRANCE ANIMATIONS
+========================================================= */
+
+@keyframes seller-login-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-in {
+  animation: seller-login-fade-in 220ms ease-out both;
+}
+
+.slide-in-from-top-1 {
+  transform-origin: top;
+}
+
+/* =========================================================
+   FOCUS RING
+========================================================= */
+
+.seller-login-page :focus-visible {
+  outline: 2px solid rgba(251, 191, 36, 0.6);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* =========================================================
+   INPUT AUTOFILL OVERRIDES (DARK)
+========================================================= */
+
+.seller-login-page input:-webkit-autofill,
+.seller-login-page input:-webkit-autofill:hover,
+.seller-login-page input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #e2e8f0;
+  -webkit-box-shadow: 0 0 0 1000px rgba(15, 23, 42, 0.6) inset;
+  transition: background-color 5000s ease-in-out 0s;
+  caret-color: #e2e8f0;
+}
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+.seller-login-page ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.seller-login-page ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.seller-login-page ::-webkit-scrollbar-thumb {
+  background: rgba(251, 191, 36, 0.35);
+  border-radius: 9999px;
+}
+
+.seller-login-page ::-webkit-scrollbar-thumb:hover {
+  background: rgba(251, 191, 36, 0.55);
+}

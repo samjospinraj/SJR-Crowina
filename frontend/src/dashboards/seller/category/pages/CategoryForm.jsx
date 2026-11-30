@@ -52,14 +52,14 @@ import {
 } from "../components/categoryHelpers";
 
 /* ---------------- Presentation ---------------- */
-import CategoryFormHeader from "../components/CategoryForm/CategoryFormHeader";
-import CategoryFormMessages from "../components/CategoryForm/CategoryFormMessages";
-import CategoryImageSection from "../components/CategoryForm/CategoryImageSection";
-import CategoryNameField from "../components/CategoryForm/CategoryNameField";
-import CategoryDescriptionField from "../components/CategoryForm/CategoryDescriptionField";
-import CategoryStatusSection from "../components/CategoryForm/CategoryStatusSection";
-import CategoryLockInformation from "../components/CategoryForm/CategoryLockInformation";
-import CategoryFormFooter from "../components/CategoryForm/CategoryFormFooter";
+import CategoryFormHeader from "../components/categoryform/CategoryFormHeader";
+import CategoryFormMessages from "../components/categoryform/CategoryFormMessages";
+import CategoryImageSection from "../components/categoryform/CategoryImageSection";
+import CategoryNameField from "../components/categoryform/CategoryNameField";
+import CategoryDescriptionField from "../components/categoryform/CategoryDescriptionField";
+import CategoryStatusSection from "../components/categoryform/CategoryStatusSection";
+import CategoryLockInformation from "../components/categoryform/CategoryLockInformation";
+import CategoryFormFooter from "../components/categoryform/CategoryFormFooter";
 
 /* =========================================================
    CONSTANTS
@@ -682,7 +682,11 @@ const CategoryForm = () => {
 
   /* ---------------- Permissions ---------------- */
   const categoryLocked = Boolean(
-    isEditMode && (currentCategory?.isLocked ?? isCategoryLocked ?? false)
+    isEditMode &&
+      (currentCategory?.isLocked ??
+        (typeof isCategoryLocked === "function"
+          ? isCategoryLocked(currentCategory)
+          : isCategoryLocked ?? false))
   );
 
   const categoryCreatedByCurrentSeller = Boolean(
@@ -699,9 +703,9 @@ const CategoryForm = () => {
     !isEditMode ||
       hasAdministrativeAccess ||
       (!categoryLocked &&
-        (typeof canEditCategory === "function"
-          ? canEditCategory(currentCategory)
-          : categoryCreatedByCurrentSeller))
+        (categoryCreatedByCurrentSeller ||
+          (typeof canEditCategory === "function" &&
+            canEditCategory(currentCategory))))
   );
 
   const fieldsDisabled = Boolean(isEditMode && !canEditCurrentCategory);

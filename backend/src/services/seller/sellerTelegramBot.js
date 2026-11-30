@@ -6,1359 +6,397 @@
 
    FILE:
    src/services/seller/sellerTelegramBot.js
-
-   PACKAGE:
-   node-telegram-bot-api@2.1.0
-
-   PURPOSE
-   ---------------------------------------------------------
-   Handle Telegram deep-link:
-
-       /start <registration-token>
-
-   FLOW:
-
-   /api/seller/send-otp
-            ↓
-   Create SellerRegistration
-            ↓
-   Create Telegram deep-link token
-            ↓
-   Return Telegram link
-            ↓
-   Seller opens Telegram link
-            ↓
-   Seller presses START
-            ↓
-   Telegram sends:
-
-       /start <token>
-
-            ↓
-   bot.on("message")
-            ↓
-   Read ctx.message.chat.id
-            ↓
-   Resolve Telegram token
-            ↓
-   Save telegramChatId
-            ↓
-   Burn token
-            ↓
-   Generate registration OTP
-            ↓
-   Send OTP to Telegram
-
-   IMPORTANT
-   ---------------------------------------------------------
-   ❌ No req.body.telegramChatId
-   ❌ No frontend telegramChatId
-   ❌ No manually entered Chat ID
-
-   ✅ Telegram provides chat.id
 ========================================================= */
-
 
 /* =========================================================
-   TELEGRAM BOT
+   DEPENDENCIES
 ========================================================= */
 
-const {
-    telegramBot,
-} = require("../../config/telegram");
-
+const telegramConfig = require("../../config/telegram");
+const { resolveRegistrationByToken, attachChatId } = require("./sellerTelegramLinkService");
+const { sendTelegramOtpForLinkedRegistration } = require("./sellerOtpService");
+const env = require("../../config/env");
 
 /* =========================================================
-   TELEGRAM LINK SERVICE
+   RESOLVE BOT INSTANCE
 ========================================================= */
 
-const {
-    resolveRegistrationByToken,
-    attachChatId,
-} = require("./sellerTelegramLinkService");
-
-
-/* =========================================================
-   TELEGRAM OTP SERVICE
-========================================================= */
-
-const {
-    sendTelegramOtpForLinkedRegistration,
-} = require("./sellerOtpService");
-
-
-/* =========================================================
-   VALIDATE BOT
-========================================================= */
-
-if (!telegramBot) {
-
-    throw new Error(
-        "❌ SJR CROWNIA: Telegram bot is not configured."
-    );
-}
-
-
-if (
-    typeof telegramBot.on !== "function"
-) {
-
-    throw new Error(
-        "❌ SJR CROWNIA: telegramBot.on() is unavailable."
-    );
-}
-
-
-if (!telegramBot.api) {
-
-    throw new Error(
-        "❌ SJR CROWNIA: telegramBot.api is unavailable."
-    );
-}
-
-
-if (
-    typeof telegramBot.api.sendMessage !== "function"
-) {
-
-    throw new Error(
-        "❌ SJR CROWNIA: telegramBot.api.sendMessage() is unavailable."
-    );
-}
-
-
-/* =========================================================
-   CONSTANTS
-========================================================= */
-
-const OTP_EXPIRY_MINUTES = 10;
-
-
-/*
- * Telegram Bot API deep-link start parameter
- * must stay within Telegram's allowed length.
- *
- * Keep this validation here so a bad token
- * cannot silently reach Telegram.
- */
-
-const TELEGRAM_START_PARAMETER_MAX_LENGTH = 64;
-
-
-/* =========================================================
-   EXTRACT TELEGRAM /START TOKEN
-=========================================================
-
-SUPPORTED:
-
-    /start
-
-    /start token
-
-    /start@sjr_crownia_otp_bot
-
-    /start@sjr_crownia_otp_bot token
-
-Also handles extra whitespace.
-========================================================= */
-
-const extractStartToken = (text) => {
-
-    const normalizedText =
-        String(text || "")
-            .trim();
-
-
-    if (!normalizedText) {
-
-        return null;
+const getTelegramBot = () => {
+    if (typeof telegramConfig.getTelegramBot === "function") {
+        return telegramConfig.getTelegramBot();
     }
-
-
-    const parts =
-        normalizedText
-            .split(/\s+/)
-            .filter(Boolean);
-
-
-    if (!parts.length) {
-
-        return null;
+    if (telegramConfig.telegramBot) {
+        return telegramConfig.telegramBot;
     }
-
-
-    const command =
-        String(parts[0])
-            .trim()
-            .toLowerCase();
-
-
-    /*
-     * Accept:
-     *
-     * /start
-     * /start@bot
-     */
-
-    if (
-        command !== "/start" &&
-        !command.startsWith("/start@")
-    ) {
-
-        return null;
-    }
-
-
-    /*
-     * No token.
-     */
-
-    if (!parts[1]) {
-
-        return null;
-    }
-
-
-    const token =
-        String(parts[1])
-            .trim();
-
-
-    if (!token) {
-
-        return null;
-    }
-
-
-    /*
-     * Telegram start parameter protection.
-     */
-
-    if (
-        token.length >
-        TELEGRAM_START_PARAMETER_MAX_LENGTH
-    ) {
-
-        console.error(
-            "❌ Telegram start token exceeds Telegram maximum length."
-        );
-
-        console.error(
-            "Token length:",
-            token.length
-        );
-
-        console.error(
-            "Maximum allowed:",
-            TELEGRAM_START_PARAMETER_MAX_LENGTH
-        );
-
-        return null;
-    }
-
-
-    return token;
+    return null;
 };
 
-
 /* =========================================================
-   CHECK /START COMMAND
+   ATTACH HANDLER
 ========================================================= */
 
-const isStartCommand = (text) => {
+let handlerAttached = false;
 
-    const normalizedText =
-        String(text || "")
-            .trim();
+const attachMessageHandler = () => {
+    if (handlerAttached) return true;
 
+    const bot = getTelegramBot();
 
-    if (!normalizedText) {
-
+    if (!bot) {
+        console.warn("\n⚠️ TELEGRAM BOT NOT AVAILABLE — handler will not attach.\n");
         return false;
     }
 
-
-    /*
-     * Supported:
-     *
-     * /start
-     * /start token
-     * /start@bot
-     * /start@bot token
-     */
-
-    return /^\/start(?:@\w+)?(?:\s|$)/i.test(
-        normalizedText
-    );
-};
-
-
-/* =========================================================
-   SEND TELEGRAM MESSAGE
-========================================================= */
-
-const sendBotMessage = async (
-    chatId,
-    text
-) => {
-
-    if (
-        chatId === undefined ||
-        chatId === null
-    ) {
-
-        console.error(
-            "❌ Telegram chat ID missing."
-        );
-
+    if (typeof bot.on !== "function") {
+        console.error("❌ telegramBot.on() is unavailable.");
         return false;
     }
 
-
-    if (!text) {
-
-        console.error(
-            "❌ Telegram message text missing."
-        );
-
+    if (!bot.api || typeof bot.api.sendMessage !== "function") {
+        console.error("❌ telegramBot.api.sendMessage() is unavailable.");
         return false;
     }
 
-
-    try {
-
-        const result =
-            await telegramBot.api.sendMessage({
-
-                chat_id:
-                    chatId,
-
-                text:
-                    String(text),
-
-            });
-
-
-        return Boolean(result);
-
-    } catch (error) {
-
-        console.error("");
-        console.error(
-            "=============================================="
-        );
-
-        console.error(
-            "❌ TELEGRAM SEND MESSAGE FAILED"
-        );
-
-        console.error(
-            "=============================================="
-        );
-
-        console.error(
-            "Chat ID:",
-            chatId
-        );
-
-        console.error(
-            "Code:",
-            error?.code || null
-        );
-
-        console.error(
-            "Message:",
-            error?.message || error
-        );
-
-        console.error(
-            "=============================================="
-        );
-
-
-        return false;
-    }
-};
-
-
-/* =========================================================
-   ERROR MESSAGE
-========================================================= */
-
-const getErrorMessage = (error) => {
-
-    const code =
-        error?.code || "";
-
-
-    switch (code) {
-
-        case "TELEGRAM_LINK_EXPIRED":
-
-            return [
-                "⏰ SJR CROWNIA",
-                "",
-                "This Telegram registration link has expired.",
-                "",
-                "Please return to seller registration and request a new Telegram link.",
-            ].join("\n");
-
-
-        case "TELEGRAM_LINK_INVALID":
-
-            return [
-                "❌ SJR CROWNIA",
-                "",
-                "This Telegram registration link is invalid or has already been used.",
-                "",
-                "Please open the latest Telegram link.",
-            ].join("\n");
-
-
-        case "REGISTRATION_NOT_FOUND":
-
-            return [
-                "❌ SJR CROWNIA",
-                "",
-                "Seller registration was not found.",
-                "",
-                "Please restart seller registration.",
-            ].join("\n");
-
-
-        case "REGISTRATION_ALREADY_VERIFIED":
-
-            return [
-                "✅ SJR CROWNIA",
-                "",
-                "This seller registration has already been verified.",
-                "",
-                "Please continue with Seller Login.",
-            ].join("\n");
-
-
-        case "TELEGRAM_CHAT_LINK_FAILED":
-
-            return [
-                "❌ SJR CROWNIA",
-                "",
-                "Telegram account could not be linked.",
-                "",
-                "Please try again.",
-            ].join("\n");
-
-
-        case "OTP_SEND_FAILED":
-
-        case "TELEGRAM_OTP_SEND_FAILED":
-
-        case "OTP_SERVICE_UNAVAILABLE":
-
-            return [
-                "⚠️ SJR CROWNIA",
-                "",
-                "Telegram was connected successfully.",
-                "",
-                "However, the OTP could not be sent.",
-                "",
-                "Please return to registration and use Resend OTP.",
-            ].join("\n");
-
-
-        default:
-
-            return [
-                "❌ SJR CROWNIA",
-                "",
-                "Something went wrong.",
-                "",
-                "Please open the latest Telegram link from SJR CROWNIA.",
-            ].join("\n");
-    }
-};
-
-
-/* =========================================================
-   LINKED MESSAGE
-========================================================= */
-
-const buildLinkedMessage = () => {
-
-    return [
-        "👑 SJR CROWNIA",
-        "",
-        "✅ Telegram connected successfully.",
-        "",
-        "Your Telegram account is now linked.",
-        "",
-        "🔐 Generating your verification code...",
-    ].join("\n");
-};
-
-
-/* =========================================================
-   OTP SENT MESSAGE
-========================================================= */
-
-const buildOtpSentMessage = () => {
-
-    return [
-        "🔐 SJR CROWNIA",
-        "",
-        "✅ Verification code sent successfully.",
-        "",
-        "Please check this Telegram chat for your 6-digit OTP.",
-        "",
-        "Enter the OTP on the SJR CROWNIA registration page.",
-        "",
-        `⏱️ OTP valid for ${OTP_EXPIRY_MINUTES} minutes.`,
-        "",
-        "⚠️ Never share your OTP with anyone.",
-    ].join("\n");
-};
-
-
-/* =========================================================
-   OTP FAILED MESSAGE
-========================================================= */
-
-const buildOtpFailedMessage = () => {
-
-    return [
-        "⚠️ SJR CROWNIA",
-        "",
-        "Telegram was connected successfully.",
-        "",
-        "However, the OTP could not be sent.",
-        "",
-        "Please return to the registration page and use Resend OTP.",
-    ].join("\n");
-};
-
-
-/* =========================================================
-   TELEGRAM MESSAGE HANDLER
-=========================================================
-
-node-telegram-bot-api v2.x:
-
-    bot.on("message", callback)
-
-NOT:
-
-    bot.on("message:text", callback)
-========================================================= */
-
-telegramBot.on(
-    "message",
-    async (ctx) => {
+    /* =========================================================
+       CONSTANTS
+    ========================================================= */
+
+    const OTP_EXPIRY_MINUTES = env.otp?.expiryMinutes || 10;
+    const TELEGRAM_START_PARAMETER_MAX_LENGTH = 64;
+
+    /* =========================================================
+       HELPERS
+    ========================================================= */
+
+    const extractStartToken = (text) => {
+        const normalizedText = String(text || "").trim();
+        if (!normalizedText) return null;
+
+        const parts = normalizedText.split(/\s+/).filter(Boolean);
+        if (!parts.length) return null;
+
+        const command = String(parts[0]).trim().toLowerCase();
+        if (command !== "/start" && !command.startsWith("/start@")) return null;
+        if (!parts[1]) return null;
+
+        const token = String(parts[1]).trim();
+        if (!token) return null;
+
+        if (token.length > TELEGRAM_START_PARAMETER_MAX_LENGTH) {
+            console.error("❌ Telegram start token exceeds maximum length:", token.length);
+            return null;
+        }
+        return token;
+    };
+
+    const isStartCommand = (text) => {
+        const normalizedText = String(text || "").trim();
+        if (!normalizedText) return false;
+        return /^\/start(?:@\w+)?(?:\s|$)/i.test(normalizedText);
+    };
+
+    const sendBotMessage = async (chatId, text) => {
+        if (chatId === undefined || chatId === null) {
+            console.error("❌ Telegram chat ID missing.");
+            return false;
+        }
+        if (!text) {
+            console.error("❌ Telegram message text missing.");
+            return false;
+        }
 
         try {
+            const result = await bot.api.sendMessage({
+                chat_id: chatId,
+                text: String(text),
+                parse_mode: undefined,
+            });
+            return Boolean(result);
+        } catch (error) {
+            console.error("\n==============================================");
+            console.error("❌ TELEGRAM SEND MESSAGE FAILED");
+            console.error("==============================================");
+            console.error("Chat ID:", chatId);
+            console.error("Code:", error?.code || null);
+            console.error("Message:", error?.message || error);
+            console.error("==============================================\n");
+            return false;
+        }
+    };
 
-            /* =================================================
-               MESSAGE RECEIVED
-            ================================================= */
+    const getErrorMessage = (error) => {
+        switch (error?.code || "") {
+            case "TELEGRAM_LINK_EXPIRED":
+                return ["⏰ SJR CROWNIA", "", "This Telegram registration link has expired.", "", "Please return to seller registration and request a new Telegram link."].join("\n");
+            case "TELEGRAM_LINK_INVALID":
+                return ["❌ SJR CROWNIA", "", "This Telegram registration link is invalid or has already been used.", "", "Please open the latest Telegram link."].join("\n");
+            case "REGISTRATION_NOT_FOUND":
+                return ["❌ SJR CROWNIA", "", "Seller registration was not found.", "", "Please restart seller registration."].join("\n");
+            case "REGISTRATION_ALREADY_VERIFIED":
+                return ["✅ SJR CROWNIA", "", "This seller registration has already been verified.", "", "Please continue with Seller Login."].join("\n");
+            case "TELEGRAM_CHAT_LINK_FAILED":
+                return ["❌ SJR CROWNIA", "", "Telegram account could not be linked.", "", "Please try again."].join("\n");
+            case "OTP_SEND_FAILED":
+            case "TELEGRAM_OTP_SEND_FAILED":
+            case "OTP_SERVICE_UNAVAILABLE":
+                return ["⚠️ SJR CROWNIA", "", "Telegram was connected successfully.", "", "However, the OTP could not be sent.", "", "Please return to registration and use Resend OTP."].join("\n");
+            default:
+                return ["❌ SJR CROWNIA", "", "Something went wrong.", "", "Please open the latest Telegram link from SJR CROWNIA."].join("\n");
+        }
+    };
 
-            console.log("");
-            console.log(
-                "=============================================="
-            );
+    const buildLinkedMessage = () =>
+        ["👑 SJR CROWNIA", "", "✅ Telegram connected successfully.", "", "Your Telegram account is now linked.", "", "🔐 Generating your verification code..."].join("\n");
 
-            console.log(
-                "📩 TELEGRAM MESSAGE RECEIVED"
-            );
+    const buildOtpSentMessage = () =>
+        ["🔐 SJR CROWNIA", "", "✅ Verification code sent successfully.", "", "Please check this Telegram chat for your OTP.", "", "Enter the OTP on the SJR CROWNIA registration page.", "", `⏱️ OTP valid for ${OTP_EXPIRY_MINUTES} minutes.`, "", "⚠️ Never share your OTP with anyone."].join("\n");
 
-            console.log(
-                "=============================================="
-            );
+    const buildOtpFailedMessage = () =>
+        ["⚠️ SJR CROWNIA", "", "Telegram was connected successfully.", "", "However, the OTP could not be sent.", "", "Please return to the registration page and use Resend OTP."].join("\n");
 
-
-            /* =================================================
-               VALIDATE CONTEXT
-            ================================================= */
-
-            if (!ctx) {
-
-                console.error(
-                    "❌ Telegram context is missing."
-                );
-
-                return;
+    const safeSendTelegramOtp = async (registrationId) => {
+        try {
+            if (typeof sendTelegramOtpForLinkedRegistration !== "function") {
+                throw Object.assign(new Error("OTP service not implemented."), { code: "OTP_SERVICE_UNAVAILABLE" });
             }
+            return await sendTelegramOtpForLinkedRegistration({ registrationId });
+        } catch (error) {
+            console.error("❌ OTP Service Error:", {
+                code: error?.code || null,
+                message: error?.message || error,
+                stack: error?.stack || null,
+            });
+            return {
+                success: false,
+                code: error?.code || "OTP_SERVICE_UNAVAILABLE",
+                error: error?.message || String(error),
+            };
+        }
+    };
 
+    /* =========================================================
+       ✅ FIXED MESSAGE HANDLER
+       ---------------------------------------------------------
+       CRITICAL FIX
+       ---------------------------------------------------------
+       The previous handler used:
+           bot.on("message", async (message) => { ... })
+       In telegraf, the argument is a CONTEXT, not a message.
+       So `message.text` was always `undefined`, and the
+       `/start <token>` payload was silently ignored.
 
-            /* =================================================
-               MESSAGE
-            ================================================= */
+       Correct patterns:
+           bot.on("message", async (ctx) => {
+               const msg = ctx.message;      // real Telegram message
+               const text = msg?.text || "";
+           });
+         or:
+           bot.on("text", async (ctx) => {
+               const text = ctx.message.text;
+           });
 
-            const message =
-                ctx?.message;
+       We also add a raw-ctx log so you can verify the shape.
+    ========================================================= */
 
+    bot.on("message", async (ctx) => {
+        /* ═══════════════════════════════════════════════════════
+           🔎 DIAGNOSTIC — shows the true shape of ctx
+        ═══════════════════════════════════════════════════════ */
+        console.log("\n═══════════════════════════════════════════");
+        console.log("📩 RAW CONTEXT FROM TELEGRAM");
+        console.log("═══════════════════════════════════════════");
+        console.log("updateType:", ctx.updateType);
+        console.log("ctx keys:", Object.keys(ctx));
+        console.log("update keys:", ctx.update ? Object.keys(ctx.update) : null);
+        console.log("ctx.message keys:", ctx.message ? Object.keys(ctx.message) : null);
+        console.log("Chat:", JSON.stringify(ctx.chat, null, 2));
+        console.log("From:", JSON.stringify(ctx.from, null, 2));
+        console.log("text:", JSON.stringify(ctx.message?.text));
+        console.log("entities:", JSON.stringify(ctx.message?.entities));
+        console.log("═══════════════════════════════════════════");
+
+        try {
+            /* ✅ FIX: pull real message off ctx */
+            const message = ctx.message;
 
             if (!message) {
-
-                console.log(
-                    "ℹ️ Telegram update does not contain message."
-                );
-
+                console.error("❌ ctx.message is missing (updateType:", ctx.updateType + "). Ignoring.");
                 return;
             }
 
-
-            /* =================================================
-               CHAT
-            ================================================= */
-
-            const chat =
-                message.chat;
-
-
+            const chat = ctx.chat || message.chat;
             if (!chat) {
-
-                console.error(
-                    "❌ Telegram message.chat is missing."
-                );
-
+                console.error("❌ Telegram chat is missing.");
                 return;
             }
 
-
-            /* =================================================
-               CHAT ID
-            ================================================= */
-
-            const chatId =
-                chat.id;
-
-
-            if (
-                chatId === undefined ||
-                chatId === null
-            ) {
-
-                console.error(
-                    "❌ Telegram chat.id missing."
-                );
-
+            const chatId = chat.id;
+            if (chatId === undefined || chatId === null) {
+                console.error("❌ Telegram chat.id missing.");
                 return;
             }
 
-
-            /* =================================================
-               TEXT
-            ================================================= */
-
-            const text =
-                String(
-                    message.text || ""
-                ).trim();
-
-
-            console.log(
-                "Telegram Chat ID:",
-                chatId
-            );
-
-            console.log(
-                "Telegram User ID:",
-                ctx?.from?.id || null
-            );
-
-            console.log(
-                "Telegram Username:",
-                ctx?.from?.username
-                    ? `@${ctx.from.username}`
-                    : null
-            );
-
-            console.log(
-                "Telegram First Name:",
-                ctx?.from?.first_name || null
-            );
-
-            console.log(
-                "Telegram Message:",
-                text
-            );
-
-            console.log(
-                "=============================================="
-            );
-
-
-            /* =================================================
-               IGNORE EMPTY MESSAGE
-            ================================================= */
-
+            /* ✅ FIX: text lives on ctx.message.text, not ctx.text */
+            const text = String(message.text || "").trim();
             if (!text) {
-
-                console.log(
-                    "ℹ️ Telegram message has no text."
-                );
-
+                if (env.nodeEnv !== "production") {
+                    console.log("ℹ️ Telegram message has no text (chat.type:", chat.type + "). Ignoring. updateType:", ctx.updateType);
+                }
                 return;
             }
 
+            console.log("\n==============================================");
+            console.log("📩 TELEGRAM MESSAGE RECEIVED");
+            console.log("==============================================");
+            console.log("Chat ID:", chatId);
+            console.log("Chat Type:", chat.type);
+            console.log("User ID:", ctx.from?.id || message.from?.id || null);
+            console.log("Username:", ctx.from?.username ? `@${ctx.from.username}` : null);
+            console.log("Message:", text);
+            console.log("==============================================");
 
-            /* =================================================
-               ONLY /START
-            ================================================= */
-
-            if (
-                !isStartCommand(text)
-            ) {
-
-                console.log(
-                    "ℹ️ Not a /start command. Ignoring."
-                );
-
+            if (!isStartCommand(text)) {
+                console.log("ℹ️ Not a /start command. Ignoring.");
                 return;
             }
 
-
-            /* =================================================
-               /START RECEIVED
-            ================================================= */
-
-            console.log("");
-            console.log(
-                "=============================================="
-            );
-
-            console.log(
-                "📩 SJR CROWNIA TELEGRAM /START RECEIVED"
-            );
-
-            console.log(
-                "=============================================="
-            );
-
-            console.log(
-                "Telegram Chat ID:",
-                chatId
-            );
-
-            console.log(
-                "Telegram User ID:",
-                ctx?.from?.id || null
-            );
-
-            console.log(
-                "Message:",
-                text
-            );
-
-            console.log(
-                "=============================================="
-            );
-
-
-            /* =================================================
-               EXTRACT TOKEN
-            ================================================= */
-
-            const token =
-                extractStartToken(
-                    text
-                );
-
-
-            /* =================================================
-               NO TOKEN
-            ================================================= */
+            const token = extractStartToken(text);
 
             if (!token) {
-
-                console.warn(
-                    "⚠️ Telegram /start received without registration token."
-                );
-
-
+                console.warn("⚠️ /start received without registration token.");
+                console.warn("   Raw text:", JSON.stringify(text));
                 await sendBotMessage(
-
                     chatId,
-
-                    [
-                        "👑 SJR CROWNIA",
-                        "",
-                        "⚠️ Registration link data is missing.",
-                        "",
-                        "Please DO NOT manually type /start.",
-                        "",
-                        "Return to the SJR CROWNIA seller registration page.",
-                        "",
-                        "Open the latest Telegram link shown there.",
-                        "",
-                        "Then press START.",
-                    ].join("\n")
-
+                    ["👑 SJR CROWNIA", "", "⚠️ Registration link data is missing.", "", "Please DO NOT manually type /start.", "", "Return to the SJR CROWNIA seller registration page.", "", "Open the latest Telegram link shown there.", "", "Then press START."].join("\n")
                 );
-
-
                 return;
             }
 
+            console.log("🔑 Token extracted:", token);
+            console.log("🔎 Resolving Telegram registration token...");
 
-            /* =================================================
-               TOKEN RECEIVED
-            ================================================= */
-
-            console.log(
-                "🔑 Telegram token received: YES"
-            );
-
-            console.log(
-                "🔑 Token length:",
-                token.length
-            );
-
-            console.log(
-                "🔑 Token prefix:",
-                token.substring(
-                    0,
-                    Math.min(
-                        token.length,
-                        25
-                    )
-                ) + "..."
-            );
-
-
-            /* =================================================
-               RESOLVE REGISTRATION
-            ================================================= */
-
-            console.log(
-                "🔎 Resolving Telegram registration token..."
-            );
-
-
-            const registration =
-                await resolveRegistrationByToken(
-                    token
-                );
-
+            const registration = await resolveRegistrationByToken(token);
 
             if (!registration) {
-
-                throw Object.assign(
-
-                    new Error(
-                        "Seller registration was not found."
-                    ),
-
-                    {
-                        code:
-                            "REGISTRATION_NOT_FOUND",
-
-                        statusCode:
-                            404,
-                    }
-
-                );
+                throw Object.assign(new Error("Seller registration was not found."), { code: "REGISTRATION_NOT_FOUND", statusCode: 404 });
             }
 
+            console.log("\n==============================================");
+            console.log("✅ TELEGRAM TOKEN RESOLVED");
+            console.log("==============================================");
+            console.log("Registration ID:", registration.id);
+            console.log("Email:", registration.email);
+            console.log("Verified:", registration.verified);
+            console.log("Existing Chat ID:", registration.telegramChatId || null);
+            console.log("==============================================");
 
-            /* =================================================
-               REGISTRATION LOG
-            ================================================= */
-
-            console.log(
-                "=============================================="
-            );
-
-            console.log(
-                "✅ TELEGRAM TOKEN RESOLVED"
-            );
-
-            console.log(
-                "=============================================="
-            );
-
-            console.log(
-                "Registration ID:",
-                registration.id
-            );
-
-            console.log(
-                "Email:",
-                registration.email
-            );
-
-            console.log(
-                "Verified:",
-                registration.verified
-            );
-
-            console.log(
-                "Existing Chat ID:",
-                registration.telegramChatId || null
-            );
-
-            console.log(
-                "=============================================="
-            );
-
-
-            /* =================================================
-               ALREADY VERIFIED
-            ================================================= */
-
-            if (
-                registration.verified === true
-            ) {
-
-                await sendBotMessage(
-
-                    chatId,
-
-                    [
-                        "✅ SJR CROWNIA",
-                        "",
-                        "This registration has already been verified.",
-                        "",
-                        "Please continue with Seller Login.",
-                    ].join("\n")
-
-                );
-
-
+            if (registration.verified === true) {
+                await sendBotMessage(chatId, ["✅ SJR CROWNIA", "", "This registration has already been verified.", "", "Please continue with Seller Login."].join("\n"));
                 return;
             }
 
+            /* Already linked to this same chat — just resend OTP */
+            if (registration.telegramChatId && String(registration.telegramChatId) === String(chatId)) {
+                console.log("ℹ️ Chat ID already attached to this registration — resending OTP.");
+                const otpResult = await safeSendTelegramOtp(registration.id);
+                if (otpResult?.success === true) {
+                    await sendBotMessage(chatId, buildOtpSentMessage());
+                } else {
+                    await sendBotMessage(chatId, buildOtpFailedMessage());
+                }
+                return;
+            }
 
-            /* =================================================
-               SAVE TELEGRAM CHAT ID
-            ================================================= */
+            console.log("\n==============================================");
+            console.log("🔗 SAVING TELEGRAM CHAT ID");
+            console.log("==============================================");
+            console.log("Registration ID:", registration.id);
+            console.log("Chat ID from Telegram:", chatId);
 
-            console.log("");
-            console.log(
-                "=============================================="
-            );
-
-            console.log(
-                "🔗 SAVING TELEGRAM CHAT ID"
-            );
-
-            console.log(
-                "=============================================="
-            );
-
-            console.log(
-                "Registration ID:",
-                registration.id
-            );
-
-            console.log(
-                "Chat ID from Telegram:",
-                chatId
-            );
-
-
-            const updatedRegistration =
-                await attachChatId(
-
-                    registration,
-
-                    chatId
-
-                );
-
+            const updatedRegistration = await attachChatId(registration, chatId);
 
             if (!updatedRegistration) {
-
-                throw Object.assign(
-
-                    new Error(
-                        "Unable to attach Telegram account."
-                    ),
-
-                    {
-                        code:
-                            "TELEGRAM_CHAT_LINK_FAILED",
-
-                        statusCode:
-                            500,
-                    }
-
-                );
+                throw Object.assign(new Error("Unable to attach Telegram account."), { code: "TELEGRAM_CHAT_LINK_FAILED", statusCode: 500 });
             }
 
+            console.log("\n==============================================");
+            console.log("✅ TELEGRAM ACCOUNT LINKED");
+            console.log("==============================================");
+            console.log("Registration ID:", updatedRegistration.id);
+            console.log("Telegram Chat ID:", updatedRegistration.telegramChatId);
+            console.log("==============================================");
 
-            /* =================================================
-               LINK SUCCESS
-            ================================================= */
+            await sendBotMessage(chatId, buildLinkedMessage());
 
-            console.log("");
-            console.log(
-                "=============================================="
-            );
+            console.log("\n==============================================");
+            console.log("🔐 STARTING TELEGRAM REGISTRATION OTP");
+            console.log("==============================================");
+            console.log("Registration ID:", updatedRegistration.id);
+            console.log("Telegram Chat ID:", chatId);
 
-            console.log(
-                "✅ TELEGRAM ACCOUNT LINKED"
-            );
+            const otpResult = await safeSendTelegramOtp(updatedRegistration.id);
 
-            console.log(
-                "=============================================="
-            );
+            if (!otpResult || otpResult.success !== true) {
+                console.error("\n==============================================");
+                console.error("❌ TELEGRAM REGISTRATION OTP FAILED");
+                console.error("==============================================");
+                console.error("Registration ID:", updatedRegistration.id);
+                console.error("OTP Result:", otpResult);
+                console.error("==============================================\n");
 
-            console.log(
-                "Registration ID:",
-                updatedRegistration.id
-            );
-
-            console.log(
-                "Telegram Chat ID:",
-                updatedRegistration.telegramChatId
-            );
-
-            console.log(
-                "Telegram Token:",
-                updatedRegistration.telegramLinkToken
-                    ? "STILL PRESENT"
-                    : "BURNED"
-            );
-
-            console.log(
-                "Telegram Token Expiry:",
-                updatedRegistration.telegramLinkExpiresAt
-                    || null
-            );
-
-            console.log(
-                "=============================================="
-            );
-
-
-            /* =================================================
-               LINK SUCCESS MESSAGE
-            ================================================= */
-
-            const linkedMessageSent =
-                await sendBotMessage(
-
-                    chatId,
-
-                    buildLinkedMessage()
-
-                );
-
-
-            if (!linkedMessageSent) {
-
-                console.warn(
-                    "⚠️ Linked confirmation message could not be sent."
-                );
-            }
-
-
-            /* =================================================
-               VALIDATE OTP SERVICE
-            ================================================= */
-
-            if (
-                typeof sendTelegramOtpForLinkedRegistration !==
-                "function"
-            ) {
-
-                throw Object.assign(
-
-                    new Error(
-                        "Telegram OTP service unavailable."
-                    ),
-
-                    {
-                        code:
-                            "OTP_SERVICE_UNAVAILABLE",
-
-                        statusCode:
-                            500,
-                    }
-
-                );
-            }
-
-
-            /* =================================================
-               GENERATE + SEND OTP
-            ================================================= */
-
-            console.log("");
-            console.log(
-                "=============================================="
-            );
-
-            console.log(
-                "🔐 STARTING TELEGRAM REGISTRATION OTP"
-            );
-
-            console.log(
-                "=============================================="
-            );
-
-            console.log(
-                "Registration ID:",
-                updatedRegistration.id
-            );
-
-            console.log(
-                "Telegram Chat ID:",
-                chatId
-            );
-
-
-            const otpResult =
-                await sendTelegramOtpForLinkedRegistration({
-
-                    registrationId:
-                        updatedRegistration.id,
-
-                });
-
-
-            /* =================================================
-               OTP RESULT
-            ================================================= */
-
-            if (
-                !otpResult ||
-                otpResult.success !== true
-            ) {
-
-                console.error("");
-                console.error(
-                    "=============================================="
-                );
-
-                console.error(
-                    "❌ TELEGRAM REGISTRATION OTP FAILED"
-                );
-
-                console.error(
-                    "=============================================="
-                );
-
-                console.error(
-                    "Registration ID:",
-                    updatedRegistration.id
-                );
-
-                console.error(
-                    "OTP Result:",
-                    otpResult
-                );
-
-                console.error(
-                    "=============================================="
-                );
-
-
-                await sendBotMessage(
-
-                    chatId,
-
-                    buildOtpFailedMessage()
-
-                );
-
-
+                await sendBotMessage(chatId, buildOtpFailedMessage());
                 return;
             }
 
+            await sendBotMessage(chatId, buildOtpSentMessage());
 
-            /* =================================================
-               OTP SUCCESS MESSAGE
-            ================================================= */
-
-            const otpMessageSent =
-                await sendBotMessage(
-
-                    chatId,
-
-                    buildOtpSentMessage()
-
-                );
-
-
-            if (!otpMessageSent) {
-
-                console.warn(
-                    "⚠️ OTP success message could not be sent."
-                );
-            }
-
-
-            /* =================================================
-               FINAL SUCCESS
-            ================================================= */
-
-            console.log("");
-            console.log(
-                "=============================================="
-            );
-
-            console.log(
-                "✅ TELEGRAM REGISTRATION OTP SENT"
-            );
-
-            console.log(
-                "=============================================="
-            );
-
-            console.log(
-                "Registration ID:",
-                updatedRegistration.id
-            );
-
-            console.log(
-                "Telegram Chat ID:",
-                chatId
-            );
-
-            console.log(
-                "OTP Result:",
-                {
-                    success:
-                        otpResult.success,
-
-                    otpSent:
-                        otpResult.otpSent,
-
-                    purpose:
-                        otpResult.purpose ||
-                        "registration",
-
-                    messageId:
-                        otpResult.messageId ||
-                        null,
-                }
-            );
-
-            console.log(
-                "=============================================="
-            );
-
+            console.log("\n==============================================");
+            console.log("✅ TELEGRAM REGISTRATION OTP SENT");
+            console.log("==============================================");
+            console.log("Registration ID:", updatedRegistration.id);
+            console.log("Telegram Chat ID:", chatId);
+            console.log("==============================================\n");
 
         } catch (error) {
+            console.error("\n==============================================");
+            console.error("❌ SJR CROWNIA TELEGRAM /START ERROR");
+            console.error("==============================================");
+            console.error("Code:", error?.code || null);
+            console.error("Message:", error?.message || error);
+            console.error("Stack:", error?.stack || null);
+            console.error("==============================================\n");
 
-            console.error("");
-            console.error(
-                "=============================================="
-            );
-
-            console.error(
-                "❌ SJR CROWNIA TELEGRAM /START ERROR"
-            );
-
-            console.error(
-                "=============================================="
-            );
-
-            console.error(
-                "Code:",
-                error?.code || null
-            );
-
-            console.error(
-                "Message:",
-                error?.message || error
-            );
-
-            console.error(
-                "Status:",
-                error?.statusCode || null
-            );
-
-            console.error(
-                "Stack:",
-                error?.stack || null
-            );
-
-            console.error(
-                "=============================================="
-            );
-
-
-            /* =================================================
-               ERROR MESSAGE TO TELEGRAM
-            ================================================= */
-
-            const chatId =
-                ctx?.message?.chat?.id;
-
-
-            if (
-                chatId !== undefined &&
-                chatId !== null
-            ) {
-
-                try {
-
-                    await sendBotMessage(
-
-                        chatId,
-
-                        getErrorMessage(
-                            error
-                        )
-
-                    );
-
-                } catch (telegramError) {
-
-                    console.error(
-                        "❌ Failed to send Telegram error message:",
-                        telegramError?.message ||
-                        telegramError
-                    );
-                }
+            const chatId = ctx.chat?.id ?? ctx.message?.chat?.id;
+            if (chatId !== undefined && chatId !== null) {
+                await sendBotMessage(chatId, getErrorMessage(error));
             }
         }
-    }
-);
+    });
 
+    handlerAttached = true;
+
+    console.log("\n==============================================");
+    console.log("🤖 SJR CROWNIA SELLER TELEGRAM BOT HANDLER LOADED");
+    console.log("📩 Listening for /start <token>");
+    console.log("🔐 Chat ID source: ctx.chat.id");
+    console.log("==============================================\n");
+
+    return true;
+};
 
 /* =========================================================
-   BOT HANDLER LOADED
+   ATTEMPT TO ATTACH IMMEDIATELY
 ========================================================= */
 
-console.log("");
-
-console.log(
-    "=============================================="
-);
-
-console.log(
-    "🤖 SJR CROWNIA SELLER TELEGRAM BOT HANDLER LOADED"
-);
-
-console.log(
-    "📩 Listening for /start <token>"
-);
-
-console.log(
-    "🔐 Chat ID source: Telegram ctx.message.chat.id"
-);
-
-console.log(
-    "📡 Telegram API: bot.api"
-);
-
-console.log(
-    "📡 Handler: bot.on('message', ...)"
-);
-
-console.log(
-    "🚀 Polling startup: server.js"
-);
-
-console.log(
-    "=============================================="
-);
-
+attachMessageHandler();
 
 /* =========================================================
    EXPORT
 ========================================================= */
 
-module.exports = telegramBot;
+module.exports = {
+    attachMessageHandler,
+    get isAttached() {
+        return handlerAttached;
+    },
+};

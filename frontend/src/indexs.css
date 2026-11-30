@@ -1,0 +1,874 @@
+@import "tailwindcss";
+
+/* =========================================================
+   SJR CROWNIA — GLOBAL THEME v3
+   ROYAL • PREMIUM • RESPONSIVE (320px → 4K) • ANIMATED
+========================================================= */
+
+@theme {
+    /* =======================================================
+     FLUID BREAKPOINTS
+  ======================================================= */
+    --breakpoint-3xs: 320px;
+    --breakpoint-2xs: 360px;
+    --breakpoint-xs: 375px;
+    --breakpoint-sm: 640px;
+    --breakpoint-md: 768px;
+    --breakpoint-lg: 1024px;
+    --breakpoint-xl: 1280px;
+    --breakpoint-2xl: 1536px;
+    --breakpoint-3xl: 1920px;
+    --breakpoint-4xl: 2560px;
+    --breakpoint-5xl: 3840px;
+
+    /* =======================================================
+     ROYAL NAVY
+  ======================================================= */
+    --color-seller-navy: #071d49;
+    --color-seller-navy-deep: #07152f;
+    --color-seller-navy-light: #0b2c68;
+    --color-seller-navy-hover: #0d3477;
+    --color-seller-navy-soft: #eef3fb;
+    --color-seller-navy-pale: #f5f8fd;
+
+    /* SAPPHIRE */
+    --color-seller-sapphire-50: #f0f7ff;
+    --color-seller-sapphire-100: #dcecff;
+    --color-seller-sapphire-200: #b9d8ff;
+    --color-seller-sapphire-300: #8abaff;
+    --color-seller-sapphire-400: #5796f7;
+    --color-seller-sapphire-500: #3478d4;
+    --color-seller-sapphire-600: #285fb3;
+    --color-seller-sapphire-700: #214d91;
+    --color-seller-sapphire-800: #1f4277;
+    --color-seller-sapphire-900: #1d385f;
+
+    /* GOLD */
+    --color-seller-gold: #d4af37;
+    --color-seller-gold-light: #e6c85c;
+    --color-seller-gold-soft: #f5e8b3;
+    --color-seller-gold-deep: #8c6818;
+    --color-seller-gold-dark: #6f5112;
+
+    --color-seller-gold-50: #fffdf3;
+    --color-seller-gold-100: #fbf4d8;
+    --color-seller-gold-200: #f5e8b3;
+    --color-seller-gold-300: #ead37d;
+    --color-seller-gold-400: #dfbf4f;
+    --color-seller-gold-500: #d4af37;
+    --color-seller-gold-600: #b99125;
+    --color-seller-gold-700: #8c6818;
+    --color-seller-gold-800: #765514;
+    --color-seller-gold-900: #5c410f;
+
+    /* CHAMPAGNE */
+    --color-seller-champagne-50: #fffefa;
+    --color-seller-champagne-100: #fff9e8;
+    --color-seller-champagne-200: #fdf0c9;
+    --color-seller-champagne-300: #f9e4a5;
+    --color-seller-champagne-400: #f2d47b;
+    --color-seller-champagne-500: #e6c85c;
+    --color-seller-champagne-600: #c5a63d;
+    --color-seller-champagne-700: #9f7f25;
+
+    /* SURFACES */
+    --color-seller-ivory: #fffdf7;
+    --color-seller-pearl: #faf9f4;
+    --color-seller-porcelain: #f6f5ef;
+    --color-seller-ivory-dark: #eeeade;
+    --color-seller-cream: #f8f6ef;
+    --color-seller-surface: #ffffff;
+    --color-seller-surface-soft: #fcfbf7;
+    --color-seller-surface-muted: #f3f1e9;
+    --color-seller-surface-hover: #faf8f1;
+    --color-seller-white: #ffffff;
+
+    /* TEXT */
+    --color-seller-text: #17233c;
+    --color-seller-text-secondary: #34415a;
+    --color-seller-muted: #666666;
+    --color-seller-text-light: #8a8f99;
+    --color-seller-text-faint: #a5a9b1;
+
+    /* BORDERS */
+    --color-seller-border: #e6e2d6;
+    --color-seller-border-light: #efede5;
+    --color-seller-border-medium: #d8d2c1;
+    --color-seller-border-dark: #c3b99f;
+    --color-seller-border-gold: #dfbf4f;
+
+    /* BURGUNDY */
+    --color-seller-burgundy-50: #fff5f6;
+    --color-seller-burgundy-100: #ffe3e7;
+    --color-seller-burgundy-200: #ffcbd2;
+    --color-seller-burgundy-300: #ff9daa;
+    --color-seller-burgundy-400: #f56f80;
+    --color-seller-burgundy-500: #c74356;
+    --color-seller-burgundy-600: #a92f43;
+    --color-seller-burgundy-700: #8c2638;
+    --color-seller-burgundy-800: #762435;
+    --color-seller-burgundy-900: #641f2d;
+
+    /* EMERALD */
+    --color-seller-emerald-50: #effdf7;
+    --color-seller-emerald-100: #d8f9eb;
+    --color-seller-emerald-200: #b5f0d7;
+    --color-seller-emerald-300: #82e3bd;
+    --color-seller-emerald-400: #4bcf9b;
+    --color-seller-emerald-500: #20ad79;
+    --color-seller-emerald-600: #168c61;
+    --color-seller-emerald-700: #14704f;
+
+    /* SUCCESS */
+    --color-seller-success-50: #f0fdf4;
+    --color-seller-success-100: #dcfce7;
+    --color-seller-success-200: #bbf7d0;
+    --color-seller-success-300: #86efac;
+    --color-seller-success-400: #4ade80;
+    --color-seller-success-500: #22c55e;
+    --color-seller-success-600: #16a34a;
+    --color-seller-success-700: #15803d;
+
+    /* WARNING */
+    --color-seller-warning-50: #fffbeb;
+    --color-seller-warning-100: #fef3c7;
+    --color-seller-warning-200: #fde68a;
+    --color-seller-warning-300: #fcd34d;
+    --color-seller-warning-400: #fbbf24;
+    --color-seller-warning-500: #f59e0b;
+    --color-seller-warning-600: #d97706;
+    --color-seller-warning-700: #b45309;
+
+    /* DANGER */
+    --color-seller-danger-50: #fef2f2;
+    --color-seller-danger-100: #fee2e2;
+    --color-seller-danger-200: #fecaca;
+    --color-seller-danger-300: #fca5a5;
+    --color-seller-danger-400: #f87171;
+    --color-seller-danger-500: #ef4444;
+    --color-seller-danger-600: #dc2626;
+    --color-seller-danger-700: #b91c1c;
+
+    /* INFO */
+    --color-seller-info-50: #eff6ff;
+    --color-seller-info-100: #dbeafe;
+    --color-seller-info-200: #bfdbfe;
+    --color-seller-info-300: #93c5fd;
+    --color-seller-info-400: #60a5fa;
+    --color-seller-info-500: #3b82f6;
+    --color-seller-info-600: #2563eb;
+    --color-seller-info-700: #1d4ed8;
+
+    /* ORANGE / TEAL / PURPLE / GRAY */
+    --color-seller-orange-50: #fff7ed;
+    --color-seller-orange-500: #f97316;
+    --color-seller-orange-700: #c2410c;
+    --color-seller-teal-50: #f0fdfa;
+    --color-seller-teal-500: #14b8a6;
+    --color-seller-purple-50: #faf5ff;
+    --color-seller-purple-500: #a855f7;
+    --color-seller-gray-50: #f9fafb;
+    --color-seller-gray-100: #f3f4f6;
+    --color-seller-gray-200: #e5e7eb;
+    --color-seller-gray-300: #d1d5db;
+    --color-seller-gray-400: #9ca3af;
+    --color-seller-gray-500: #6b7280;
+    --color-seller-gray-600: #4b5563;
+    --color-seller-gray-700: #374151;
+    --color-seller-gray-800: #1f2937;
+    --color-seller-gray-900: #111827;
+
+    /* SHADOWS */
+    --shadow-seller-xs: 0 2px 8px rgba(7, 21, 47, 0.045);
+    --shadow-seller-sm: 0 4px 12px rgba(7, 21, 47, 0.06);
+    --shadow-seller: 0 12px 30px rgba(7, 21, 47, 0.12);
+    --shadow-seller-md: 0 16px 36px rgba(7, 21, 47, 0.14);
+    --shadow-seller-lg: 0 22px 50px rgba(7, 21, 47, 0.16);
+    --shadow-seller-xl: 0 30px 70px rgba(7, 21, 47, 0.18);
+    --shadow-seller-button: 0 8px 20px rgba(7, 29, 73, 0.18);
+    --shadow-seller-button-hover: 0 12px 28px rgba(7, 29, 73, 0.25);
+    --shadow-seller-gold: 0 8px 24px rgba(212, 175, 55, 0.20);
+    --shadow-seller-gold-lg: 0 16px 40px rgba(212, 175, 55, 0.25);
+    --shadow-seller-modal: 0 30px 90px rgba(7, 21, 47, 0.28);
+    --shadow-seller-royal: 0 20px 60px rgba(7, 29, 73, 0.16);
+
+    /* RADII */
+    --radius-seller-sm: 0.5rem;
+    --radius-seller: 0.75rem;
+    --radius-seller-md: 1rem;
+    --radius-seller-lg: 1.25rem;
+    --radius-seller-xl: 1.5rem;
+    --radius-seller-2xl: 2rem;
+    --radius-seller-3xl: 2.5rem;
+
+    /* FONTS */
+    --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+    /* =======================================================
+     ANIMATIONS
+  ======================================================= */
+    --animate-seller-fade-in: seller-fade-in 0.45s ease-out both;
+    --animate-seller-fade-up: seller-fade-up 0.55s cubic-bezier(.22, 1, .36, 1) both;
+    --animate-seller-fade-left: seller-fade-left 0.55s cubic-bezier(.22, 1, .36, 1) both;
+    --animate-seller-fade-right: seller-fade-right 0.55s cubic-bezier(.22, 1, .36, 1) both;
+    --animate-seller-modal-in: seller-modal-in 0.32s cubic-bezier(.22, 1, .36, 1) both;
+    --animate-seller-sheet-up: seller-sheet-up 0.38s cubic-bezier(.22, 1, .36, 1) both;
+    --animate-seller-slide-down: seller-slide-down 0.35s cubic-bezier(.22, 1, .36, 1) both;
+    --animate-seller-pop-in: seller-pop-in 0.35s cubic-bezier(.34, 1.56, .64, 1) both;
+    --animate-seller-shake: seller-shake 0.45s ease-in-out;
+    --animate-seller-check-bounce: seller-check-bounce 0.55s cubic-bezier(.34, 1.56, .64, 1);
+    --animate-seller-bg-one: seller-bg-one 10s ease-in-out infinite;
+    --animate-seller-bg-two: seller-bg-two 12s ease-in-out infinite;
+    --animate-seller-spinner: seller-spinner 0.8s linear infinite;
+    --animate-seller-alert: seller-alert 0.4s ease-out both;
+    --animate-seller-alert-pulse: seller-alert-pulse 2s ease-in-out infinite;
+    --animate-seller-eyebrow: seller-eyebrow 0.5s ease-out both;
+    --animate-seller-gold-shimmer: seller-gold-shimmer 3s linear infinite;
+    --animate-seller-float: seller-float 5s ease-in-out infinite;
+    --animate-seller-glow: seller-glow 3s ease-in-out infinite;
+    --animate-seller-status-pulse: seller-status-pulse 2s ease-in-out infinite;
+    --animate-seller-row-reveal: seller-row-reveal 0.45s cubic-bezier(.22, 1, .36, 1) both;
+    --animate-seller-badge-pop: seller-badge-pop 0.4s cubic-bezier(.34, 1.56, .64, 1) both;
+    --animate-loading-shimmer: loading-shimmer 1.6s linear infinite;
+    --animate-app-fade-in: app-fade-in 0.4s ease-out both;
+
+    /* LAYOUT */
+    --page-max-width: 1800px;
+}
+
+/* =========================================================
+   ROOT / BASE
+========================================================= */
+:root {
+    color-scheme: light;
+    --navy: #071d49;
+    --navy-deep: #07152f;
+    --navy-light: #0b2c68;
+    --gold: #d4af37;
+    --gold-light: #e6c85c;
+    --gold-deep: #8c6818;
+    --cream: #f8f6ef;
+    --text: #17233c;
+    --border: #e6e2d6;
+    --border-light: #efede5;
+    --header-height: 72px;
+
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html {
+    min-width: 320px;
+    min-height: 100%;
+    background: var(--cream);
+    color-scheme: light;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background:
+        radial-gradient(circle at 5% 0%, rgba(212, 175, 55, 0.075), transparent 25%),
+        radial-gradient(circle at 95% 5%, rgba(7, 29, 73, 0.055), transparent 26%),
+        radial-gradient(circle at 50% 100%, rgba(212, 175, 55, 0.035), transparent 30%),
+        var(--cream);
+    color: var(--text);
+    line-height: 1.5;
+    overflow-x: hidden;
+    font-family: inherit;
+}
+
+#root {
+    min-width: 320px;
+    min-height: 100vh;
+    isolation: isolate;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+::selection {
+    background: rgba(212, 175, 55, 0.35);
+    color: var(--navy-deep);
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold) var(--cream);
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--cream);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    border: 2px solid var(--cream);
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--gold-deep);
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font: inherit;
+}
+
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+img,
+svg,
+video,
+canvas {
+    display: block;
+    max-width: 100%;
+}
+
+img {
+    height: auto;
+}
+
+:focus-visible {
+    outline: 3px solid rgba(212, 175, 55, 0.55);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    margin-top: 0;
+    color: var(--text);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+/* =========================================================
+   UTILITY CLASSES
+========================================================= */
+.seller-royal-divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.18), rgba(212, 175, 55, 0.7), rgba(212, 175, 55, 0.18), transparent);
+}
+
+.seller-royal-card {
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(255, 253, 247, 0.98));
+    border: 1px solid var(--border);
+    border-radius: 1.5rem;
+    box-shadow: 0 12px 30px rgba(7, 21, 47, 0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.seller-royal-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(212, 175, 55, 0.42);
+    box-shadow: 0 18px 42px rgba(7, 21, 47, 0.12);
+}
+
+.seller-royal-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.7rem 1.15rem;
+    border: 1px solid rgba(212, 175, 55, 0.50);
+    border-radius: 0.9rem;
+    background: linear-gradient(135deg, var(--navy), var(--navy-light));
+    color: white;
+    font-weight: 700;
+    box-shadow: var(--shadow-seller-button);
+    overflow: hidden;
+    isolation: isolate;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.seller-royal-button::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.16) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.9s ease;
+    z-index: 1;
+}
+
+.seller-royal-button:hover::after {
+    transform: translateX(120%);
+}
+
+.seller-royal-button:hover {
+    transform: translateY(-1px);
+    border-color: rgba(212, 175, 55, 0.75);
+    box-shadow: var(--shadow-seller-button-hover);
+}
+
+.seller-royal-button:active {
+    transform: translateY(0);
+}
+
+.seller-gold-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.7rem 1.15rem;
+    border: 1px solid rgba(140, 104, 24, 0.30);
+    border-radius: 0.9rem;
+    background: linear-gradient(135deg, var(--gold), var(--gold-light));
+    color: var(--navy-deep);
+    font-weight: 800;
+    box-shadow: var(--shadow-seller-gold);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.seller-gold-button:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-seller-gold-lg);
+}
+
+.seller-gold-button:active {
+    transform: translateY(0);
+}
+
+.seller-royal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 999px;
+    background: linear-gradient(135deg, #fffdf5, #f7edc3);
+    color: var(--gold-deep);
+    font-size: 0.75rem;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(212, 175, 55, 0.10);
+}
+
+.seller-grid-background {
+    background-image:
+        linear-gradient(rgba(7, 29, 73, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(7, 29, 73, 0.035) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+
+/* =========================================================
+   KEYFRAMES
+========================================================= */
+@keyframes seller-fade-in {
+    from {
+        opacity: 0
+    }
+
+    to {
+        opacity: 1
+    }
+}
+
+@keyframes seller-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(18px)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0)
+    }
+}
+
+@keyframes seller-fade-left {
+    from {
+        opacity: 0;
+        transform: translateX(18px)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0)
+    }
+}
+
+@keyframes seller-fade-right {
+    from {
+        opacity: 0;
+        transform: translateX(-18px)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateX(0)
+    }
+}
+
+@keyframes seller-modal-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.97)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1)
+    }
+}
+
+@keyframes seller-sheet-up {
+    from {
+        opacity: 0;
+        transform: translateY(100%)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0)
+    }
+}
+
+@keyframes seller-slide-down {
+    from {
+        opacity: 0;
+        transform: translateY(-14px)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0)
+    }
+}
+
+@keyframes seller-pop-in {
+    from {
+        opacity: 0;
+        transform: scale(0.75)
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1)
+    }
+}
+
+@keyframes seller-shake {
+
+    0%,
+    100% {
+        transform: translateX(0)
+    }
+
+    20% {
+        transform: translateX(-6px)
+    }
+
+    40% {
+        transform: translateX(6px)
+    }
+
+    60% {
+        transform: translateX(-4px)
+    }
+
+    80% {
+        transform: translateX(4px)
+    }
+}
+
+@keyframes seller-check-bounce {
+    0% {
+        transform: scale(0.6);
+        opacity: 0
+    }
+
+    60% {
+        transform: scale(1.12);
+        opacity: 1
+    }
+
+    100% {
+        transform: scale(1)
+    }
+}
+
+@keyframes seller-bg-one {
+
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1)
+    }
+
+    50% {
+        transform: translate3d(18px, -12px, 0) scale(1.06)
+    }
+}
+
+@keyframes seller-bg-two {
+
+    0%,
+    100% {
+        transform: translate3d(0, 0, 0) scale(1)
+    }
+
+    50% {
+        transform: translate3d(-20px, 15px, 0) scale(1.08)
+    }
+}
+
+@keyframes seller-spinner {
+    to {
+        transform: rotate(360deg)
+    }
+}
+
+@keyframes seller-alert {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1)
+    }
+}
+
+@keyframes seller-alert-pulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.15)
+    }
+
+    50% {
+        box-shadow: 0 0 0 7px rgba(212, 175, 55, 0)
+    }
+}
+
+@keyframes seller-eyebrow {
+    from {
+        opacity: 0;
+        transform: translateY(8px)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0)
+    }
+}
+
+@keyframes seller-gold-shimmer {
+    0% {
+        background-position: -200% 0
+    }
+
+    100% {
+        background-position: 200% 0
+    }
+}
+
+@keyframes seller-float {
+
+    0%,
+    100% {
+        transform: translateY(0)
+    }
+
+    50% {
+        transform: translateY(-8px)
+    }
+}
+
+@keyframes seller-glow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 rgba(212, 175, 55, 0)
+    }
+
+    50% {
+        box-shadow: 0 0 32px rgba(212, 175, 55, 0.2)
+    }
+}
+
+@keyframes seller-status-pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1)
+    }
+
+    50% {
+        opacity: 0.55;
+        transform: scale(1.12)
+    }
+}
+
+@keyframes seller-row-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(8px)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0)
+    }
+}
+
+@keyframes seller-badge-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.75)
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1)
+    }
+}
+
+@keyframes loading-shimmer {
+    from {
+        background-position: -200% 0
+    }
+
+    to {
+        background-position: 200% 0
+    }
+}
+
+@keyframes app-fade-in {
+    from {
+        opacity: 0
+    }
+
+    to {
+        opacity: 1
+    }
+}
+
+/* =========================================================
+   RESPONSIVE TYPOGRAPHY (fluid)
+========================================================= */
+@media (min-width: 320px) and (max-width: 359px) {
+    :root {
+        --header-height: 64px;
+    }
+
+    body {
+        font-size: 0.875rem;
+    }
+}
+
+@media (max-width: 639px) {
+    body {
+        font-size: 0.9375rem;
+    }
+
+    button,
+    a {
+        touch-action: manipulation;
+    }
+
+    input,
+    textarea,
+    select {
+        font-size: 16px;
+    }
+
+    /* prevent iOS zoom */
+}
+
+@media (min-width: 768px) {
+    body {
+        font-size: 0.95rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    body {
+        font-size: 0.97rem;
+    }
+}
+
+@media (min-width: 1280px) {
+    body {
+        font-size: 1rem;
+    }
+}
+
+@media (min-width: 1920px) {
+    body {
+        font-size: 1.02rem;
+    }
+}
+
+@media (min-width: 2560px) {
+    body {
+        font-size: 1.05rem;
+    }
+}
+
+@media (min-width: 3840px) {
+    body {
+        font-size: 1.1rem;
+    }
+}
+
+/* =========================================================
+   REDUCED MOTION
+========================================================= */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

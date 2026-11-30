@@ -1,6 +1,6 @@
 "use strict";
 
-import React, { memo, useCallback } from "react";
+import { memo, useCallback } from "react";
 
 /* =========================================================
    SJR CROWNIA — CATEGORY TOOLBAR
@@ -44,7 +44,9 @@ const CategoryToolbar = memo(
     const safeStatusFilter =
       typeof statusFilter === "string" ? statusFilter : "all";
 
-    const safeViewMode = viewMode === "card" ? "card" : "table";
+    const safeViewMode = ["table", "card", "tree"].includes(viewMode)
+      ? viewMode
+      : "table";
 
     const searchPlaceholder = `Search ${label.toLowerCase()}...`;
 
@@ -567,6 +569,14 @@ const CategoryToolbar = memo(
                 active={safeViewMode === "card"}
                 icon="bi-grid-3x3-gap"
                 label="Card view"
+                onClick={handleViewChange}
+              />
+
+              <ViewButton
+                mode="tree"
+                active={safeViewMode === "tree"}
+                icon="bi-diagram-3"
+                label="Tree view"
                 onClick={handleViewChange}
               />
             </div>

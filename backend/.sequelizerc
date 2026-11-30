@@ -1,0 +1,191 @@
+// .sequelizerc
+"use strict";
+
+/* =========================================================
+   SJR CROWNIA — sequelize-cli path config
+
+   ---------------------------------------------------------
+   ⚠️  The exported object may ONLY contain keys that
+       sequelize-cli's yargs parser knows about:
+
+         config
+         migrations-path
+         seeders-path
+         models-path
+
+       Any other key (e.g. `_paths`, `helpers`, etc.) causes:
+           "Unknown arguments: <key>"
+       and the CLI exits before running anything.
+
+   ---------------------------------------------------------
+   ✅ Reads .env so DB_* / NODE_ENV are loaded before the
+      config file resolves (matches src/config/db.js).
+   ✅ Resolves paths from PROJECT ROOT, not from
+      process.cwd() — so `db:migrate` works no matter which
+      directory you invoke it from.
+   ✅ Fails loudly when a path is missing — silent failure
+      is the #1 cause of "No migrations were executed".
+   ✅ Auto-creates `src/seeders` (git cannot track empty
+      dirs, so a fresh clone otherwise crashes the CLI).
+   ✅ Prints resolved paths when SEQUELIZE_DEBUG_PATHS=true.
+========================================================= */
+
+require("dotenv").config();
+
+const path = require("path");
+const fs = require("fs");
+
+/* ---------------------------------------------------------
+   PROJECT ROOT
+   ---------------------------------------------------------
+   __dirname of `.sequelizerc` is ALWAYS the project root,
+   because sequelize-cli loads it from the CWD and Node
+   resolves `__dirname` to the directory of the file
+   being executed. Using __dirname is more robust than
+   process.cwd() for monorepos, pnpm workspaces, and
+   Docker containers where the CLI runs from `/app`.
+--------------------------------------------------------- */
+
+const PROJECT_ROOT = __dirname;
+
+/* ---------------------------------------------------------
+   PATHS
+   ---------------------------------------------------------
+   The config file is `db.js` (NOT `database.js`).
+   `models-path` is only read by `db:migrate:undo:all`
+   and `model:generate`. Migrations themselves never load
+   the models — they talk to MySQL directly.
+--------------------------------------------------------- */
+
+const paths = {
+  config: path.join(PROJECT_ROOT, "src", "config", "db.js"),
+  migrations: path.join(PROJECT_ROOT, "src", "migrations"),
+  seeders: path.join(PROJECT_ROOT, "src", "seeders"),
+  models: path.join(PROJECT_ROOT, "src", "models"),
+};
+
+/* ---------------------------------------------------------
+   AUTO-CREATE `src/seeders`
+   ---------------------------------------------------------
+   Git does not track empty directories. A fresh clone of
+   this repo has `src/migrations/` and `src/seeders/` only
+   if those files exist. If someone runs `db:seed:all`
+   before any seeder file exists, the missing directory
+   causes:
+     ERROR: Cannot read property 'filter' of undefined
+   Create it here so the fail-fast below only fires on
+   ACTUAL misconfiguration (typo, wrong branch, etc.),
+   not on an empty-but-valid directory.
+--------------------------------------------------------- */
+
+if (!fs.existsSync(paths.seeders)) {
+  fs.mkdirSync(paths.seeders, { recursive: true });
+}
+
+/* ---------------------------------------------------------
+   FAIL-FAST PATH VALIDATION
+   ---------------------------------------------------------
+   If `config`, `migrations`, or `models` is missing,
+   sequelize-cli silently treats the directory as empty
+   and prints a misleading message. Throw early instead.
+--------------------------------------------------------- */
+
+for (const [label, p] of Object.entries(paths)) {
+  if (!fs.existsSync(p)) {
+    throw new Error(
+      `❌ .sequelizerc: ${label} path does not exist:\n   ${p}`
+    );
+  }
+}
+
+/* ---------------------------------------------------------
+   SANITY CHECK — config must export dev/test/prod
+   ---------------------------------------------------------
+   A syntax error in `src/config/db.js` otherwise
+   surfaces as a cryptic "Cannot read properties of
+   undefined" much later, during db:create / db:migrate.
+--------------------------------------------------------- */
+
+try {
+  const configExports = require(paths.config);
+
+  if (!configExports || typeof configExports !== "object") {
+    throw new Error(
+      `src/config/db.js must export an object with ` +
+        `{ development, test, production } keys.`
+    );
+  }
+
+  if (!configExports.development) {
+    throw new Error(
+      `src/config/db.js does not export a "development" config. ` +
+        `sequelize-cli defaults to NODE_ENV=development; without it, ` +
+        `db:migrate fails with "Cannot read properties of undefined".`
+    );
+  }
+} catch (err) {
+  if (err.code === "MODULE_NOT_FOUND") {
+    throw new Error(
+      `❌ .sequelizerc: cannot require config file:\n   ${paths.config}\n` +
+        `   ${err.message}`
+    );
+  }
+  throw err;
+}
+
+/* ---------------------------------------------------------
+   OPTIONAL DIAGNOSTIC HEADER
+   ---------------------------------------------------------
+   Enable with:
+     SEQUELIZE_DEBUG_PATHS=true npx sequelize-cli db:migrate
+--------------------------------------------------------- */
+
+if (
+  String(process.env.SEQUELIZE_DEBUG_PATHS || "").toLowerCase() === "true"
+) {
+  /* ✅ Safe count: unreadable dirs return "?" instead of
+     crashing the CLI over a diagnostic. */
+  const count = (d) => {
+    try {
+      return fs.readdirSync(d).filter((f) => f.endsWith(".js")).length;
+    } catch {
+      return "?";
+    }
+  };
+
+  /* eslint-disable no-console */
+  console.log("─".repeat(60));
+  console.log("🔍 .sequelizerc resolved");
+  console.log("   cwd        :", process.cwd());
+  console.log("   root       :", PROJECT_ROOT);
+  console.log("   NODE_ENV   :", process.env.NODE_ENV || "development");
+  console.log("   config     :", paths.config);
+  console.log(
+    "   migrations :",
+    paths.migrations,
+    `(${count(paths.migrations)} files)`
+  );
+  console.log(
+    "   seeders    :",
+    paths.seeders,
+    `(${count(paths.seeders)} files)`
+  );
+  console.log(
+    "   models     :",
+    paths.models,
+    `(${count(paths.models)} files)`
+  );
+  console.log("─".repeat(60));
+  /* eslint-enable no-console */
+}
+
+/* ---------------------------------------------------------
+   EXPORT — ONLY the four keys sequelize-cli accepts.
+--------------------------------------------------------- */
+
+module.exports = {
+  config: paths.config,
+  "migrations-path": paths.migrations,
+  "seeders-path": paths.seeders,
+  "models-path": paths.models,
+};

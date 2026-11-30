@@ -1,21 +1,54 @@
-@import "tailwindcss";
-
 /* =========================================================
    SJR CROWNIA
    GLOBAL TAILWIND v4 THEME
    LIGHT MODE ONLY
    ROYAL • PREMIUM • LUXURY
+
+   FILE: src/index.css
+
+   STRUCTURE (order matters in v4)
+   ---------------------------------------------------------
+   1. @import "tailwindcss"
+   2. @theme { ... }              ← tokens → utilities
+   3. @keyframes { ... }          ← animations referenced by @theme
+   4. @layer base { ... }         ← element-level defaults
+   5. @layer components { ... }   ← reusable class compositions
+   6. @utility { ... }            ← custom utilities (variant-aware)
+   7. Plain CSS (root vars, layout, media queries)
+
+   RULES
+   ---------------------------------------------------------
+   • @theme MUST come before @layer components.
+   • @keyframes can appear AFTER @theme (recommended). v4
+     hoists them; --animate-* resolves at build time.
+   • Tokens defined in @theme CANNOT be redefined in
+     tailwind.config.js and have any effect — the CSS wins.
+   • @utility classes can be used with variants (hover:, md:).
+     Plain classes (.foo) cannot.
+   • @keyframes MUST NOT be nested inside @layer.
+========================================================= */
+
+@import "tailwindcss";
+
+/* =========================================================
+   THEME TOKENS
 ========================================================= */
 
 @theme {
 
   /* =======================================================
      BREAKPOINTS
+     -------------------------------------------------------
+     ✅ FIX: Do NOT override Tailwind's default
+     sm/md/lg/xl/2xl — many components (incl. the Super
+     Admin sidebar's lg:flex / lg:hidden) rely on the
+     canonical 640/768/1024/1280/1536 values.
+     Add sub-mobile breakpoints as EXTRA tokens instead.
   ======================================================= */
 
-  --breakpoint-xs: 320px;
-  --breakpoint-3xs: 360px;
-  --breakpoint-2xs: 375px;
+  --breakpoint-2xs: 320px;
+  --breakpoint-xs: 360px;
+  --breakpoint-smd: 480px;
   --breakpoint-sm: 640px;
   --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
@@ -24,7 +57,6 @@
   --breakpoint-3xl: 1920px;
   --breakpoint-4xl: 2560px;
   --breakpoint-5xl: 3840px;
-
 
   /* =======================================================
      ROYAL NAVY
@@ -36,7 +68,6 @@
   --color-seller-navy-hover: #0d3477;
   --color-seller-navy-soft: #eef3fb;
   --color-seller-navy-pale: #f5f8fd;
-
 
   /* =======================================================
      ROYAL BLUE / SAPPHIRE
@@ -53,7 +84,6 @@
   --color-seller-sapphire-800: #1f4277;
   --color-seller-sapphire-900: #1d385f;
 
-
   /* =======================================================
      ROYAL GOLD
   ======================================================= */
@@ -63,11 +93,6 @@
   --color-seller-gold-soft: #f5e8b3;
   --color-seller-gold-deep: #8c6818;
   --color-seller-gold-dark: #6f5112;
-
-
-  /* =======================================================
-     GOLD SCALE
-  ======================================================= */
 
   --color-seller-gold-50: #fffdf3;
   --color-seller-gold-100: #fbf4d8;
@@ -79,7 +104,6 @@
   --color-seller-gold-700: #8c6818;
   --color-seller-gold-800: #765514;
   --color-seller-gold-900: #5c410f;
-
 
   /* =======================================================
      CHAMPAGNE
@@ -96,16 +120,14 @@
   --color-seller-champagne-800: #7c621d;
   --color-seller-champagne-900: #5f4a18;
 
-
   /* =======================================================
-     IVORY / PEARL
+     IVORY / PEARL / PORCELAIN
   ======================================================= */
 
   --color-seller-ivory: #fffdf7;
   --color-seller-pearl: #faf9f4;
   --color-seller-porcelain: #f6f5ef;
   --color-seller-ivory-dark: #eeeade;
-
 
   /* =======================================================
      SURFACES
@@ -118,7 +140,6 @@
   --color-seller-surface-hover: #faf8f1;
   --color-seller-white: #ffffff;
 
-
   /* =======================================================
      TEXT
   ======================================================= */
@@ -129,7 +150,6 @@
   --color-seller-text-light: #8a8f99;
   --color-seller-text-faint: #a5a9b1;
 
-
   /* =======================================================
      BORDERS
   ======================================================= */
@@ -139,7 +159,6 @@
   --color-seller-border-medium: #d8d2c1;
   --color-seller-border-dark: #c3b99f;
   --color-seller-border-gold: #dfbf4f;
-
 
   /* =======================================================
      BURGUNDY / ROYAL WINE
@@ -156,7 +175,6 @@
   --color-seller-burgundy-800: #762435;
   --color-seller-burgundy-900: #641f2d;
 
-
   /* =======================================================
      EMERALD
   ======================================================= */
@@ -171,7 +189,6 @@
   --color-seller-emerald-700: #14704f;
   --color-seller-emerald-800: #145940;
   --color-seller-emerald-900: #114a38;
-
 
   /* =======================================================
      PURPLE
@@ -188,7 +205,6 @@
   --color-seller-purple-800: #6b21a8;
   --color-seller-purple-900: #581c87;
 
-
   /* =======================================================
      SUCCESS
   ======================================================= */
@@ -203,7 +219,6 @@
   --color-seller-success-700: #15803d;
   --color-seller-success-800: #166534;
   --color-seller-success-900: #14532d;
-
 
   /* =======================================================
      WARNING
@@ -220,7 +235,6 @@
   --color-seller-warning-800: #92400e;
   --color-seller-warning-900: #78350f;
 
-
   /* =======================================================
      DANGER
   ======================================================= */
@@ -235,7 +249,6 @@
   --color-seller-danger-700: #b91c1c;
   --color-seller-danger-800: #991b1b;
   --color-seller-danger-900: #7f1d1d;
-
 
   /* =======================================================
      INFO
@@ -252,7 +265,6 @@
   --color-seller-info-800: #1e40af;
   --color-seller-info-900: #1e3a8a;
 
-
   /* =======================================================
      ORANGE
   ======================================================= */
@@ -267,7 +279,6 @@
   --color-seller-orange-700: #c2410c;
   --color-seller-orange-800: #9a3412;
   --color-seller-orange-900: #7c2d12;
-
 
   /* =======================================================
      TEAL
@@ -284,7 +295,6 @@
   --color-seller-teal-800: #115e59;
   --color-seller-teal-900: #134e4a;
 
-
   /* =======================================================
      GRAY
   ======================================================= */
@@ -300,50 +310,26 @@
   --color-seller-gray-800: #1f2937;
   --color-seller-gray-900: #111827;
 
-
   /* =======================================================
      SHADOWS
   ======================================================= */
 
-  --shadow-seller-xs:
-    0 2px 8px rgba(7, 21, 47, 0.045);
+  --shadow-seller-xs: 0 2px 8px rgba(7, 21, 47, 0.045);
+  --shadow-seller-sm: 0 4px 12px rgba(7, 21, 47, 0.06);
+  --shadow-seller: 0 12px 30px rgba(7, 21, 47, 0.12);
+  --shadow-seller-md: 0 16px 36px rgba(7, 21, 47, 0.14);
+  --shadow-seller-lg: 0 22px 50px rgba(7, 21, 47, 0.16);
+  --shadow-seller-xl: 0 30px 70px rgba(7, 21, 47, 0.18);
 
-  --shadow-seller-sm:
-    0 4px 12px rgba(7, 21, 47, 0.06);
+  --shadow-seller-button: 0 8px 20px rgba(7, 29, 73, 0.18);
+  --shadow-seller-button-hover: 0 12px 28px rgba(7, 29, 73, 0.25);
 
-  --shadow-seller:
-    0 12px 30px rgba(7, 21, 47, 0.12);
+  --shadow-seller-gold: 0 8px 24px rgba(212, 175, 55, 0.20);
+  --shadow-seller-gold-lg: 0 16px 40px rgba(212, 175, 55, 0.25);
 
-  --shadow-seller-md:
-    0 16px 36px rgba(7, 21, 47, 0.14);
-
-  --shadow-seller-lg:
-    0 22px 50px rgba(7, 21, 47, 0.16);
-
-  --shadow-seller-xl:
-    0 30px 70px rgba(7, 21, 47, 0.18);
-
-  --shadow-seller-button:
-    0 8px 20px rgba(7, 29, 73, 0.18);
-
-  --shadow-seller-button-hover:
-    0 12px 28px rgba(7, 29, 73, 0.25);
-
-  --shadow-seller-gold:
-    0 8px 24px rgba(212, 175, 55, 0.20);
-
-  --shadow-seller-gold-lg:
-    0 16px 40px rgba(212, 175, 55, 0.25);
-
-  --shadow-seller-modal:
-    0 30px 90px rgba(7, 21, 47, 0.28);
-
-  --shadow-seller-royal:
-    0 20px 60px rgba(7, 29, 73, 0.16);
-
-  --shadow-seller-luxury:
-    0 24px 80px rgba(7, 21, 47, 0.20);
-
+  --shadow-seller-modal: 0 30px 90px rgba(7, 21, 47, 0.28);
+  --shadow-seller-royal: 0 20px 60px rgba(7, 29, 73, 0.16);
+  --shadow-seller-luxury: 0 24px 80px rgba(7, 21, 47, 0.20);
 
   /* =======================================================
      BORDER RADIUS
@@ -357,9 +343,11 @@
   --radius-seller-2xl: 2rem;
   --radius-seller-3xl: 2.5rem;
 
-
   /* =======================================================
      FONT
+     -------------------------------------------------------
+     ⚠️  Inter must be loaded via <link> in index.html or
+     a font package. Otherwise falls back to system-ui.
   ======================================================= */
 
   --font-sans:
@@ -371,129 +359,343 @@
     "Segoe UI",
     sans-serif;
 
+  --font-mono:
+    "JetBrains Mono",
+    ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Monaco,
+    Consolas,
+    "Liberation Mono",
+    monospace;
 
   /* =======================================================
-     ANIMATIONS
+     Z-INDEX SCALE
+     -------------------------------------------------------
+     ✅ NOTE: v4 does NOT generate z-<name> utilities from
+     --z-* tokens. These vars exist for consumers using
+     var(--z-modal) directly. For utilities, use
+     z-[var(--z-modal)] or the explicit @utility block below.
   ======================================================= */
 
-  --animate-seller-fade-in:
-    seller-fade-in 0.45s ease-out both;
+  --z-base: 0;
+  --z-dropdown: 40;
+  --z-sticky: 50;
+  --z-overlay: 60;
+  --z-modal: 70;
+  --z-popover: 80;
+  --z-toast: 100;
+  --z-tooltip: 110;
 
-  --animate-seller-fade-up:
-    seller-fade-up 0.55s cubic-bezier(.22, 1, .36, 1) both;
+  /* =======================================================
+     ANIMATIONS — SELLER (luxury suite)
+  ======================================================= */
 
-  --animate-seller-fade-left:
-    seller-fade-left 0.55s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-seller-fade-in: seller-fade-in 0.45s ease-out both;
+  --animate-seller-fade-up: seller-fade-up 0.55s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-seller-fade-left: seller-fade-left 0.55s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-seller-fade-right: seller-fade-right 0.55s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-seller-form-reveal: seller-form-reveal 0.55s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-seller-modal-in: seller-modal-in 0.32s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-seller-sheet-up: seller-sheet-up 0.38s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-seller-slide-down: seller-slide-down 0.35s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-seller-pop-in: seller-pop-in 0.35s cubic-bezier(.34, 1.56, .64, 1) both;
+  --animate-seller-shake: seller-shake 0.45s ease-in-out;
+  --animate-seller-check-bounce: seller-check-bounce 0.55s cubic-bezier(.34, 1.56, .64, 1);
+  --animate-seller-bg-one: seller-bg-one 10s ease-in-out infinite;
+  --animate-seller-bg-two: seller-bg-two 12s ease-in-out infinite;
+  --animate-seller-bg-pulse: seller-bg-pulse 5s ease-in-out infinite;
+  --animate-seller-grid: seller-grid 20s linear infinite;
+  --animate-seller-logo: seller-logo 4s ease-in-out infinite;
+  --animate-seller-logo-glow: seller-logo-glow 3s ease-in-out infinite;
+  --animate-seller-button-glow: seller-button-glow 2.5s ease-in-out infinite;
+  --animate-seller-button-shine: seller-button-shine 3s ease-in-out infinite;
+  --animate-seller-spinner: seller-spinner 0.8s linear infinite;
+  --animate-seller-alert: seller-alert 0.4s ease-out both;
+  --animate-seller-alert-pulse: seller-alert-pulse 2s ease-in-out infinite;
+  --animate-seller-method-check: seller-method-check 0.35s cubic-bezier(.34, 1.56, .64, 1);
+  --animate-seller-method-float: seller-method-float 3s ease-in-out infinite;
+  --animate-seller-mobile-brand: seller-mobile-brand 0.5s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-seller-eyebrow: seller-eyebrow 0.5s ease-out both;
+  --animate-seller-gold-shimmer: seller-gold-shimmer 3s linear infinite;
+  --animate-seller-decoration: seller-decoration 7s ease-in-out infinite;
+  --animate-seller-pulse-soft: seller-pulse-soft 2.5s ease-in-out infinite;
+  --animate-seller-float: seller-float 5s ease-in-out infinite;
+  --animate-seller-glow: seller-glow 3s ease-in-out infinite;
+  --animate-seller-image-shine: seller-image-shine 4s ease-in-out infinite;
+  --animate-seller-card-in: seller-card-in 0.5s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-loading-shimmer: loading-shimmer 1.6s linear infinite;
+  --animate-seller-status-pulse: seller-status-pulse 2s ease-in-out infinite;
+  --animate-seller-row-reveal: seller-row-reveal 0.45s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-seller-badge-pop: seller-badge-pop 0.4s cubic-bezier(.34, 1.56, .64, 1) both;
+  --animate-seller-content-reveal: seller-content-reveal 0.6s cubic-bezier(.22, 1, .36, 1) both;
+  --animate-app-fade-in: app-fade-in 0.4s ease-out both;
 
-  --animate-seller-fade-right:
-    seller-fade-right 0.55s cubic-bezier(.22, 1, .36, 1) both;
+  /* =======================================================
+     ANIMATIONS — UI (generic)
+  ======================================================= */
 
-  --animate-seller-form-reveal:
-    seller-form-reveal 0.55s cubic-bezier(.22, 1, .36, 1) both;
-
-  --animate-seller-modal-in:
-    seller-modal-in 0.32s cubic-bezier(.22, 1, .36, 1) both;
-
-  --animate-seller-sheet-up:
-    seller-sheet-up 0.38s cubic-bezier(.22, 1, .36, 1) both;
-
-  --animate-seller-slide-down:
-    seller-slide-down 0.35s cubic-bezier(.22, 1, .36, 1) both;
-
-  --animate-seller-pop-in:
-    seller-pop-in 0.35s cubic-bezier(.34, 1.56, .64, 1) both;
-
-  --animate-seller-shake:
-    seller-shake 0.45s ease-in-out;
-
-  --animate-seller-check-bounce:
-    seller-check-bounce 0.55s cubic-bezier(.34, 1.56, .64, 1);
-
-  --animate-seller-bg-one:
-    seller-bg-one 10s ease-in-out infinite;
-
-  --animate-seller-bg-two:
-    seller-bg-two 12s ease-in-out infinite;
-
-  --animate-seller-bg-pulse:
-    seller-bg-pulse 5s ease-in-out infinite;
-
-  --animate-seller-grid:
-    seller-grid 20s linear infinite;
-
-  --animate-seller-logo:
-    seller-logo 4s ease-in-out infinite;
-
-  --animate-seller-logo-glow:
-    seller-logo-glow 3s ease-in-out infinite;
-
-  --animate-seller-button-glow:
-    seller-button-glow 2.5s ease-in-out infinite;
-
-  --animate-seller-button-shine:
-    seller-button-shine 3s ease-in-out infinite;
-
-  --animate-seller-spinner:
-    seller-spinner 0.8s linear infinite;
-
-  --animate-seller-alert:
-    seller-alert 0.4s ease-out both;
-
-  --animate-seller-alert-pulse:
-    seller-alert-pulse 2s ease-in-out infinite;
-
-  --animate-seller-method-check:
-    seller-method-check 0.35s cubic-bezier(.34, 1.56, .64, 1);
-
-  --animate-seller-method-float:
-    seller-method-float 3s ease-in-out infinite;
-
-  --animate-seller-mobile-brand:
-    seller-mobile-brand 0.5s cubic-bezier(.22, 1, .36, 1) both;
-
-  --animate-seller-eyebrow:
-    seller-eyebrow 0.5s ease-out both;
-
-  --animate-seller-gold-shimmer:
-    seller-gold-shimmer 3s linear infinite;
-
-  --animate-seller-decoration:
-    seller-decoration 7s ease-in-out infinite;
-
-  --animate-seller-pulse-soft:
-    seller-pulse-soft 2.5s ease-in-out infinite;
-
-  --animate-seller-float:
-    seller-float 5s ease-in-out infinite;
-
-  --animate-seller-glow:
-    seller-glow 3s ease-in-out infinite;
-
-  --animate-seller-image-shine:
-    seller-image-shine 4s ease-in-out infinite;
-
-  --animate-seller-card-in:
-    seller-card-in 0.5s cubic-bezier(.22, 1, .36, 1) both;
-
-  --animate-loading-shimmer:
-    loading-shimmer 1.6s linear infinite;
-
-  --animate-seller-status-pulse:
-    seller-status-pulse 2s ease-in-out infinite;
-
-  --animate-seller-row-reveal:
-    seller-row-reveal 0.45s cubic-bezier(.22, 1, .36, 1) both;
-
-  --animate-seller-badge-pop:
-    seller-badge-pop 0.4s cubic-bezier(.34, 1.56, .64, 1) both;
-
-  --animate-seller-content-reveal:
-    seller-content-reveal 0.6s cubic-bezier(.22, 1, .36, 1) both;
-
-  --animate-app-fade-in:
-    app-fade-in 0.4s ease-out both;
+  --animate-loading-bar: loading-bar 1.4s ease-in-out infinite;
+  --animate-toast-in: toast-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both; /* ✅ FIX: added both */
+  --animate-fade-in: fade-in 180ms ease-out both;                        /* ✅ FIX: added both */
+  --animate-slide-up: slide-up 220ms cubic-bezier(0.16, 1, 0.3, 1) both; /* ✅ FIX: added both */
 }
 
+/* =========================================================
+   KEYFRAMES
+   ---------------------------------------------------------
+   ✅ FIX: Keyframes are placed AFTER @theme but OUTSIDE
+   any @layer. This is the v4-recommended layout.
+========================================================= */
+
+/* ---------------------------------------------------------
+   GENERIC (used by App skeleton + ToastHost)
+--------------------------------------------------------- */
+
+@keyframes loading-bar {
+  0%   { transform: translateX(-100%); }
+  50%  { transform: translateX(50%); }
+  100% { transform: translateX(200%); }
+}
+
+@keyframes toast-in {
+  0%   { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  100% { opacity: 1; transform: translateY(0)    scale(1); }
+}
+
+@keyframes fade-in {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes slide-up {
+  0%   { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------------------------------------------------------
+   SELLER LUXURY SUITE
+--------------------------------------------------------- */
+
+@keyframes seller-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes seller-fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes seller-fade-left {
+  from { opacity: 0; transform: translateX(18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes seller-fade-right {
+  from { opacity: 0; transform: translateX(-18px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes seller-form-reveal {
+  from { opacity: 0; transform: translateY(22px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes seller-modal-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes seller-sheet-up {
+  from { opacity: 0; transform: translateY(100%); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes seller-slide-down {
+  from { opacity: 0; transform: translateY(-14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes seller-pop-in {
+  from { opacity: 0; transform: scale(0.75); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes seller-shake {
+  0%, 100% { transform: translateX(0); }
+  20%      { transform: translateX(-6px); }
+  40%      { transform: translateX(6px); }
+  60%      { transform: translateX(-4px); }
+  80%      { transform: translateX(4px); }
+}
+
+@keyframes seller-check-bounce {
+  0%   { transform: scale(0.6); opacity: 0; }
+  60%  { transform: scale(1.12); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+@keyframes seller-bg-one {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(18px, -12px, 0) scale(1.06); }
+}
+
+@keyframes seller-bg-two {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-20px, 15px, 0) scale(1.08); }
+}
+
+@keyframes seller-bg-pulse {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 0.7; }
+}
+
+@keyframes seller-grid {
+  from { background-position: 0 0; }
+  to   { background-position: 80px 80px; }
+}
+
+@keyframes seller-logo {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-2px); }
+}
+
+@keyframes seller-logo-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(212, 175, 55, 0); }
+  50%      { box-shadow: 0 0 28px rgba(212, 175, 55, 0.24); }
+}
+
+@keyframes seller-button-glow {
+  0%, 100% { box-shadow: 0 8px 20px rgba(7, 29, 73, 0.18); }
+  50%      { box-shadow: 0 10px 28px rgba(212, 175, 55, 0.22); }
+}
+
+@keyframes seller-button-shine {
+  0%       { transform: translateX(-120%); }
+  55%, 100% { transform: translateX(120%); }
+}
+
+@keyframes seller-spinner {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes seller-alert {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes seller-alert-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.15); }
+  50%      { box-shadow: 0 0 0 7px rgba(212, 175, 55, 0); }
+}
+
+@keyframes seller-method-check {
+  from { transform: scale(0.7); opacity: 0; }
+  to   { transform: scale(1); opacity: 1; }
+}
+
+@keyframes seller-method-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+
+@keyframes seller-mobile-brand {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes seller-eyebrow {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* NOTE: this keyframe is also the name of a utility
+   (@utility seller-gold-shimmer). That's legal but
+   confusing — the utility references the keyframe of the
+   same name via the `animation` shorthand. Consider
+   renaming the keyframe to seller-shimmer-move later. */
+
+@keyframes seller-gold-shimmer {
+  0%   { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes seller-decoration {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50%      { transform: rotate(3deg) translateY(-6px); }
+}
+
+@keyframes seller-pulse-soft {
+  0%, 100% { opacity: 0.75; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.04); }
+}
+
+@keyframes seller-float {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+@keyframes seller-glow {
+  0%, 100% { box-shadow: 0 0 0 rgba(212, 175, 55, 0); }
+  50%      { box-shadow: 0 0 32px rgba(212, 175, 55, 0.2); }
+}
+
+@keyframes seller-image-shine {
+  0%        { transform: translateX(-130%); }
+  60%, 100% { transform: translateX(130%); }
+}
+
+@keyframes seller-card-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes loading-shimmer {
+  from { background-position: -200% 0; }
+  to   { background-position: 200% 0; }
+}
+
+@keyframes seller-status-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.55; transform: scale(1.12); }
+}
+
+/* ✅ FIX: row-reveal now slides from LEFT to match the
+   sidebar's staggered "reveal" intent. Change to translateY
+   if you actually wanted a vertical rise. */
+
+@keyframes seller-row-reveal {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes seller-badge-pop {
+  from { opacity: 0; transform: scale(0.75); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes seller-content-reveal {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes app-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ✅ FIX: moved out of @layer utilities */
+
+@keyframes seller-menu-slide-in-left {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes seller-indicator-pop {
+  from { opacity: 0; transform: scale(0.8); }
+  to   { opacity: 1; transform: scale(1); }
+}
 
 /* =========================================================
    ROOT VARIABLES
@@ -502,98 +704,60 @@
 :root {
   color-scheme: light;
 
-  /* -------------------------------------------------------
-     PRIMARY ROYAL COLORS
-  ------------------------------------------------------- */
-
+  /* Primary royal colors */
   --navy: #071d49;
   --navy-deep: #07152f;
   --navy-light: #0b2c68;
   --navy-hover: #0d3477;
 
-  /* -------------------------------------------------------
-     GOLD
-  ------------------------------------------------------- */
-
+  /* Gold */
   --gold: #d4af37;
   --gold-light: #e6c85c;
   --gold-soft: #f5e8b3;
   --gold-deep: #8c6818;
   --gold-dark: #6f5112;
 
-  /* -------------------------------------------------------
-     LUXURY ACCENTS
-  ------------------------------------------------------- */
-
+  /* Luxury accents */
   --burgundy: #8c2638;
   --burgundy-light: #c74356;
-
   --emerald: #168c61;
   --emerald-light: #20ad79;
-
   --sapphire: #285fb3;
   --sapphire-light: #3478d4;
-
   --purple: #7e22ce;
 
-  /* -------------------------------------------------------
-     PREMIUM SURFACES
-  ------------------------------------------------------- */
-
+  /* Premium surfaces */
   --cream: #f8f6ef;
   --ivory: #fffdf7;
   --pearl: #faf9f4;
   --porcelain: #f6f5ef;
-
   --white: #ffffff;
 
-  /* -------------------------------------------------------
-     TEXT
-  ------------------------------------------------------- */
-
+  /* Text */
   --text: #17233c;
   --text-secondary: #34415a;
   --muted: #666666;
   --text-light: #8a8f99;
   --text-faint: #a5a9b1;
 
-  /* -------------------------------------------------------
-     BORDERS
-  ------------------------------------------------------- */
-
+  /* Borders */
   --border: #e6e2d6;
   --border-light: #efede5;
   --border-medium: #d8d2c1;
   --border-dark: #c3b99f;
   --border-gold: #dfbf4f;
 
-  /* -------------------------------------------------------
-     SHADOW
-  ------------------------------------------------------- */
+  /* Shadows */
+  --shadow: 0 12px 30px rgba(7, 21, 47, 0.12);
+  --shadow-royal: 0 20px 60px rgba(7, 29, 73, 0.16);
+  --shadow-luxury: 0 24px 80px rgba(7, 21, 47, 0.20);
+  --shadow-gold: 0 12px 34px rgba(212, 175, 55, 0.20);
 
-  --shadow:
-    0 12px 30px rgba(7, 21, 47, 0.12);
-
-  --shadow-royal:
-    0 20px 60px rgba(7, 29, 73, 0.16);
-
-  --shadow-luxury:
-    0 24px 80px rgba(7, 21, 47, 0.20);
-
-  --shadow-gold:
-    0 12px 34px rgba(212, 175, 55, 0.20);
-
-  /* -------------------------------------------------------
-     LAYOUT
-  ------------------------------------------------------- */
-
+  /* Layout */
   --header-height: 72px;
   --sidebar-width: 280px;
 
-  /* -------------------------------------------------------
-     TYPOGRAPHY
-  ------------------------------------------------------- */
-
+  /* Typography */
   font-family:
     Inter,
     ui-sans-serif,
@@ -604,1374 +768,671 @@
     sans-serif;
 
   font-synthesis: none;
-
   text-rendering: optimizeLegibility;
-
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-
 /* =========================================================
-   HTML
+   BASE LAYER
 ========================================================= */
 
-html {
-  min-width: 320px;
-  min-height: 100%;
+@layer base {
 
-  background: var(--cream);
+  html {
+    min-width: 320px;
+    min-height: 100%;
+    background: var(--cream);
+    color-scheme: light;
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
 
-  color-scheme: light;
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
 
-  scroll-behavior: smooth;
+    background:
+      radial-gradient(circle at 5% 0%, rgba(212, 175, 55, 0.075), transparent 25%),
+      radial-gradient(circle at 95% 5%, rgba(7, 29, 73, 0.055), transparent 26%),
+      radial-gradient(circle at 50% 100%, rgba(212, 175, 55, 0.035), transparent 30%),
+      var(--cream);
+
+    color: var(--text);
+    font-family: inherit;
+    line-height: 1.5;
+    overflow-x: hidden;
+  }
+
+  #root {
+    min-width: 320px;
+    min-height: 100vh;
+  }
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  ::selection {
+    background: rgba(212, 175, 55, 0.35);
+    color: var(--navy-deep);
+  }
+
+  /* ✅ FIX: removed `.seller-scrollable` — that class does
+     not exist in the codebase; it was silently a no-op. */
+
+  html,
+  body {
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold) var(--cream);
+  }
+
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--cream);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    border: 2px solid var(--cream);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--gold-deep);
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a,
+  button,
+  input,
+  textarea,
+  select {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    font: inherit;
+  }
+
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
+
+  img {
+    height: auto;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.55);
+    border-radius: 0.375rem;
+  }
+
+  :disabled {
+    cursor: not-allowed;
+  }
+
+  ::placeholder {
+    color: #9a9a9a;
+    opacity: 1;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    margin-top: 0;
+    color: var(--text);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  p {
+    margin-top: 0;
+  }
 }
-
 
 /* =========================================================
-   BODY
+   COMPONENT LAYER
 ========================================================= */
 
-body {
-  min-width: 320px;
-  min-height: 100vh;
+@layer components {
 
-  margin: 0;
+  .product-form-fields :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+    select,
+    textarea
+  ) {
+    border-radius: 0.75rem;
+    color: #17233c;
+    font-size: 0.8125rem;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease,
+      background-color 160ms ease;
+  }
 
-  background:
-    radial-gradient(
-      circle at 5% 0%,
-      rgba(212, 175, 55, 0.075),
-      transparent 25%
-    ),
-    radial-gradient(
-      circle at 95% 5%,
-      rgba(7, 29, 73, 0.055),
-      transparent 26%
-    ),
-    radial-gradient(
-      circle at 50% 100%,
-      rgba(212, 175, 55, 0.035),
-      transparent 30%
-    ),
-    var(--cream);
+  .product-form-fields :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+    select,
+    textarea
+  ):not([aria-invalid="true"]):not(.border-rose-200):not(.border-rose-300):not(.border-red-400) {
+    border-color: #cbd5e1;
+    background-color: #fff;
+  }
 
-  color: var(--text);
+  .product-form-fields :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+    select,
+    textarea
+  ):not([aria-invalid="true"]):not(.border-rose-200):not(.border-rose-300):not(.border-red-400):focus {
+    border-color: #b99125;
+    box-shadow: 0 0 0 3px rgb(212 175 55 / 18%);
+    outline: none;
+  }
 
-  font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-
-  line-height: 1.5;
-
-  overflow-x: hidden;
+  .product-form-fields :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+    select,
+    textarea
+  )[aria-invalid="true"]:focus,
+  .product-form-fields :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+    select,
+    textarea
+  ).border-rose-200:focus,
+  .product-form-fields :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+    select,
+    textarea
+  ).border-rose-300:focus,
+  .product-form-fields :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+    select,
+    textarea
+  ).border-red-400:focus {
+    border-color: #f43f5e;
+    box-shadow: 0 0 0 3px rgb(244 63 94 / 14%);
+    outline: none;
+  }
 }
-
 
 /* =========================================================
-   ROOT APP
+   CUSTOM UTILITIES
 ========================================================= */
 
-#root {
-  min-width: 320px;
-  min-height: 100vh;
-}
-
-
-/* =========================================================
-   UNIVERSAL BOX SIZING
-========================================================= */
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-
-/* =========================================================
-   SELECTION
-========================================================= */
-
-::selection {
-  background: rgba(212, 175, 55, 0.35);
-  color: var(--navy-deep);
-}
-
-
-/* =========================================================
-   SCROLLBAR
-========================================================= */
-
-* {
-  scrollbar-width: thin;
-  scrollbar-color:
-    var(--gold)
-    var(--cream);
-}
-
-::-webkit-scrollbar {
-  width: 9px;
-  height: 9px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--cream);
-}
-
-::-webkit-scrollbar-thumb {
-  background:
-    linear-gradient(
-      180deg,
-      var(--gold-light),
-      var(--gold)
-    );
-
-  border:
-    2px solid
-    var(--cream);
-
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--gold-deep);
-}
-
-
-/* =========================================================
-   LINKS
-========================================================= */
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-a,
-button,
-input,
-textarea,
-select {
-  -webkit-tap-highlight-color: transparent;
-}
-
-
-/* =========================================================
-   BUTTON
-========================================================= */
-
-button {
-  font: inherit;
-}
-
-
-/* =========================================================
-   FORM ELEMENTS
-========================================================= */
-
-input,
-textarea,
-select {
-  font: inherit;
-}
-
-
-/* =========================================================
-   IMAGES
-========================================================= */
-
-img,
-svg,
-video,
-canvas {
-  display: block;
-  max-width: 100%;
-}
-
-img {
-  height: auto;
-}
-
-
-/* =========================================================
-   FOCUS ACCESSIBILITY
-========================================================= */
-
-:focus-visible {
-  outline:
-    3px solid
-    rgba(212, 175, 55, 0.55);
-
-  outline-offset: 3px;
-}
-
-
-/* =========================================================
-   DISABLED
-========================================================= */
-
-:disabled {
-  cursor: not-allowed;
-}
-
-
-/* =========================================================
-   PLACEHOLDER
-========================================================= */
-
-::placeholder {
-  color: #9a9a9a;
-  opacity: 1;
-}
-
-
-/* =========================================================
-   TYPOGRAPHY
-========================================================= */
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  margin-top: 0;
-
-  color: var(--text);
-
-  font-weight: 700;
-
-  letter-spacing: -0.02em;
-}
-
-p {
-  margin-top: 0;
-}
-
-
-/* =========================================================
-   ROYAL DIVIDER
-========================================================= */
-
-.seller-royal-divider {
+@utility seller-royal-divider {
   width: 100%;
   height: 1px;
-
-  background:
-    linear-gradient(
-      90deg,
-      transparent,
-      rgba(212, 175, 55, 0.18),
-      rgba(212, 175, 55, 0.7),
-      rgba(212, 175, 55, 0.18),
-      transparent
-    );
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(212, 175, 55, 0.18),
+    rgba(212, 175, 55, 0.7),
+    rgba(212, 175, 55, 0.18),
+    transparent
+  );
 }
 
+/* ✅ FIX: removed `seller-gold-line-before` — a @utility
+   cannot set `content: ""` (that's only meaningful on
+   pseudo-elements). The plain `.seller-gold-line::before`
+   rule below does the real work. */
 
-/* =========================================================
-   ROYAL GOLD LINE
-========================================================= */
-
-.seller-gold-line {
+@utility seller-gold-line {
   position: relative;
 }
 
-.seller-gold-line::before {
-  content: "";
-
-  position: absolute;
-
-  top: 0;
-  left: 0;
-
-  width: 72px;
-  height: 3px;
-
-  border-radius: 999px;
-
-  background:
-    linear-gradient(
-      90deg,
-      var(--gold-deep),
-      var(--gold-light)
-    );
-}
-
-
-/* =========================================================
-   ROYAL CARD
-========================================================= */
-
-.seller-royal-card {
+@utility seller-royal-card {
   position: relative;
-
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.98),
-      rgba(255, 253, 247, 0.98)
-    );
-
-  border:
-    1px solid
-    var(--border);
-
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(255, 253, 247, 0.98));
+  border: 1px solid var(--border);
   border-radius: 1.5rem;
-
-  box-shadow:
-    0 12px 30px rgba(7, 21, 47, 0.08);
-
+  box-shadow: 0 12px 30px rgba(7, 21, 47, 0.08);
   transition:
     transform 0.3s ease,
     box-shadow 0.3s ease,
     border-color 0.3s ease;
 }
 
-.seller-royal-card:hover {
-  transform: translateY(-2px);
+/* ✅ FIX: `-hover` was a standalone utility. In practice
+   you want the hover STATE of the base class. Converted
+   to a plain `.seller-royal-card:hover` rule (further
+   below, outside @utility). */
 
-  border-color:
-    rgba(212, 175, 55, 0.42);
-
-  box-shadow:
-    0 18px 42px rgba(7, 21, 47, 0.12);
-}
-
-
-/* =========================================================
-   LUXURY CARD
-========================================================= */
-
-.seller-luxury-card {
+@utility seller-luxury-card {
   position: relative;
-
-  background:
-    linear-gradient(
-      145deg,
-      #ffffff 0%,
-      #fffdf7 48%,
-      #faf8ef 100%
-    );
-
-  border:
-    1px solid
-    rgba(212, 175, 55, 0.22);
-
+  background: linear-gradient(145deg, #ffffff 0%, #fffdf7 48%, #faf8ef 100%);
+  border: 1px solid rgba(212, 175, 55, 0.22);
   border-radius: 1.5rem;
-
-  box-shadow:
-    0 20px 60px rgba(7, 21, 47, 0.10);
-
+  box-shadow: 0 20px 60px rgba(7, 21, 47, 0.10);
   overflow: hidden;
 }
 
-.seller-luxury-card::before {
-  content: "";
-
-  position: absolute;
-
-  inset: 0;
-
-  pointer-events: none;
-
-  background:
-    linear-gradient(
-      135deg,
-      rgba(212, 175, 55, 0.06),
-      transparent 30%,
-      transparent 70%,
-      rgba(7, 29, 73, 0.025)
-    );
+@utility seller-royal-glass {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  box-shadow: 0 18px 50px rgba(7, 21, 47, 0.10);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
-
-/* =========================================================
-   GLASS ROYAL
-========================================================= */
-
-.seller-royal-glass {
-  background:
-    rgba(255, 255, 255, 0.78);
-
-  border:
-    1px solid
-    rgba(212, 175, 55, 0.22);
-
-  box-shadow:
-    0 18px 50px rgba(7, 21, 47, 0.10);
-
-  backdrop-filter:
-    blur(18px);
-
-  -webkit-backdrop-filter:
-    blur(18px);
-}
-
-
-/* =========================================================
-   ROYAL NAVY PANEL
-========================================================= */
-
-.seller-royal-panel {
-  background:
-    linear-gradient(
-      135deg,
-      var(--navy-deep),
-      var(--navy),
-      var(--navy-light)
-    );
-
+@utility seller-royal-panel {
+  background: linear-gradient(135deg, var(--navy-deep), var(--navy), var(--navy-light));
   color: white;
-
-  border:
-    1px solid
-    rgba(212, 175, 55, 0.30);
-
-  box-shadow:
-    0 20px 55px rgba(7, 21, 47, 0.20);
+  border: 1px solid rgba(212, 175, 55, 0.30);
+  box-shadow: 0 20px 55px rgba(7, 21, 47, 0.20);
 }
 
-
-/* =========================================================
-   ROYAL BUTTON
-========================================================= */
-
-.seller-royal-button {
+@utility seller-royal-button {
   position: relative;
-
   display: inline-flex;
-
   align-items: center;
   justify-content: center;
-
   min-height: 44px;
-
-  padding:
-    0.7rem
-    1.15rem;
-
-  border:
-    1px solid
-    rgba(212, 175, 55, 0.50);
-
+  padding: 0.7rem 1.15rem;
+  border: 1px solid rgba(212, 175, 55, 0.50);
   border-radius: 0.9rem;
-
-  background:
-    linear-gradient(
-      135deg,
-      var(--navy),
-      var(--navy-light)
-    );
-
+  background: linear-gradient(135deg, var(--navy), var(--navy-light));
   color: white;
-
   font-weight: 700;
-
-  box-shadow:
-    var(--shadow-seller-button);
-
+  box-shadow: var(--shadow-seller-button);
   overflow: hidden;
-
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease,
     border-color 0.25s ease;
 }
 
-.seller-royal-button:hover {
-  transform: translateY(-1px);
+/* ✅ FIX: `-hover` converted to plain :hover rules below. */
 
-  border-color:
-    rgba(212, 175, 55, 0.75);
-
-  box-shadow:
-    var(--shadow-seller-button-hover);
-}
-
-.seller-royal-button:active {
-  transform: translateY(0);
-}
-
-
-/* =========================================================
-   GOLD BUTTON
-========================================================= */
-
-.seller-gold-button {
+@utility seller-gold-button {
   display: inline-flex;
-
   align-items: center;
   justify-content: center;
-
   min-height: 44px;
-
-  padding:
-    0.7rem
-    1.15rem;
-
-  border:
-    1px solid
-    rgba(140, 104, 24, 0.30);
-
+  padding: 0.7rem 1.15rem;
+  border: 1px solid rgba(140, 104, 24, 0.30);
   border-radius: 0.9rem;
-
-  background:
-    linear-gradient(
-      135deg,
-      var(--gold),
-      var(--gold-light)
-    );
-
+  background: linear-gradient(135deg, var(--gold), var(--gold-light));
   color: var(--navy-deep);
-
   font-weight: 800;
-
-  box-shadow:
-    var(--shadow-seller-gold);
-
+  box-shadow: var(--shadow-seller-gold);
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease;
+}
+
+@utility seller-burgundy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid rgba(140, 38, 56, 0.25);
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, #762435, #a92f43);
+  color: white;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(140, 38, 56, 0.18);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+@utility seller-royal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.65rem;
+  border: 1px solid rgba(212, 175, 55, 0.35);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fffdf5, #f7edc3);
+  color: var(--gold-deep);
+  font-size: 0.75rem;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.10);
+}
+
+@utility seller-gold-text {
+  color: var(--gold-deep);
+  font-weight: 700;
+}
+
+@utility seller-gold-shimmer {
+  background: linear-gradient(
+    110deg,
+    var(--gold-deep),
+    var(--gold-light),
+    var(--gold),
+    var(--gold-deep)
+  );
+  background-size: 220% auto;
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: seller-gold-shimmer 3s linear infinite;
+}
+
+@utility seller-grid-background {
+  background-image:
+    linear-gradient(rgba(7, 29, 73, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(7, 29, 73, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: seller-grid 20s linear infinite;
+}
+
+@utility seller-loading-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(230, 226, 214, 0.55),
+    rgba(255, 255, 255, 0.95),
+    rgba(230, 226, 214, 0.55)
+  );
+  background-size: 200% 100%;
+  animation: loading-shimmer 1.6s linear infinite;
+}
+
+@utility seller-scroll-shadow {
+  background-image:
+    linear-gradient(to bottom, rgba(7, 21, 47, 0.06), transparent),
+    linear-gradient(to top, rgba(7, 21, 47, 0.04), transparent);
+  background-repeat: no-repeat;
+  background-size: 100% 12px, 100% 12px;
+  background-position: top, bottom;
+}
+
+/* ✅ FIX: `0` → `0px` for env() fallback (safer across browsers). */
+
+@utility seller-safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+@utility seller-safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@utility seller-safe-x {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* ✅ NEW: z-index utilities backed by --z-* tokens.
+   v4 doesn't emit z-* from --z-* automatically. */
+
+@utility z-dropdown { z-index: var(--z-dropdown); }
+@utility z-sticky   { z-index: var(--z-sticky); }
+@utility z-overlay  { z-index: var(--z-overlay); }
+@utility z-modal    { z-index: var(--z-modal); }
+@utility z-popover  { z-index: var(--z-popover); }
+@utility z-toast    { z-index: var(--z-toast); }
+@utility z-tooltip  { z-index: var(--z-tooltip); }
+
+/* ✅ NEW: no-scrollbar as a variant-aware utility.
+   Removes the duplicate plugin definition from
+   tailwind.config.js. */
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+@utility custom-scrollbar {
+  scrollbar-width: thin;
+}
+
+/* =========================================================
+   PLAIN CSS — NOT UTILITIES
+   ---------------------------------------------------------
+   Pseudo-element decorations and :hover state rules.
+========================================================= */
+
+/* ---- Royal card hover state ---- */
+.seller-royal-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(212, 175, 55, 0.42);
+  box-shadow: 0 18px 42px rgba(7, 21, 47, 0.12);
+}
+
+/* ---- Royal / gold / burgundy button hover states ---- */
+.seller-royal-button:hover {
+  transform: translateY(-1px);
+  border-color: rgba(212, 175, 55, 0.75);
+  box-shadow: var(--shadow-seller-button-hover);
 }
 
 .seller-gold-button:hover {
   transform: translateY(-1px);
-
-  box-shadow:
-    var(--shadow-seller-gold-lg);
-}
-
-.seller-gold-button:active {
-  transform: translateY(0);
-}
-
-
-/* =========================================================
-   BURGUNDY BUTTON
-========================================================= */
-
-.seller-burgundy-button {
-  display: inline-flex;
-
-  align-items: center;
-  justify-content: center;
-
-  min-height: 44px;
-
-  padding:
-    0.7rem
-    1.15rem;
-
-  border:
-    1px solid
-    rgba(140, 38, 56, 0.25);
-
-  border-radius: 0.9rem;
-
-  background:
-    linear-gradient(
-      135deg,
-      #762435,
-      #a92f43
-    );
-
-  color: white;
-
-  font-weight: 700;
-
-  box-shadow:
-    0 8px 22px rgba(140, 38, 56, 0.18);
-
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
+  box-shadow: var(--shadow-seller-gold-lg);
 }
 
 .seller-burgundy-button:hover {
   transform: translateY(-1px);
-
-  box-shadow:
-    0 12px 28px rgba(140, 38, 56, 0.25);
+  box-shadow: 0 12px 28px rgba(140, 38, 56, 0.25);
 }
 
+/* ---- Royal card ::after decoration ---- */
+.seller-royal-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    135deg,
+    rgba(212, 175, 55, 0.06),
+    transparent 30%,
+    transparent 70%,
+    rgba(7, 29, 73, 0.025)
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
 
-/* =========================================================
-   ROYAL BADGE
-========================================================= */
+.seller-royal-card:hover::after {
+  opacity: 1;
+}
 
-.seller-royal-badge {
-  display: inline-flex;
+/* ---- Royal button shine ---- */
+.seller-royal-button::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
 
-  align-items: center;
+.seller-royal-button:hover::after {
+  animation: seller-button-shine 1.2s ease-out;
+}
 
-  gap: 0.4rem;
-
-  padding:
-    0.35rem
-    0.65rem;
-
-  border:
-    1px solid
-    rgba(212, 175, 55, 0.35);
-
+/* ---- Gold line ::before ---- */
+.seller-gold-line::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 72px;
+  height: 3px;
   border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold-light));
+}
 
+/* ---- Luxury card ::before ---- */
+.seller-luxury-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(212, 175, 55, 0.06),
+    transparent 30%,
+    transparent 70%,
+    rgba(7, 29, 73, 0.025)
+  );
+}
+
+/* ---- Seller product studio ---- */
+.seller-product-studio {
   background:
-    linear-gradient(
-      135deg,
-      #fffdf5,
-      #f7edc3
-    );
+    radial-gradient(circle at 4% 0%, rgb(212 175 55 / 8%), transparent 24rem),
+    radial-gradient(circle at 96% 8%, rgb(7 29 73 / 5%), transparent 28rem),
+    var(--color-seller-cream);
+}
 
-  color: var(--gold-deep);
+.seller-product-studio .seller-product-section {
+  border-color: var(--color-seller-border);
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 26px rgb(7 21 47 / 5%);
+}
 
-  font-size: 0.75rem;
-
-  font-weight: 800;
-
+.seller-product-studio .seller-product-section[data-product-state="open"] {
+  border-color: rgb(212 175 55 / 65%);
   box-shadow:
-    0 4px 14px rgba(212, 175, 55, 0.10);
+    0 16px 38px -26px rgb(7 21 47 / 28%),
+    0 0 0 1px rgb(212 175 55 / 12%);
 }
 
-
-/* =========================================================
-   ROYAL GOLD TEXT
-========================================================= */
-
-.seller-gold-text {
-  color: var(--gold-deep);
-  font-weight: 700;
+.seller-product-studio .seller-product-section[data-product-state="done"] {
+  border-color: rgb(22 140 97 / 28%);
 }
 
+.seller-product-studio .seller-product-section > button:hover {
+  background-color: var(--color-seller-surface-hover);
+}
 
-/* =========================================================
-   GOLD SHIMMER TEXT
-========================================================= */
+.seller-product-studio .seller-product-section [role="region"] > div > div > div {
+  border-color: var(--color-seller-border-light);
+}
 
-.seller-gold-shimmer {
+/* ---- Seller form card ---- */
+.seller-form-card {
   background:
-    linear-gradient(
-      110deg,
-      var(--gold-deep),
-      var(--gold-light),
-      var(--gold),
-      var(--gold-deep)
-    );
-
-  background-size:
-    220% auto;
-
-  color: transparent;
-
-  -webkit-background-clip: text;
-  background-clip: text;
-
-  animation:
-    seller-gold-shimmer 3s linear infinite;
+    linear-gradient(145deg, #ffffff, #fffdf7);
+  border: 1px solid var(--border);
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 26px rgb(7 21 47 / 6%);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
 }
 
+.seller-form-card:hover {
+  border-color: rgba(212, 175, 55, 0.35);
+  box-shadow: 0 12px 34px rgb(7 21 47 / 9%);
+}
+
+.seller-form-card:focus-within {
+  border-color: rgba(212, 175, 55, 0.55);
+  box-shadow:
+    0 0 0 3px rgba(212, 175, 55, 0.15),
+    0 12px 34px rgb(7 21 47 / 9%);
+}
+
+/* ---- Custom scrollbar (sidebar) ---- */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+}
+.custom-scrollbar:hover::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
 
 /* =========================================================
-   ROYAL GRID BACKGROUND
-========================================================= */
-
-.seller-grid-background {
-  background-image:
-    linear-gradient(
-      rgba(7, 29, 73, 0.035) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      90deg,
-      rgba(7, 29, 73, 0.035) 1px,
-      transparent 1px
-    );
-
-  background-size:
-    40px 40px;
-
-  animation:
-    seller-grid 20s linear infinite;
-}
-
-
-/* =========================================================
-   LOADING SHIMMER
-========================================================= */
-
-.seller-loading-shimmer {
-  background:
-    linear-gradient(
-      90deg,
-      rgba(230, 226, 214, 0.55),
-      rgba(255, 255, 255, 0.95),
-      rgba(230, 226, 214, 0.55)
-    );
-
-  background-size:
-    200% 100%;
-
-  animation:
-    loading-shimmer 1.6s linear infinite;
-}
-
-
-/* =========================================================
-   KEYFRAMES
-========================================================= */
-
-@keyframes seller-fade-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-
-@keyframes seller-fade-up {
-  from {
-    opacity: 0;
-    transform: translateY(18px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-
-@keyframes seller-fade-left {
-  from {
-    opacity: 0;
-    transform: translateX(18px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-
-@keyframes seller-fade-right {
-  from {
-    opacity: 0;
-    transform: translateX(-18px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-
-@keyframes seller-form-reveal {
-  from {
-    opacity: 0;
-    transform:
-      translateY(22px)
-      scale(0.985);
-  }
-
-  to {
-    opacity: 1;
-    transform:
-      translateY(0)
-      scale(1);
-  }
-}
-
-
-@keyframes seller-modal-in {
-  from {
-    opacity: 0;
-    transform:
-      translateY(12px)
-      scale(0.97);
-  }
-
-  to {
-    opacity: 1;
-    transform:
-      translateY(0)
-      scale(1);
-  }
-}
-
-
-@keyframes seller-sheet-up {
-  from {
-    opacity: 0;
-    transform: translateY(100%);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-
-@keyframes seller-slide-down {
-  from {
-    opacity: 0;
-    transform: translateY(-14px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-
-@keyframes seller-pop-in {
-  from {
-    opacity: 0;
-    transform: scale(0.75);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-
-@keyframes seller-shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-
-  20% {
-    transform: translateX(-6px);
-  }
-
-  40% {
-    transform: translateX(6px);
-  }
-
-  60% {
-    transform: translateX(-4px);
-  }
-
-  80% {
-    transform: translateX(4px);
-  }
-}
-
-
-@keyframes seller-check-bounce {
-  0% {
-    transform: scale(0.6);
-    opacity: 0;
-  }
-
-  60% {
-    transform: scale(1.12);
-    opacity: 1;
-  }
-
-  100% {
-    transform: scale(1);
-  }
-}
-
-
-@keyframes seller-bg-one {
-  0%,
-  100% {
-    transform:
-      translate3d(0, 0, 0)
-      scale(1);
-  }
-
-  50% {
-    transform:
-      translate3d(18px, -12px, 0)
-      scale(1.06);
-  }
-}
-
-
-@keyframes seller-bg-two {
-  0%,
-  100% {
-    transform:
-      translate3d(0, 0, 0)
-      scale(1);
-  }
-
-  50% {
-    transform:
-      translate3d(-20px, 15px, 0)
-      scale(1.08);
-  }
-}
-
-
-@keyframes seller-bg-pulse {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-
-  50% {
-    opacity: 0.7;
-  }
-}
-
-
-@keyframes seller-grid {
-  from {
-    background-position: 0 0;
-  }
-
-  to {
-    background-position: 80px 80px;
-  }
-}
-
-
-@keyframes seller-logo {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-2px);
-  }
-}
-
-
-@keyframes seller-logo-glow {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 rgba(212, 175, 55, 0);
-  }
-
-  50% {
-    box-shadow:
-      0 0 28px rgba(212, 175, 55, 0.24);
-  }
-}
-
-
-@keyframes seller-button-glow {
-  0%,
-  100% {
-    box-shadow:
-      0 8px 20px rgba(7, 29, 73, 0.18);
-  }
-
-  50% {
-    box-shadow:
-      0 10px 28px rgba(212, 175, 55, 0.22);
-  }
-}
-
-
-@keyframes seller-button-shine {
-  0% {
-    transform: translateX(-120%);
-  }
-
-  55%,
-  100% {
-    transform: translateX(120%);
-  }
-}
-
-
-@keyframes seller-spinner {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-
-@keyframes seller-alert {
-  from {
-    opacity: 0;
-    transform:
-      translateY(-8px)
-      scale(0.98);
-  }
-
-  to {
-    opacity: 1;
-    transform:
-      translateY(0)
-      scale(1);
-  }
-}
-
-
-@keyframes seller-alert-pulse {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 0 rgba(212, 175, 55, 0.15);
-  }
-
-  50% {
-    box-shadow:
-      0 0 0 7px rgba(212, 175, 55, 0);
-  }
-}
-
-
-@keyframes seller-method-check {
-  from {
-    transform: scale(0.7);
-    opacity: 0;
-  }
-
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-
-@keyframes seller-method-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-5px);
-  }
-}
-
-
-@keyframes seller-mobile-brand {
-  from {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-
-@keyframes seller-eyebrow {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-
-@keyframes seller-gold-shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-
-@keyframes seller-decoration {
-  0%,
-  100% {
-    transform:
-      rotate(0deg)
-      translateY(0);
-  }
-
-  50% {
-    transform:
-      rotate(3deg)
-      translateY(-6px);
-  }
-}
-
-
-@keyframes seller-pulse-soft {
-  0%,
-  100% {
-    opacity: 0.75;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
-}
-
-
-@keyframes seller-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-8px);
-  }
-}
-
-
-@keyframes seller-glow {
-  0%,
-  100% {
-    box-shadow:
-      0 0 0 rgba(212, 175, 55, 0);
-  }
-
-  50% {
-    box-shadow:
-      0 0 32px rgba(212, 175, 55, 0.2);
-  }
-}
-
-
-@keyframes seller-image-shine {
-  0% {
-    transform: translateX(-130%);
-  }
-
-  60%,
-  100% {
-    transform: translateX(130%);
-  }
-}
-
-
-@keyframes seller-card-in {
-  from {
-    opacity: 0;
-    transform:
-      translateY(14px)
-      scale(0.985);
-  }
-
-  to {
-    opacity: 1;
-    transform:
-      translateY(0)
-      scale(1);
-  }
-}
-
-
-@keyframes loading-shimmer {
-  from {
-    background-position: -200% 0;
-  }
-
-  to {
-    background-position: 200% 0;
-  }
-}
-
-
-@keyframes seller-status-pulse {
-  0%,
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-
-  50% {
-    opacity: 0.55;
-    transform: scale(1.12);
-  }
-}
-
-
-@keyframes seller-row-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-
-@keyframes seller-badge-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.75);
-  }
-
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-
-@keyframes seller-content-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-
-@keyframes app-fade-in {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-
-/* =========================================================
-   MOBILE
+   RESPONSIVE TYPOGRAPHY
 ========================================================= */
 
 @media (max-width: 639px) {
-
-  body {
-    font-size: 0.9375rem;
-  }
+  body { font-size: 0.9375rem; }
 
   button,
-  a {
-    touch-action: manipulation;
-  }
+  a { touch-action: manipulation; }
 
   input,
   textarea,
   select {
-    font-size: 16px;
+    font-size: 16px; /* prevents iOS zoom on focus */
   }
 }
-
-
-/* =========================================================
-   320px - 359px
-========================================================= */
 
 @media (min-width: 320px) and (max-width: 359px) {
-
-  body {
-    font-size: 0.875rem;
-  }
-
-  :root {
-    --header-height: 64px;
-  }
+  body { font-size: 0.875rem; }
+  :root { --header-height: 64px; }
 }
-
-
-/* =========================================================
-   TABLET
-========================================================= */
 
 @media (min-width: 768px) {
-
-  body {
-    font-size: 0.95rem;
-  }
+  body { font-size: 0.95rem; }
 }
-
-
-/* =========================================================
-   LARGE DESKTOP
-========================================================= */
 
 @media (min-width: 1536px) {
-
-  body {
-    font-size: 1rem;
-  }
+  body { font-size: 1rem; }
 }
 
-
-/* =========================================================
-   1920+
-========================================================= */
-
 @media (min-width: 1920px) {
-
   :root {
     --header-height: 76px;
     --sidebar-width: 300px;
   }
 }
 
-
-/* =========================================================
-   2560+ / 4K
-========================================================= */
-
 @media (min-width: 2560px) {
-
-  body {
-    font-size: 1.05rem;
-  }
-
+  body { font-size: 1.05rem; }
   :root {
     --header-height: 80px;
     --sidebar-width: 320px;
   }
 }
 
-
-/* =========================================================
-   3840+ / 5K
-========================================================= */
-
 @media (min-width: 3840px) {
-
-  body {
-    font-size: 1.1rem;
-  }
+  body { font-size: 1.1rem; }
 }
-
 
 /* =========================================================
    REDUCED MOTION
 ========================================================= */
 
 @media (prefers-reduced-motion: reduce) {
-
-  html {
-    scroll-behavior: auto;
-  }
+  html { scroll-behavior: auto; }
 
   *,
   *::before,
@@ -1980,5 +1441,54 @@ p {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .seller-grid-background,
+  .seller-loading-shimmer,
+  .seller-gold-shimmer,
+  .seller-royal-button::after,
+  .seller-royal-card::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =========================================================
+   PRINT
+========================================================= */
+
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+
+  .no-print,
+  button,
+  nav,
+  aside,
+  .seller-royal-button,
+  .seller-gold-button,
+  .seller-burgundy-button {
+    display: none !important;
+  }
+
+  .seller-royal-card,
+  .seller-luxury-card,
+  .seller-form-card {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+    page-break-inside: avoid;
+  }
+
+  a {
+    color: black;
+    text-decoration: underline;
+  }
+
+  a[href]::after {
+    content: " (" attr(href) ")";
+    font-size: 0.8em;
+    color: #555;
   }
 }

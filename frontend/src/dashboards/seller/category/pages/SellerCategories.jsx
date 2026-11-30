@@ -1,6 +1,6 @@
 "use strict";
 
-import React, {
+import {
   useCallback,
   useDeferredValue,
   useEffect,
@@ -28,6 +28,7 @@ import {
   selectRootCategories,
   selectRootCategoriesLoaded,
   selectChildrenMap,
+  selectChildrenLoadingMap,
   selectCategoryLoading,
   selectDeleteLoading,
   selectCategoryError,
@@ -54,6 +55,7 @@ import CategoryLoading from "../components/sellercategories/CategoryLoading";
 import CategoryEmptyState from "../components/sellercategories/CategoryEmptyState";
 import CategoryTable from "../components/sellercategories/CategoryTable";
 import CategoryCardGrid from "../components/sellercategories/CategoryCardGrid";
+import CategoryTree from "../components/sellercategories/CategoryTree";
 
 /* =========================================================
    CONSTANTS
@@ -184,6 +186,7 @@ const SellerCategories = () => {
   const rootCategories = useSelector(selectRootCategories);
   const rootCategoriesLoaded = useSelector(selectRootCategoriesLoaded);
   const childrenMap = useSelector(selectChildrenMap);
+  const childrenLoadingMap = useSelector(selectChildrenLoadingMap);
   const loading = useSelector(selectCategoryLoading);
   const deleteLoading = useSelector(selectDeleteLoading);
   const categoryError = useSelector(selectCategoryError);
@@ -225,12 +228,6 @@ const SellerCategories = () => {
   const [selectedCategoryId, setSelectedCategoryId] = useState(null);
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState(null);
 
-  const [statusModal, setStatusModal] = useState({
-    open: false,
-    type: null,
-    message: "",
-  });
-
   /* =======================================================
      REFS
   ======================================================= */
@@ -269,6 +266,7 @@ const SellerCategories = () => {
 
     const handleResize = () => {
       setViewMode((currentMode) => {
+        if (currentMode === "tree") return currentMode;
         const shouldUseCard = window.innerWidth < MOBILE_BREAKPOINT;
         if (shouldUseCard && currentMode !== "card") return "card";
         if (!shouldUseCard && currentMode !== "table") return "table";
@@ -287,6 +285,8 @@ const SellerCategories = () => {
   useEffect(() => {
     if (!isSellerLoggedIn) {
       previousSellerIdRef.current = null;
+      // Clearing local selections is required when the authenticated session ends.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       resetLocalCategoryView();
       dispatch(resetCategoryState());
       dispatch(clearCategoryError());
@@ -301,6 +301,7 @@ const SellerCategories = () => {
       previousSellerId !== null && previousSellerId !== sellerId;
 
     if (sellerChanged) {
+      // A new seller must not retain the previous seller's selected hierarchy.
       resetLocalCategoryView();
       dispatch(resetCategoryState());
       dispatch(clearCategoryError());
@@ -453,6 +454,17 @@ const SellerCategories = () => {
       }
     };
   }, [isSellerLoggedIn, rootCategories, loadChildren]);
+
+  useEffect(() => {
+    if (viewMode !== "tree" || allSubcategories.length === 0) return;
+
+    const tasks = allSubcategories
+      .map((subcategory) => normalizeId(getId(subcategory)))
+      .filter(Boolean)
+      .map((id) => () => loadChildren(id));
+
+    runWithConcurrency(tasks, CHILDREN_CONCURRENCY);
+  }, [viewMode, allSubcategories, loadChildren]);
 
   /* =======================================================
      SELECTED CATEGORY
@@ -718,7 +730,9 @@ const SellerCategories = () => {
   const goAddSubSubcategory = useCallback(
     (subcategory = selectedSubcategory) => {
       const parentSubcategoryId = getId(subcategory);
-      const parentCategoryId = normalizeId(subcategory?.parentCategoryId);
+      const parentCategoryId = normalizeId(
+        subcategory?.parentCategoryId ?? subcategory?.parentId
+      );
 
       navigate(
         buildHierarchyUrl("/seller/categories/sub-subcategory/add", {
@@ -728,6 +742,14 @@ const SellerCategories = () => {
       );
     },
     [navigate, selectedSubcategory]
+  );
+
+  const addTreeChild = useCallback(
+    (item, level) => {
+      if (level === 1) goAddSubcategory(item);
+      else if (level === 2) goAddSubSubcategory(item);
+    },
+    [goAddSubcategory, goAddSubSubcategory]
   );
 
   /* -------------------------------------------------------
@@ -750,18 +772,18 @@ const SellerCategories = () => {
   ======================================================= */
 
   const goDetails = useCallback(
-    (item) => {
+    (item, targetLevel = activeLevel) => {
       const id = getId(item);
       if (!id) return;
 
-      if (activeLevel === "categories") {
+      if (targetLevel === "categories") {
         navigate(
           `/seller/categories/details/category/${encodeURIComponent(id)}`
         );
         return;
       }
 
-      if (activeLevel === "subcategories") {
+      if (targetLevel === "subcategories") {
         navigate(
           `/seller/categories/details/subcategory/${encodeURIComponent(id)}`
         );
@@ -780,19 +802,19 @@ const SellerCategories = () => {
   ======================================================= */
 
   const goEdit = useCallback(
-    (item) => {
+    (item, targetLevel = activeLevel) => {
       const permission = getPermission(item);
       if (!permission.canEdit) return;
 
       const id = getId(item);
       if (!id) return;
 
-      if (activeLevel === "categories") {
+      if (targetLevel === "categories") {
         navigate(`/seller/categories/edit/${encodeURIComponent(id)}`);
         return;
       }
 
-      if (activeLevel === "subcategories") {
+      if (targetLevel === "subcategories") {
         navigate(
           `/seller/categories/subcategory/edit/${encodeURIComponent(id)}`
         );
@@ -811,7 +833,7 @@ const SellerCategories = () => {
   ======================================================= */
 
   const handleDelete = useCallback(
-    async (item) => {
+    async (item, targetLevel = activeLevel) => {
       const permission = getPermission(item);
       if (!permission.canDelete) return;
 
@@ -824,7 +846,9 @@ const SellerCategories = () => {
 
       if (children.length > 0) {
         const childLabel =
-          activeLevel === "categories" ? "subcategories" : "sub-subcategories";
+          targetLevel === "categories"
+            ? "subcategories"
+            : "sub-subcategories";
 
         message =
           `"${name}" contains ${children.length} ${childLabel}.\n\n` +
@@ -840,13 +864,13 @@ const SellerCategories = () => {
         const normalizedId = normalizeId(id);
         requestedChildrenRef.current.delete(normalizedId);
 
-        if (activeLevel === "subcategories" && selectedCategory) {
+        if (targetLevel === "subcategories" && selectedCategory) {
           requestedChildrenRef.current.delete(
             normalizeId(getId(selectedCategory))
           );
         }
 
-        if (activeLevel === "subsubcategories" && selectedSubcategory) {
+        if (targetLevel === "subsubcategories" && selectedSubcategory) {
           requestedChildrenRef.current.delete(
             normalizeId(getId(selectedSubcategory))
           );
@@ -854,22 +878,22 @@ const SellerCategories = () => {
 
         rootPreloadRef.current = false;
 
-        if (activeLevel === "categories") {
+        if (targetLevel === "categories") {
           setSelectedCategoryId(null);
           setSelectedSubcategoryId(null);
         }
 
-        if (activeLevel === "subcategories") {
+        if (targetLevel === "subcategories") {
           setSelectedSubcategoryId(null);
         }
 
         await safeDispatchThunk(fetchRootCategories());
 
-        if (activeLevel === "subcategories" && selectedCategory) {
+        if (targetLevel === "subcategories" && selectedCategory) {
           await loadChildren(getId(selectedCategory), { force: true });
         }
 
-        if (activeLevel === "subsubcategories" && selectedSubcategory) {
+        if (targetLevel === "subsubcategories" && selectedSubcategory) {
           await loadChildren(getId(selectedSubcategory), { force: true });
         }
       } catch (error) {
@@ -887,6 +911,15 @@ const SellerCategories = () => {
       selectedSubcategory,
     ]
   );
+
+  const handleViewModeChange = useCallback((mode) => {
+    setViewMode(mode);
+    if (mode === "tree") {
+      setActiveLevel("categories");
+      setSelectedCategoryId(null);
+      setSelectedSubcategoryId(null);
+    }
+  }, []);
 
   /* =======================================================
      OPEN CATEGORY CHILDREN
@@ -1056,30 +1089,23 @@ const SellerCategories = () => {
 
   const initialLoading = Boolean(loading) && currentData.length === 0;
 
-  /* =======================================================
-     STATUS MODAL - ERROR
-  ======================================================= */
+  const statusModal = useMemo(() => {
+    if (displayError) {
+      return { open: true, type: "error", message: displayError };
+    }
 
-  useEffect(() => {
-    if (!displayError) return;
-    setStatusModal({ open: true, type: "error", message: displayError });
-  }, [displayError]);
+    if (categoryMessage) {
+      return { open: true, type: "success", message: categoryMessage };
+    }
 
-  /* =======================================================
-     STATUS MODAL - SUCCESS
-  ======================================================= */
-
-  useEffect(() => {
-    if (!categoryMessage) return;
-    setStatusModal({ open: true, type: "success", message: categoryMessage });
-  }, [categoryMessage]);
+    return { open: false, type: null, message: "" };
+  }, [displayError, categoryMessage]);
 
   /* =======================================================
      CLOSE STATUS MODAL
   ======================================================= */
 
   const closeStatusModal = useCallback(() => {
-    setStatusModal((prev) => ({ ...prev, open: false, message: "" }));
     dispatch(clearCategoryError());
     dispatch(clearCategoryMessage());
   }, [dispatch]);
@@ -1337,7 +1363,7 @@ const SellerCategories = () => {
               statusFilter={statusFilter}
               setStatusFilter={setStatusFilter}
               viewMode={viewMode}
-              setViewMode={setViewMode}
+              setViewMode={handleViewModeChange}
               levelConfig={levelConfig}
             />
 
@@ -1352,6 +1378,20 @@ const SellerCategories = () => {
             <div className="relative min-w-0">
               {initialLoading ? (
                 <CategoryLoading />
+              ) : viewMode === "tree" ? (
+                <CategoryTree
+                  categories={rootCategories}
+                  childrenMap={childrenMap}
+                  childrenLoading={childrenLoadingMap}
+                  search={deferredSearch}
+                  statusFilter={statusFilter}
+                  getPermission={getPermission}
+                  onLoadChildren={loadChildren}
+                  onDetails={goDetails}
+                  onEdit={goEdit}
+                  onDelete={handleDelete}
+                  onAddChild={addTreeChild}
+                />
               ) : filteredData.length === 0 ? (
                 <CategoryEmptyState
                   search={search}

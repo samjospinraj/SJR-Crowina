@@ -1,4 +1,4 @@
-import React, {
+import {
     useEffect,
     useState,
 } from "react";
@@ -10,6 +10,7 @@ import {
 } from "react-router-dom";
 
 import { products } from "../../data/products/products";
+import { publicProductApi } from "../../api/publicProductApi";
 
 import Header from "../../components/header/Header";
 import Footer from "../../components/footer/Footer";
@@ -49,7 +50,6 @@ const Product = () => {
     const {
         cartItems,
         addToCart,
-        updateQuantity,
     } = useCart();
 
 
@@ -63,16 +63,77 @@ const Product = () => {
     } = useWishlist();
 
 
-    /* =====================================================
-       FIND PRODUCT
-    ===================================================== */
-
-    const product =
+    const staticProduct =
         products.find(
             (item) =>
                 String(item.id) ===
                 String(productId)
         );
+
+    const [
+        remoteProductState,
+        setRemoteProductState,
+    ] = useState(() => ({
+        productId,
+        product: null,
+        loading: !staticProduct,
+        error: "",
+    }));
+
+    useEffect(() => {
+        if (staticProduct) return undefined;
+
+        const controller = new AbortController();
+
+        publicProductApi
+            .getOne(productId, { signal: controller.signal })
+            .then((loadedProduct) => {
+                setRemoteProductState({
+                    productId,
+                    product: loadedProduct,
+                    loading: false,
+                    error: "",
+                });
+            })
+            .catch((error) => {
+                if (error.name !== "AbortError") {
+                    setRemoteProductState({
+                        productId,
+                        product: null,
+                        loading: false,
+                        error: error.message,
+                    });
+                }
+            });
+
+        return () => controller.abort();
+    }, [productId, staticProduct]);
+
+    const currentRemoteProductState =
+        remoteProductState.productId === productId
+            ? remoteProductState
+            : null;
+
+    const remoteProduct =
+        currentRemoteProductState?.product || null;
+
+    const product =
+        staticProduct ||
+        remoteProduct || {
+            id: productId,
+            variants: [],
+            images: [],
+            reviews: [],
+            stockQuantity: 0,
+        };
+
+    const isProductLoading =
+        !staticProduct &&
+        (!currentRemoteProductState ||
+            currentRemoteProductState.loading);
+
+    const productLoadError =
+        currentRemoteProductState?.error || "";
 
 
     /* =====================================================
@@ -89,45 +150,6 @@ const Product = () => {
         selectedVariant,
         setSelectedVariant,
     ] = useState(0);
-
-
-    /* =====================================================
-       PRODUCT NOT FOUND
-    ===================================================== */
-
-    if (!product) {
-
-        return (
-            <>
-                <Header />
-
-                <CategoryMenu />
-
-                <main className="product-not-found">
-
-                    <div className="product-not-found-content">
-
-                        <h2>
-                            Product Not Found
-                        </h2>
-
-                        <p>
-                            Sorry, the product does not exist.
-                        </p>
-
-                        <Link to="/">
-                            Back to Home
-                        </Link>
-
-                    </div>
-
-                </main>
-
-                <Footer />
-            </>
-        );
-
-    }
 
 
     /* =====================================================
@@ -496,6 +518,32 @@ const Product = () => {
         cartItem,
         maximumAllowedQuantity,
     ]);
+
+    if (!staticProduct && !remoteProduct) {
+        return (
+            <>
+                <Header />
+                <CategoryMenu />
+                <main className="product-not-found">
+                    <div className="product-not-found-content">
+                        <h2>
+                            {isProductLoading
+                                ? "Loading Product"
+                                : "Product Not Found"}
+                        </h2>
+                        <p>
+                            {isProductLoading
+                                ? "Please wait while we load this product."
+                                : productLoadError ||
+                                  "Sorry, this product is not available."}
+                        </p>
+                        <Link to="/">Back to Home</Link>
+                    </div>
+                </main>
+                <Footer />
+            </>
+        );
+    }
 
 
     /* =====================================================

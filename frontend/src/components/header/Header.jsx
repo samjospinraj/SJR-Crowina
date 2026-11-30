@@ -1,4 +1,4 @@
-import React, {
+import {
     useEffect,
     useState,
     useRef,
@@ -20,6 +20,10 @@ import {
 import {
     useWishlist,
 } from "../../contexts/WishlistContext";
+
+import {
+    useSeller,
+} from "../../contexts/seller/SellerContext";
 
 import {
     getOrdersByEmail,
@@ -51,6 +55,13 @@ const Header = () => {
         isLoggedIn,
         logout,
     } = useAuth();
+
+    const {
+        isAdmin,
+        isSuperAdmin,
+    } = useSeller();
+
+    const canOpenAdminDashboard = isAdmin || isSuperAdmin;
 
 
     /* =================================================
@@ -516,6 +527,20 @@ const Header = () => {
                         </span>
 
                     </Link>
+
+                    {canOpenAdminDashboard && (
+                        <Link
+                            to="/admin"
+                            className="header-action header-action-seller header-action-admin"
+                            aria-label="Open admin dashboard"
+                            title="Admin dashboard"
+                        >
+                            <i className="bi bi-shield-lock"></i>
+                            <span className="header-action-seller-label">
+                                Admin
+                            </span>
+                        </Link>
+                    )}
 
 
                     {/* =================================================
@@ -1058,6 +1083,23 @@ const Header = () => {
                         <i className="bi bi-chevron-right mobile-nav-seller-arrow"></i>
 
                     </Link>
+
+                    {canOpenAdminDashboard && (
+                        <Link
+                            to="/admin"
+                            className="mobile-nav-seller mobile-nav-admin"
+                            onClick={closeMenu}
+                        >
+                            <span className="mobile-nav-seller-icon">
+                                <i className="bi bi-shield-lock"></i>
+                            </span>
+                            <span className="mobile-nav-seller-text">
+                                <strong>Admin dashboard</strong>
+                                <small>Manage your marketplace</small>
+                            </span>
+                            <i className="bi bi-chevron-right mobile-nav-seller-arrow"></i>
+                        </Link>
+                    )}
 
 
                     {/* WISHLIST */}

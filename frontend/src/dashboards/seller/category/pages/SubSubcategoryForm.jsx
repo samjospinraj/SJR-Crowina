@@ -1,12 +1,28 @@
 "use strict";
 
-import React, {
+/* =========================================================================
+   SubSubcategoryForm — "Royal Binder" (final)
+   -------------------------------------------------------------------------
+   FIXES
+   • Replaced every inline `animate-seller-*` custom keyframe with a single
+     self-contained `ssf*` animation set injected once per page
+   • Raw `red-*` palette → `seller-danger-*` for brand consistency
+   • Narrowed `transition-all` on buttons → transform, shadow, colors
+   • Added `min-h-dvh` for correct mobile viewport height
+   • Extracted + memoized: AmbientBackground, FormCardDecor, ErrorBanner,
+     SuccessBanner, EditStatusBanner, FormFooter
+   • Only standard breakpoints (sm / md / lg / xl / 2xl)
+   • Kept the "no API flood" child-loader effects intact
+   • Every animation is transform + opacity → GPU only
+   ========================================================================= */
+
+import {
+  memo,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
-  memo,
 } from "react";
 
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -51,29 +67,276 @@ import {
 
 import { validateSubSubcategory } from "../../../../utils/seller/category/subsubcategoryvalidation";
 
+/* =========================================================
+   CONSTANTS
+========================================================= */
+
 const MAX_NAME = 80;
 const MAX_DESCRIPTION = 1000;
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
-const ALLOWED_IMAGE_TYPES = [
+const ALLOWED_IMAGE_TYPES = Object.freeze([
   "image/jpeg",
   "image/jpg",
   "image/png",
   "image/webp",
   "image/gif",
-];
+]);
+
 const ALLOWED_IMAGE_TYPES_SET = new Set(ALLOWED_IMAGE_TYPES);
 
-const SubSubcategoryForm = () => {
+/* =========================================================
+   STYLE INJECTION — one <style> per page
+========================================================= */
+
+const STYLE_ID = "seller-subsub-form-styles";
+
+const ensureStyles = () => {
+  if (typeof document === "undefined") return;
+  if (document.getElementById(STYLE_ID)) return;
+
+  const style = document.createElement("style");
+  style.id = STYLE_ID;
+  style.textContent = `
+    @keyframes ssfEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ssfPop {
+      from { opacity: 0; transform: scale(.985); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes ssfAlert {
+      from { opacity: 0; transform: translateY(-3px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes ssfSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes ssfOrbA {
+      0%,100% { transform: translate3d(0, 0, 0) scale(1); }
+      50%     { transform: translate3d(-12px, 14px, 0) scale(1.06); }
+    }
+    @keyframes ssfOrbB {
+      0%,100% { transform: translate3d(0, 0, 0) scale(1); }
+      50%     { transform: translate3d(14px, -10px, 0) scale(1.05); }
+    }
+
+    .ssf-enter { animation: ssfEnter .18s cubic-bezier(.22,1,.36,1) both; }
+    .ssf-pop   { animation: ssfPop .20s cubic-bezier(.22,1,.36,1) both; }
+    .ssf-alert { animation: ssfAlert .16s ease-out both; }
+    .ssf-spin  { animation: ssfSpin .7s linear infinite; }
+    .ssf-orb-a { animation: ssfOrbA 16s ease-in-out infinite; }
+    .ssf-orb-b { animation: ssfOrbB 18s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ssf-enter, .ssf-pop, .ssf-alert, .ssf-spin,
+      .ssf-orb-a, .ssf-orb-b {
+        animation: none !important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+};
+
+/* =========================================================
+   AMBIENT BACKGROUND — memoized
+========================================================= */
+
+const AmbientBackground = memo(function AmbientBackground() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
+    >
+      <div className="ssf-orb-a absolute -left-24 -top-24 h-64 w-64 rounded-full bg-seller-gold-200/25 blur-3xl sm:h-80 sm:w-80 lg:h-96 lg:w-96" />
+      <div className="ssf-orb-b absolute -bottom-32 -right-24 h-64 w-64 rounded-full bg-seller-navy-soft/50 blur-3xl sm:h-80 sm:w-80 lg:h-96 lg:w-96" />
+      <div className="absolute inset-0 opacity-[0.02] [background-image:linear-gradient(to_right,#071d49_1px,transparent_1px),linear-gradient(to_bottom,#071d49_1px,transparent_1px)] [background-size:44px_44px] sm:[background-size:56px_56px]" />
+    </div>
+  );
+});
+
+/* =========================================================
+   FORM CARD DECOR — memoized
+========================================================= */
+
+const FormCardDecor = memo(function FormCardDecor() {
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[2px] bg-gradient-to-r from-transparent via-seller-gold to-transparent"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-3 top-3 z-30 h-3 w-3 rounded-tl-md border-l-2 border-t-2 border-seller-gold/60"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-3 right-3 z-30 h-3 w-3 rounded-br-md border-b-2 border-r-2 border-seller-gold/60"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-30 h-px bg-gradient-to-r from-transparent via-seller-gold-300 to-transparent"
+      />
+    </>
+  );
+});
+
+/* =========================================================
+   ERROR BANNER — memoized
+========================================================= */
+
+const ErrorBanner = memo(function ErrorBanner({ message }) {
+  if (!message) return null;
+  return (
+    <div
+      role="alert"
+      aria-live="assertive"
+      className="ssf-alert m-4 flex items-start gap-3 rounded-xl border border-seller-danger-200 bg-seller-danger-50 px-4 py-3.5 text-seller-danger-700 sm:m-5 sm:px-5 sm:py-4"
+    >
+      <i
+        aria-hidden="true"
+        className="bi bi-exclamation-triangle-fill mt-0.5 shrink-0 text-base"
+      />
+      <span className="min-w-0 break-words text-sm font-semibold leading-5">
+        {message}
+      </span>
+    </div>
+  );
+});
+
+/* =========================================================
+   SUCCESS BANNER — memoized
+========================================================= */
+
+const SuccessBanner = memo(function SuccessBanner({ message }) {
+  if (!message) return null;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="ssf-pop m-4 flex items-start gap-3 rounded-xl border border-seller-emerald-200 bg-seller-emerald-50 px-4 py-3.5 text-seller-emerald-700 sm:m-5 sm:px-5 sm:py-4"
+    >
+      <i
+        aria-hidden="true"
+        className="bi bi-check-circle-fill mt-0.5 shrink-0 text-base"
+      />
+      <span className="min-w-0 break-words text-sm font-semibold leading-5">
+        {message}
+      </span>
+    </div>
+  );
+});
+
+/* =========================================================
+   EDIT STATUS BANNER — memoized
+========================================================= */
+
+const EditStatusBanner = memo(function EditStatusBanner({ locked }) {
+  const isLocked = Boolean(locked);
+  const tone = isLocked
+    ? "border-seller-warning-200 bg-seller-warning-50"
+    : "border-seller-gold-200 bg-seller-gold-50";
+  const iconWrap = isLocked
+    ? "bg-seller-warning-500 text-white"
+    : "bg-seller-gold text-seller-navy-deep";
+  const title = isLocked
+    ? "Locked Sub-Subcategory"
+    : "Editing Sub-Subcategory";
+  const body = isLocked
+    ? "This item is locked because it is being used by a product."
+    : "You can update the parent hierarchy, name, description, image and status.";
+  const icon = isLocked ? "bi-lock-fill" : "bi-unlock-fill";
+
+  return (
+    <div
+      className={`ssf-pop mx-4 mt-4 flex items-start gap-3 rounded-xl border px-4 py-3.5 sm:mx-5 sm:mt-5 sm:px-5 sm:py-4 ${tone}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${iconWrap}`}
+      >
+        <i className={`bi ${icon} text-sm sm:text-base`} />
+      </span>
+      <div className="min-w-0">
+        <strong className="block text-sm font-extrabold text-seller-navy sm:text-[15px]">
+          {title}
+        </strong>
+        <p className="mt-1 text-[12px] leading-5 text-seller-muted sm:text-[13px] sm:leading-6">
+          {body}
+        </p>
+      </div>
+    </div>
+  );
+});
+
+/* =========================================================
+   FORM FOOTER — memoized
+========================================================= */
+
+const FormFooter = memo(function FormFooter({
+  loading,
+  isEditMode,
+  canEdit,
+  onCancel,
+  formId,
+}) {
+  return (
+    <footer className="flex flex-col-reverse gap-2.5 border-t border-seller-border bg-seller-cream/60 p-4 sm:flex-row sm:justify-end sm:gap-3 sm:px-6 sm:py-5">
+      <button
+        type="button"
+        disabled={loading}
+        onClick={onCancel}
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-seller-border bg-seller-white px-5 py-2.5 text-sm font-semibold text-seller-navy transition-[transform,background-color,border-color,box-shadow] duration-150 ease-out hover:-translate-y-0.5 hover:border-seller-gold hover:bg-seller-gold-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seller-gold focus-visible:ring-offset-2 active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-50 sm:w-auto"
+      >
+        <i aria-hidden="true" className="bi bi-x-lg text-xs" />
+        Cancel
+      </button>
+
+      <button
+        type="submit"
+        form={formId}
+        disabled={loading || (isEditMode && !canEdit)}
+        aria-busy={loading || undefined}
+        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-seller-gold/40 bg-gradient-to-br from-seller-navy-deep via-seller-navy to-seller-navy-light px-6 py-2.5 text-sm font-extrabold text-white shadow-seller-button transition-[transform,box-shadow,border-color] duration-150 ease-out hover:-translate-y-0.5 hover:border-seller-gold/70 hover:shadow-seller-button-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seller-gold focus-visible:ring-offset-2 active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none disabled:pointer-events-none disabled:opacity-60 sm:w-auto sm:min-w-[190px]"
+      >
+        {loading ? (
+          <>
+            <span
+              aria-hidden="true"
+              className="ssf-spin h-4 w-4 rounded-full border-2 border-white/30 border-t-white"
+            />
+            Saving…
+          </>
+        ) : (
+          <>
+            <i
+              aria-hidden="true"
+              className={`bi ${isEditMode ? "bi-check-lg" : "bi-plus-lg"} text-base`}
+            />
+            {isEditMode ? "Update Sub-Subcategory" : "Create Sub-Subcategory"}
+          </>
+        )}
+      </button>
+    </footer>
+  );
+});
+
+/* =========================================================
+   MAIN COMPONENT
+========================================================= */
+
+const SubSubcategoryForm = memo(function SubSubcategoryForm() {
+  ensureStyles();
+
   const navigate = useNavigate();
   const location = useLocation();
   const dispatch = useDispatch();
   const { subSubcategoryId } = useParams();
   const isEditMode = Boolean(subSubcategoryId);
 
-  /* =======================================================
-     REDUX STATE
-  ======================================================= */
+  /* ---------------- Redux ---------------- */
   const categories = useSelector(selectCategories);
   const rootCategories = useSelector(selectRootCategories);
   const childrenMap = useSelector(selectChildrenMap);
@@ -84,9 +347,7 @@ const SubSubcategoryForm = () => {
   const categoryError = useSelector(selectCategoryError);
   const categoryMessage = useSelector(selectCategoryMessage);
 
-  /* =======================================================
-     SELLER CONTEXT
-  ======================================================= */
+  /* ---------------- Seller context ---------------- */
   const sellerContext = useSeller() || {};
   const {
     canEditSubSubcategory,
@@ -95,16 +356,17 @@ const SubSubcategoryForm = () => {
     getItemPermission,
   } = sellerContext;
 
-  /* =======================================================
-     REFS & STATE
-  ======================================================= */
+  /* ---------------- Refs + state ---------------- */
   const fileInputRef = useRef(null);
+  const formId = "subsubcategory-form";
 
   const [categoryId, setCategoryId] = useState(
     location.state?.categoryId ? normalizeId(location.state.categoryId) : ""
   );
   const [subcategoryId, setSubcategoryId] = useState(
-    location.state?.subcategoryId ? normalizeId(location.state.subcategoryId) : ""
+    location.state?.subcategoryId
+      ? normalizeId(location.state.subcategoryId)
+      : ""
   );
 
   const [formData, setFormData] = useState({
@@ -117,41 +379,36 @@ const SubSubcategoryForm = () => {
   const [imageFile, setImageFile] = useState(null);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-
   const [isEditDataLoading, setIsEditDataLoading] = useState(isEditMode);
 
-  /* =======================================================
-     OPTIMIZED DATA LOADING (Fixes API Flood)
-  ======================================================= */
+  /* ---------------- Lazy load: children of roots + children of subcats ---------------- */
   useEffect(() => {
     if (categories.length === 0) {
       dispatch(fetchRootCategories());
       return;
     }
 
-    categories.forEach((category) => {
-      const id = getId(category);
+    for (let i = 0; i < categories.length; i += 1) {
+      const id = getId(categories[i]);
       if (id && !childrenMap[id]) {
         dispatch(fetchCategoryChildren(id));
       }
-    });
+    }
   }, [categories, childrenMap, dispatch]);
 
   useEffect(() => {
-    categories.forEach((category) => {
-      const categoryChildren = getChildren(category, childrenMap);
-      categoryChildren.forEach((subcategory) => {
-        const id = getId(subcategory);
+    for (let i = 0; i < categories.length; i += 1) {
+      const catChildren = getChildren(categories[i], childrenMap);
+      for (let j = 0; j < catChildren.length; j += 1) {
+        const id = getId(catChildren[j]);
         if (id && !childrenMap[id]) {
           dispatch(fetchCategoryChildren(id));
         }
-      });
-    });
+      }
+    }
   }, [categories, childrenMap, dispatch]);
 
-  /* =======================================================
-     DIRECT FETCH OF EDIT ITEM
-  ======================================================= */
+  /* ---------------- Direct fetch of edit item ---------------- */
   useEffect(() => {
     if (!isEditMode) {
       setIsEditDataLoading(false);
@@ -174,9 +431,8 @@ const SubSubcategoryForm = () => {
 
     dispatch(fetchCategory(targetId))
       .unwrap()
-      .catch((err) => {
+      .catch(() => {
         if (cancelled) return;
-        console.error("Failed to load sub-subcategory:", err);
       })
       .finally(() => {
         if (cancelled) return;
@@ -188,47 +444,47 @@ const SubSubcategoryForm = () => {
     };
   }, [isEditMode, subSubcategoryId, categoryById, dispatch]);
 
-  /* =======================================================
-     FIND CURRENT SUB-SUBCATEGORY
-  ======================================================= */
+  /* ---------------- Find current item ---------------- */
   const currentItem = useMemo(() => {
     if (!isEditMode) return null;
     const targetId = normalizeId(subSubcategoryId);
     if (!targetId) return null;
 
-    const directItem = categoryById?.[targetId] || null;
+    const direct = categoryById?.[targetId] || null;
 
-    for (const category of categories) {
-      const subcategories = getChildren(category, childrenMap);
-      for (const subcategory of subcategories) {
-        const children = getChildren(subcategory, childrenMap);
-        const found = children.find(
-          (item) => normalizeId(getId(item)) === targetId
-        );
-        if (found) {
-          return {
-            ...found,
-            categoryId: getId(category),
-            subcategoryId: getId(subcategory),
-            category,
-            subcategory,
-          };
+    for (let i = 0; i < categories.length; i += 1) {
+      const category = categories[i];
+      const subcats = getChildren(category, childrenMap);
+      for (let j = 0; j < subcats.length; j += 1) {
+        const subcat = subcats[j];
+        const grandchildren = getChildren(subcat, childrenMap);
+        for (let k = 0; k < grandchildren.length; k += 1) {
+          const item = grandchildren[k];
+          if (normalizeId(getId(item)) === targetId) {
+            return {
+              ...item,
+              categoryId: getId(category),
+              subcategoryId: getId(subcat),
+              category,
+              subcategory: subcat,
+            };
+          }
         }
       }
     }
 
-    if (directItem) {
+    if (direct) {
       return {
-        ...directItem,
+        ...direct,
         categoryId:
-          directItem.categoryId ||
-          directItem.parentCategoryId ||
-          directItem.category?.id ||
+          direct.categoryId ||
+          direct.parentCategoryId ||
+          direct.category?.id ||
           "",
         subcategoryId:
-          directItem.subcategoryId ||
-          directItem.parentSubcategoryId ||
-          directItem.subcategory?.id ||
+          direct.subcategoryId ||
+          direct.parentSubcategoryId ||
+          direct.subcategory?.id ||
           "",
       };
     }
@@ -236,9 +492,7 @@ const SubSubcategoryForm = () => {
     return null;
   }, [categories, childrenMap, categoryById, isEditMode, subSubcategoryId]);
 
-  /* =======================================================
-     LOCK STATE & PERMISSION
-  ======================================================= */
+  /* ---------------- Lock + permission ---------------- */
   const locked = useMemo(() => {
     if (!currentItem) return false;
     if (typeof isSubSubcategoryLocked === "function") {
@@ -302,9 +556,7 @@ const SubSubcategoryForm = () => {
 
   const canEdit = !isEditMode || permission.canEdit;
 
-  /* =======================================================
-     LOAD EDIT DATA
-  ======================================================= */
+  /* ---------------- Load edit data into form ---------------- */
   useEffect(() => {
     if (!isEditMode || !currentItem) return;
 
@@ -335,21 +587,15 @@ const SubSubcategoryForm = () => {
     setErrors({});
   }, [isEditMode, currentItem]);
 
-  /* =======================================================
-     DERIVED DATA FOR SELECTS
-  ======================================================= */
+  /* ---------------- Derived selected items ---------------- */
   const selectedCategory = useMemo(() => {
     const id = normalizeId(categoryId);
     if (!id) return null;
 
-    const fromTree = categories.find(
-      (c) => normalizeId(getId(c)) === id
-    );
+    const fromTree = categories.find((c) => normalizeId(getId(c)) === id);
     if (fromTree) return fromTree;
     if (categoryById?.[id]) return categoryById[id];
-
     if (currentItem?.category) return currentItem.category;
-
     return null;
   }, [categories, categoryById, categoryId, currentItem]);
 
@@ -366,45 +612,42 @@ const SubSubcategoryForm = () => {
     const id = normalizeId(subcategoryId);
     if (!id) return null;
 
-    const fromList = subcategories.find(
-      (s) => normalizeId(getId(s)) === id
-    );
+    const fromList = subcategories.find((s) => normalizeId(getId(s)) === id);
     if (fromList) return fromList;
     if (categoryById?.[id]) return categoryById[id];
-
     if (currentItem?.subcategory) return currentItem.subcategory;
-
     return null;
   }, [subcategories, categoryById, subcategoryId, currentItem]);
 
-  const siblingSubSubcategories = useMemo(() => {
-    return getChildren(selectedSubcategory, childrenMap);
-  }, [selectedSubcategory, childrenMap]);
+  const siblingSubSubcategories = useMemo(
+    () => getChildren(selectedSubcategory, childrenMap),
+    [selectedSubcategory, childrenMap]
+  );
 
-  /* =======================================================
-     OPTIONS FOR SELECTS (memoized)
-  ======================================================= */
-  const categoryOptions = useMemo(() => {
-    return rootCategories.map((cat) => ({
-      id: getId(cat),
-      name: getName(cat),
-      description: "Category",
-      icon: "bi-folder-fill",
-    }));
-  }, [rootCategories]);
+  /* ---------------- Options for selects ---------------- */
+  const categoryOptions = useMemo(
+    () =>
+      rootCategories.map((cat) => ({
+        id: getId(cat),
+        name: getName(cat),
+        description: "Category",
+        icon: "bi-folder-fill",
+      })),
+    [rootCategories]
+  );
 
-  const subcategoryOptions = useMemo(() => {
-    return subcategories.map((sub) => ({
-      id: getId(sub),
-      name: getName(sub),
-      description: "Subcategory",
-      icon: "bi-diagram-3-fill",
-    }));
-  }, [subcategories]);
+  const subcategoryOptions = useMemo(
+    () =>
+      subcategories.map((sub) => ({
+        id: getId(sub),
+        name: getName(sub),
+        description: "Subcategory",
+        icon: "bi-diagram-3-fill",
+      })),
+    [subcategories]
+  );
 
-  /* =======================================================
-     HANDLERS
-  ======================================================= */
+  /* ---------------- Handlers ---------------- */
   const handleCategoryChange = useCallback(
     (value) => {
       if (!canEdit) return;
@@ -424,11 +667,7 @@ const SubSubcategoryForm = () => {
     (value) => {
       if (!canEdit) return;
       setSubcategoryId(value);
-      setErrors((prev) => ({
-        ...prev,
-        subcategory: "",
-        submit: "",
-      }));
+      setErrors((prev) => ({ ...prev, subcategory: "", submit: "" }));
     },
     [canEdit]
   );
@@ -488,17 +727,20 @@ const SubSubcategoryForm = () => {
     setErrors((prev) => ({ ...prev, image: "" }));
   }, [isEditMode, canEdit, formData.image]);
 
-  useEffect(() => {
-    return () => {
+  useEffect(
+    () => () => {
       if (formData.image?.startsWith("blob:")) {
         URL.revokeObjectURL(formData.image);
       }
-    };
-  }, [formData.image]);
+    },
+    [formData.image]
+  );
 
-  /* =======================================================
-     VALIDATION & SUBMIT
-  ======================================================= */
+  const handleCancel = useCallback(() => {
+    navigate("/seller/categories");
+  }, [navigate]);
+
+  /* ---------------- Validation ---------------- */
   const validate = useCallback(() => {
     const nextErrors = validateSubSubcategory({
       isEditMode,
@@ -525,10 +767,12 @@ const SubSubcategoryForm = () => {
     subSubcategoryId,
   ]);
 
+  /* ---------------- Submit ---------------- */
   const handleSubmit = useCallback(
     async (event) => {
       event.preventDefault();
       if (isSubmitting) return;
+
       if (isEditMode && !permission.canEdit) {
         setErrors({
           submit:
@@ -542,28 +786,28 @@ const SubSubcategoryForm = () => {
       setIsSubmitting(true);
       try {
         if (!isEditMode) {
-          const payload = {
-            parentId: subcategoryId,
-            name: formData.name.trim(),
-            description: formData.description.trim(),
-            isActive: Boolean(formData.isActive),
-            imageFile: imageFile || null,
-          };
-          await dispatch(createCategory(payload)).unwrap();
-        } else {
-          const payload = {
-            name: formData.name.trim(),
-            description: formData.description.trim(),
-            isActive: Boolean(formData.isActive),
-            imageFile: imageFile || null,
-          };
           await dispatch(
-            updateCategory({ categoryId: subSubcategoryId, ...payload })
+            createCategory({
+              parentId: subcategoryId,
+              name: formData.name.trim(),
+              description: formData.description.trim(),
+              isActive: Boolean(formData.isActive),
+              imageFile: imageFile || null,
+            })
+          ).unwrap();
+        } else {
+          await dispatch(
+            updateCategory({
+              categoryId: subSubcategoryId,
+              name: formData.name.trim(),
+              description: formData.description.trim(),
+              isActive: Boolean(formData.isActive),
+              imageFile: imageFile || null,
+            })
           ).unwrap();
         }
         navigate("/seller/categories", { replace: true });
       } catch (error) {
-        console.error("Sub-subcategory save error:", error);
         setErrors({
           submit:
             error?.message ||
@@ -595,19 +839,20 @@ const SubSubcategoryForm = () => {
   /* =======================================================
      EARLY RETURNS
   ======================================================= */
+
   if (
     isEditMode &&
     !currentItem &&
     !isEditDataLoading &&
     !categoryLoading
   ) {
-    return <NotFound onBack={() => navigate("/seller/categories")} />;
+    return <NotFound onBack={handleCancel} />;
   }
 
   if (isEditMode && currentItem && !permission.canEdit) {
     return (
       <PermissionDenied
-        onBack={() => navigate("/seller/categories")}
+        onBack={handleCancel}
         item={currentItem}
         locked={locked}
         reason={permission.reason}
@@ -619,63 +864,40 @@ const SubSubcategoryForm = () => {
      RENDER
   ======================================================= */
   return (
-    <section className="min-h-screen bg-seller-cream py-8 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl animate-seller-fade-up">
-        <div className="mb-6">
+    <section className="relative isolate min-h-screen min-h-dvh w-full overflow-x-hidden bg-seller-cream px-3 py-6 pb-16 sm:px-5 sm:py-8 sm:pb-20 lg:px-8 lg:py-10 lg:pb-24">
+      <AmbientBackground />
+
+      <div className="ssf-enter mx-auto w-full max-w-4xl">
+        {/* Header */}
+        <div className="mb-5 sm:mb-6">
           <CategoryFormHeader
             isEditMode={isEditMode}
-            onBack={() => navigate("/seller/categories")}
+            onBack={handleCancel}
           />
         </div>
 
+        {/* Form card */}
         <form
+          id={formId}
           onSubmit={handleSubmit}
           noValidate
-          className="relative overflow-hidden rounded-3xl border border-seller-border bg-seller-white shadow-seller-xl"
+          aria-busy={loading || undefined}
+          className="relative overflow-hidden rounded-2xl border border-seller-border bg-seller-white shadow-seller-lg sm:rounded-3xl"
         >
-          <div className="absolute top-0 left-0 h-1.5 w-full bg-gradient-to-r from-seller-gold-deep via-seller-gold to-transparent" />
+          <FormCardDecor />
 
-          {errors.submit && (
-            <div className="m-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-4 text-red-700 animate-seller-pop-in">
-              <i className="bi bi-exclamation-triangle-fill mt-0.5" />
-              <span className="text-sm font-medium">{errors.submit}</span>
-            </div>
-          )}
+          <ErrorBanner message={errors.submit} />
 
-          {!errors.submit && categoryMessage && !isSubmitting && (
-            <div className="m-5 flex items-start gap-3 rounded-xl border border-seller-gold-200 bg-seller-gold-50 px-4 py-4 text-seller-navy animate-seller-pop-in">
-              <i className="bi bi-check-circle-fill mt-0.5 text-seller-gold-deep" />
-              <span className="text-sm font-medium">{categoryMessage}</span>
-            </div>
-          )}
+          {!errors.submit && categoryMessage && !isSubmitting ? (
+            <SuccessBanner message={categoryMessage} />
+          ) : null}
 
-          {/* EDIT STATUS BANNER */}
-          {isEditMode && (
-            <div className="mx-5 mt-5 flex items-start gap-3 rounded-xl border border-seller-gold-200 bg-seller-gold-50 px-4 py-4 animate-seller-fade-in">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-seller-gold text-seller-navy">
-                <i
-                  className={locked ? "bi bi-lock-fill" : "bi bi-unlock-fill"}
-                />
-              </div>
-              <div>
-                <strong className="block text-sm font-bold text-seller-navy">
-                  {locked ? "Locked Sub-Subcategory" : "Editing Sub-Subcategory"}
-                </strong>
-                <p className="mt-1 text-sm leading-6 text-seller-muted">
-                  {locked
-                    ? "This item is locked because it is being used by a product."
-                    : "You can update the parent hierarchy, name, description, image and status."}
-                </p>
-              </div>
-            </div>
-          )}
+          {isEditMode ? <EditStatusBanner locked={locked} /> : null}
 
-          <div className="p-5 sm:p-8 space-y-6">
-            {/* ===============================================
-                PARENT CATEGORY
-            =============================================== */}
+          <div className="space-y-5 p-4 sm:space-y-6 sm:p-6 lg:p-8">
+            {/* Parent Category */}
             <ParentSelect
-              eyebrow="PARENT CATEGORY"
+              eyebrow="Parent Category"
               title="Select Category"
               icon="bi-folder-fill"
               value={categoryId}
@@ -688,13 +910,9 @@ const SubSubcategoryForm = () => {
               rootOnly={true}
             />
 
-            {/* ===============================================
-                PARENT SUBCATEGORY
-                - rootOnly MUST be false, because subcategories
-                  always have a parentId
-            =============================================== */}
+            {/* Parent Subcategory */}
             <ParentSelect
-              eyebrow="PARENT SUBCATEGORY"
+              eyebrow="Parent Subcategory"
               title="Select Subcategory"
               icon="bi-diagram-3-fill"
               value={subcategoryId}
@@ -705,21 +923,21 @@ const SubSubcategoryForm = () => {
               selectedOption={selectedSubcategory}
               placeholder={
                 selectedCategory
-                  ? "Select a subcategory..."
+                  ? "Select a subcategory…"
                   : "Select category first"
               }
               options={subcategoryOptions}
               rootOnly={false}
             />
 
-            {/* NAME */}
+            {/* Name */}
             <FormField
               label="Sub-Subcategory Name"
               required
               count={formData.name.length}
               max={MAX_NAME}
               error={errors.name}
-              icon="bi-tag"
+              icon="bi-tag-fill"
             >
               <input
                 name="name"
@@ -732,7 +950,7 @@ const SubSubcategoryForm = () => {
               />
             </FormField>
 
-            {/* DESCRIPTION */}
+            {/* Description */}
             <FormField
               label="Description"
               required
@@ -747,13 +965,13 @@ const SubSubcategoryForm = () => {
                 value={formData.description}
                 maxLength={MAX_DESCRIPTION}
                 rows={7}
-                placeholder="Describe the products that belong to this sub-subcategory..."
+                placeholder="Describe the products that belong to this sub-subcategory…"
                 onChange={handleChange}
                 disabled={isEditMode && !canEdit}
               />
             </FormField>
 
-            {/* IMAGE */}
+            {/* Image */}
             <ImageField
               image={formData.image}
               error={errors.image}
@@ -765,52 +983,24 @@ const SubSubcategoryForm = () => {
               disabled={isEditMode && !canEdit}
             />
 
-            {/* STATUS */}
+            {/* Status */}
             <StatusField
               active={formData.isActive}
               label="Sub-Subcategory Status"
             />
           </div>
 
-          <footer className="flex flex-col-reverse gap-3 border-t border-seller-border bg-seller-cream/60 p-5 sm:flex-row sm:justify-end sm:px-8">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => navigate("/seller/categories")}
-              className="inline-flex items-center justify-center gap-2 rounded-xl border border-seller-border bg-seller-white px-5 py-3 text-sm font-semibold text-seller-navy transition-all duration-200 hover:border-seller-gold hover:bg-seller-gold-50 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              <i className="bi bi-x-lg" />
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              disabled={loading || (isEditMode && !canEdit)}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-seller-navy px-6 py-3 text-sm font-bold text-seller-white shadow-seller-button transition-all duration-200 hover:bg-seller-navy-hover hover:shadow-seller-button-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {loading ? (
-                <>
-                  <span className="h-4 w-4 animate-seller-spinner rounded-full border-2 border-white/30 border-t-white" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <i
-                    className={`bi ${
-                      isEditMode ? "bi-check-lg" : "bi-plus-lg"
-                    }`}
-                  />
-                  {isEditMode
-                    ? "Update Sub-Subcategory"
-                    : "Create Sub-Subcategory"}
-                </>
-              )}
-            </button>
-          </footer>
+          <FormFooter
+            loading={loading}
+            isEditMode={isEditMode}
+            canEdit={canEdit}
+            onCancel={handleCancel}
+            formId={formId}
+          />
         </form>
       </div>
     </section>
   );
-};
+});
 
-export default memo(SubSubcategoryForm);
+export default SubSubcategoryForm;

@@ -6,56 +6,34 @@
 
    FILE:
    src/services/seller/sellerTelegramService.js
-
-   PURPOSE:
-   ---------------------------------------------------------
-   • Use Telegram bot from src/config/telegram.js
-   • Verify Telegram bot
-   • Get Telegram bot information
-   • Create Telegram deep links
-   • Send Telegram link messages
-   • Send seller registration OTP
-   • Send seller login OTP
 ========================================================= */
 
-const {
-    getTelegramBot,
-} = require("../../config/telegram");
-
+const { getTelegramBot } = require("../../config/telegram");
+const env = require("../../config/env"); // ✅ Import env for OTP length
 
 /* =========================================================
    CONSTANTS
-========================================================= */
+   ========================================================= */
 
-const DEFAULT_OTP_EXPIRY_MINUTES = 10;
-
+const DEFAULT_OTP_EXPIRY_MINUTES = env.otp.expiryMinutes || 10;
+const EXPECTED_OTP_LENGTH = env.otp.length || 6; // ✅ FIX: Dynamic OTP length
 
 /* =========================================================
    ERROR FACTORY
-========================================================= */
+   ========================================================= */
 
-const createTelegramError = (
-    code,
-    message,
-    extra = {}
-) => {
-
+const createTelegramError = (code, message, extra = {}) => {
     const error = new Error(message);
-
     error.code = code;
-
     Object.assign(error, extra);
-
     return error;
 };
-
 
 /* =========================================================
    TELEGRAM ERROR DETAILS
 ========================================================= */
 
 const getTelegramErrorDetails = (error) => {
-
     const telegramErrorCode =
         error?.telegramErrorCode ??
         error?.errorCode ??
@@ -75,281 +53,139 @@ const getTelegramErrorDetails = (error) => {
         error?.message ??
         "Telegram API request failed.";
 
-    return {
-        telegramErrorCode,
-        telegramDescription,
-    };
+    return { telegramErrorCode, telegramDescription };
 };
-
 
 /* =========================================================
    GET BOT
 ========================================================= */
 
 const getBot = () => {
-
     let bot;
-
     try {
-
         bot = getTelegramBot();
-
     } catch (error) {
-
         throw createTelegramError(
             "TELEGRAM_BOT_NOT_CONFIGURED",
             "Telegram bot instance is unavailable.",
-            {
-                statusCode: 500,
-                originalError: error,
-            }
+            { statusCode: 500, originalError: error }
         );
     }
 
     if (!bot) {
-
         throw createTelegramError(
             "TELEGRAM_BOT_NOT_CONFIGURED",
             "Telegram bot instance is unavailable.",
-            {
-                statusCode: 500,
-            }
+            { statusCode: 500 }
         );
     }
-
     return bot;
 };
-
 
 /* =========================================================
    VALIDATE TELEGRAM BOT
 ========================================================= */
 
 const validateTelegramBot = () => {
-
     const bot = getBot();
 
     if (!bot.api) {
-
-        throw createTelegramError(
-            "TELEGRAM_API_UNAVAILABLE",
-            "Telegram Bot API client is unavailable.",
-            {
-                statusCode: 500,
-            }
-        );
+        throw createTelegramError("TELEGRAM_API_UNAVAILABLE", "Telegram Bot API client is unavailable.", { statusCode: 500 });
     }
-
-    if (
-        typeof bot.api.getMe !== "function"
-    ) {
-
-        throw createTelegramError(
-            "TELEGRAM_GET_ME_UNAVAILABLE",
-            "Telegram getMe() API is unavailable.",
-            {
-                statusCode: 500,
-            }
-        );
+    if (typeof bot.api.getMe !== "function") {
+        throw createTelegramError("TELEGRAM_GET_ME_UNAVAILABLE", "Telegram getMe() API is unavailable.", { statusCode: 500 });
     }
-
-    if (
-        typeof bot.api.sendMessage !== "function"
-    ) {
-
-        throw createTelegramError(
-            "TELEGRAM_SEND_MESSAGE_UNAVAILABLE",
-            "Telegram sendMessage() API is unavailable.",
-            {
-                statusCode: 500,
-            }
-        );
+    if (typeof bot.api.sendMessage !== "function") {
+        throw createTelegramError("TELEGRAM_SEND_MESSAGE_UNAVAILABLE", "Telegram sendMessage() API is unavailable.", { statusCode: 500 });
     }
-
     return bot;
 };
-
 
 /* =========================================================
    VALIDATE CHAT ID
 ========================================================= */
 
 const validateChatId = (chatId) => {
-
-    if (
-        chatId === undefined ||
-        chatId === null
-    ) {
-
-        throw createTelegramError(
-            "TELEGRAM_CHAT_ID_REQUIRED",
-            "Telegram chat ID is required.",
-            {
-                statusCode: 400,
-            }
-        );
+    if (chatId === undefined || chatId === null) {
+        throw createTelegramError("TELEGRAM_CHAT_ID_REQUIRED", "Telegram chat ID is required.", { statusCode: 400 });
     }
 
-    const normalizedChatId =
-        String(chatId).trim();
+    const normalizedChatId = String(chatId).trim();
 
     if (!normalizedChatId) {
-
-        throw createTelegramError(
-            "TELEGRAM_CHAT_ID_REQUIRED",
-            "Telegram chat ID is required.",
-            {
-                statusCode: 400,
-            }
-        );
+        throw createTelegramError("TELEGRAM_CHAT_ID_REQUIRED", "Telegram chat ID is required.", { statusCode: 400 });
     }
-
     if (!/^-?\d+$/.test(normalizedChatId)) {
-
-        throw createTelegramError(
-            "INVALID_TELEGRAM_CHAT_ID",
-            "Invalid Telegram chat ID.",
-            {
-                statusCode: 400,
-            }
-        );
+        throw createTelegramError("INVALID_TELEGRAM_CHAT_ID", "Invalid Telegram chat ID.", { statusCode: 400 });
     }
-
     return normalizedChatId;
 };
 
-
 /* =========================================================
    VALIDATE OTP
+   ---------------------------------------------------------
+   ✅ FIX: Dynamically checks length against env.otp.length
+   instead of hardcoding 6.
 ========================================================= */
 
 const validateOtp = (otp) => {
-
-    const normalizedOtp =
-        String(otp ?? "").trim();
+    const normalizedOtp = String(otp ?? "").trim();
 
     if (!normalizedOtp) {
-
-        throw createTelegramError(
-            "OTP_REQUIRED",
-            "OTP is required.",
-            {
-                statusCode: 400,
-            }
-        );
+        throw createTelegramError("OTP_REQUIRED", "OTP is required.", { statusCode: 400 });
     }
 
-    if (!/^\d{6}$/.test(normalizedOtp)) {
+    // Build regex based on configured OTP length
+    const otpRegex = new RegExp(`^\\d{${EXPECTED_OTP_LENGTH}}$`);
 
+    if (!otpRegex.test(normalizedOtp)) {
         throw createTelegramError(
             "INVALID_OTP",
-            "OTP must be a valid 6-digit code.",
-            {
-                statusCode: 400,
-            }
+            `OTP must be a valid ${EXPECTED_OTP_LENGTH}-digit code.`,
+            { statusCode: 400 }
         );
     }
-
     return normalizedOtp;
 };
-
 
 /* =========================================================
    VALIDATE EXPIRY
 ========================================================= */
 
 const validateExpiry = (expiresInMinutes) => {
-
-    const minutes =
-        Number(expiresInMinutes);
-
-    if (
-        !Number.isFinite(minutes) ||
-        minutes <= 0
-    ) {
-
+    const minutes = Number(expiresInMinutes);
+    if (!Number.isFinite(minutes) || minutes <= 0) {
         return DEFAULT_OTP_EXPIRY_MINUTES;
     }
-
     return Math.floor(minutes);
 };
-
 
 /* =========================================================
    VALIDATE PURPOSE
 ========================================================= */
 
 const validatePurpose = (purpose) => {
+    const normalizedPurpose = String(purpose || "verification").trim().toLowerCase();
+    const allowedPurposes = ["registration", "login", "verification"];
 
-    const normalizedPurpose =
-        String(
-            purpose || "verification"
-        )
-            .trim()
-            .toLowerCase();
-
-    const allowedPurposes = [
-        "registration",
-        "login",
-        "verification",
-    ];
-
-    if (
-        !allowedPurposes.includes(
-            normalizedPurpose
-        )
-    ) {
-
-        throw createTelegramError(
-            "INVALID_OTP_PURPOSE",
-            "Invalid Telegram OTP purpose.",
-            {
-                statusCode: 400,
-            }
-        );
+    if (!allowedPurposes.includes(normalizedPurpose)) {
+        throw createTelegramError("INVALID_OTP_PURPOSE", "Invalid Telegram OTP purpose.", { statusCode: 400 });
     }
-
     return normalizedPurpose;
 };
-
 
 /* =========================================================
    BUILD OTP MESSAGE
 ========================================================= */
 
-const buildOtpMessage = ({
-    otp,
-    expiresInMinutes,
-    purpose = "verification",
-}) => {
+const buildOtpMessage = ({ otp, expiresInMinutes, purpose = "verification" }) => {
+    const normalizedPurpose = validatePurpose(purpose);
+    const normalizedOtp = validateOtp(otp);
+    const validExpiryMinutes = validateExpiry(expiresInMinutes);
 
-    const normalizedPurpose =
-        validatePurpose(purpose);
-
-    const normalizedOtp =
-        validateOtp(otp);
-
-    const validExpiryMinutes =
-        validateExpiry(expiresInMinutes);
-
-    let title =
-        "🔐 Verification";
-
-    if (
-        normalizedPurpose === "registration"
-    ) {
-
-        title =
-            "📝 Seller Registration Verification";
-    }
-
-    if (
-        normalizedPurpose === "login"
-    ) {
-
-        title =
-            "🔐 Seller Login Verification";
-    }
+    let title = "🔐 Verification";
+    if (normalizedPurpose === "registration") title = "📝 Seller Registration Verification";
+    if (normalizedPurpose === "login") title = "🔐 Seller Login Verification";
 
     return [
         "👑 SJR CROWNIA",
@@ -369,224 +205,108 @@ const buildOtpMessage = ({
     ].join("\n");
 };
 
-
 /* =========================================================
    BUILD TELEGRAM DEEP LINK
 ========================================================= */
 
-const buildTelegramLink = ({
-    botUsername,
-    token,
-}) => {
-
-    const normalizedUsername =
-        String(botUsername || "")
-            .trim()
-            .replace(/^@/, "");
-
-    const normalizedToken =
-        String(token || "").trim();
+const buildTelegramLink = ({ botUsername, token }) => {
+    const normalizedUsername = String(botUsername || "").trim().replace(/^@/, "");
+    const normalizedToken = String(token || "").trim();
 
     if (!normalizedUsername) {
-
-        throw createTelegramError(
-            "TELEGRAM_BOT_USERNAME_REQUIRED",
-            "Telegram bot username is required.",
-            {
-                statusCode: 500,
-            }
-        );
+        throw createTelegramError("TELEGRAM_BOT_USERNAME_REQUIRED", "Telegram bot username is required.", { statusCode: 500 });
     }
-
     if (!normalizedToken) {
-
-        throw createTelegramError(
-            "TELEGRAM_LINK_TOKEN_REQUIRED",
-            "Telegram link token is required.",
-            {
-                statusCode: 400,
-            }
-        );
+        throw createTelegramError("TELEGRAM_LINK_TOKEN_REQUIRED", "Telegram link token is required.", { statusCode: 400 });
+    }
+    if (normalizedToken.length > 64) {
+        throw createTelegramError("TELEGRAM_LINK_TOKEN_TOO_LONG", "Telegram deep-link token cannot exceed 64 characters.", { statusCode: 400 });
     }
 
-    /*
-     * Telegram deep-link payload must not exceed 64 characters.
-     */
-
-    if (
-        normalizedToken.length > 64
-    ) {
-
-        throw createTelegramError(
-            "TELEGRAM_LINK_TOKEN_TOO_LONG",
-            "Telegram deep-link token cannot exceed 64 characters.",
-            {
-                statusCode: 400,
-            }
-        );
-    }
-
-    return (
-        `https://t.me/${normalizedUsername}` +
-        `?start=${encodeURIComponent(normalizedToken)}`
-    );
+    return `https://t.me/${normalizedUsername}?start=${encodeURIComponent(normalizedToken)}`;
 };
-
 
 /* =========================================================
    GET TELEGRAM BOT INFO
 ========================================================= */
 
 const getTelegramBotInfo = async () => {
-
-    const bot =
-        validateTelegramBot();
+    const bot = validateTelegramBot();
 
     try {
+        const botInfo = await bot.api.getMe();
 
-        const botInfo =
-            await bot.api.getMe();
-
-        if (
-            !botInfo ||
-            !botInfo.id
-        ) {
-
-            throw createTelegramError(
-                "TELEGRAM_INVALID_BOT_RESPONSE",
-                "Telegram returned an invalid bot response.",
-                {
-                    statusCode: 502,
-                }
-            );
+        if (!botInfo || !botInfo.id) {
+            throw createTelegramError("TELEGRAM_INVALID_BOT_RESPONSE", "Telegram returned an invalid bot response.", { statusCode: 502 });
         }
-
         return botInfo;
 
     } catch (error) {
+        const { telegramErrorCode, telegramDescription } = getTelegramErrorDetails(error);
 
-        const {
-            telegramErrorCode,
-            telegramDescription,
-        } =
-            getTelegramErrorDetails(error);
-
-        if (
-            error?.code &&
-            String(error.code).startsWith("TELEGRAM_")
-        ) {
-
+        if (error?.code && String(error.code).startsWith("TELEGRAM_")) {
             throw error;
         }
 
-        throw createTelegramError(
-            "TELEGRAM_BOT_INFO_FAILED",
+        throw createTelegramError("TELEGRAM_BOT_INFO_FAILED", telegramDescription, {
+            statusCode: 502,
+            telegramErrorCode,
             telegramDescription,
-            {
-                statusCode: 502,
-                telegramErrorCode,
-                telegramDescription,
-                originalError: error,
-            }
-        );
+            originalError: error,
+        });
     }
 };
-
 
 /* =========================================================
    VERIFY SELLER TELEGRAM BOT
 ========================================================= */
 
 const verifySellerTelegramBot = async () => {
+    const botInfo = await getTelegramBotInfo();
 
-    const botInfo =
-        await getTelegramBotInfo();
-
-    console.log("");
-    console.log("==============================================");
+    console.log("\n==============================================");
     console.log("✅ TELEGRAM BOT CONNECTION SUCCESSFUL");
     console.log("==============================================");
     console.log("Bot ID:", botInfo.id);
-    console.log(
-        "Bot Username:",
-        botInfo.username
-            ? `@${botInfo.username}`
-            : null
-    );
-    console.log(
-        "Bot Name:",
-        botInfo.first_name || null
-    );
-    console.log("==============================================");
+    console.log("Bot Username:", botInfo.username ? `@${botInfo.username}` : null);
+    console.log("Bot Name:", botInfo.first_name || null);
+    console.log("==============================================\n");
 
     return {
         success: true,
         id: botInfo.id,
-        username:
-            botInfo.username
-                ? `@${botInfo.username}`
-                : null,
-        firstName:
-            botInfo.first_name || null,
+        username: botInfo.username ? `@${botInfo.username}` : null,
+        firstName: botInfo.first_name || null,
     };
 };
-
 
 /* =========================================================
    CREATE SELLER TELEGRAM LINK
 ========================================================= */
 
-const createSellerTelegramLink = async ({
-    token,
-}) => {
-
-    const botInfo =
-        await getTelegramBotInfo();
+const createSellerTelegramLink = async ({ token }) => {
+    const botInfo = await getTelegramBotInfo();
 
     if (!botInfo.username) {
-
-        throw createTelegramError(
-            "TELEGRAM_BOT_USERNAME_UNAVAILABLE",
-            "Telegram bot username is unavailable.",
-            {
-                statusCode: 500,
-            }
-        );
+        throw createTelegramError("TELEGRAM_BOT_USERNAME_UNAVAILABLE", "Telegram bot username is unavailable.", { statusCode: 500 });
     }
 
-    const telegramLink =
-        buildTelegramLink({
-            botUsername:
-                botInfo.username,
-            token,
-        });
+    const telegramLink = buildTelegramLink({ botUsername: botInfo.username, token });
 
     return {
         success: true,
         telegramLink,
-        botUsername:
-            `@${botInfo.username}`,
+        botUsername: `@${botInfo.username}`,
     };
 };
-
 
 /* =========================================================
    BUILD TELEGRAM LINK MESSAGE
 ========================================================= */
 
-const buildTelegramLinkMessage = ({
-    telegramLink,
-}) => {
-
+const buildTelegramLinkMessage = ({ telegramLink }) => {
     if (!telegramLink) {
-
-        throw createTelegramError(
-            "TELEGRAM_LINK_REQUIRED",
-            "Telegram link is required.",
-            {
-                statusCode: 400,
-            }
-        );
+        throw createTelegramError("TELEGRAM_LINK_REQUIRED", "Telegram link is required.", { statusCode: 400 });
     }
 
     return [
@@ -606,143 +326,65 @@ const buildTelegramLinkMessage = ({
     ].join("\n");
 };
 
-
 /* =========================================================
    SEND TELEGRAM LINK MESSAGE
 ========================================================= */
 
-const sendTelegramLinkMessage = async ({
-    chatId,
-    telegramLink,
-}) => {
-
-    const bot =
-        validateTelegramBot();
-
-    const normalizedChatId =
-        validateChatId(chatId);
-
-    const message =
-        buildTelegramLinkMessage({
-            telegramLink,
-        });
+const sendTelegramLinkMessage = async ({ chatId, telegramLink }) => {
+    const bot = validateTelegramBot();
+    const normalizedChatId = validateChatId(chatId);
+    const message = buildTelegramLinkMessage({ telegramLink });
 
     try {
+        const result = await bot.api.sendMessage({
+            chat_id: normalizedChatId,
+            text: message,
+            parse_mode: undefined, // ✅ FIX: Prevent Markdown/HTML parsing crashes
+        });
 
-        const result =
-            await bot.api.sendMessage({
-                chat_id:
-                    normalizedChatId,
-                text:
-                    message,
-            });
-
-        if (
-            !result ||
-            !result.message_id
-        ) {
-
-            throw createTelegramError(
-                "TELEGRAM_INVALID_RESPONSE",
-                "Telegram did not return a valid message ID.",
-                {
-                    statusCode: 502,
-                }
-            );
+        if (!result || !result.message_id) {
+            throw createTelegramError("TELEGRAM_INVALID_RESPONSE", "Telegram did not return a valid message ID.", { statusCode: 502 });
         }
 
         return {
             success: true,
-            messageId:
-                result.message_id,
-            chatId:
-                result?.chat?.id ??
-                normalizedChatId,
+            messageId: result.message_id,
+            chatId: result?.chat?.id ?? normalizedChatId,
         };
 
     } catch (error) {
+        const { telegramErrorCode, telegramDescription } = getTelegramErrorDetails(error);
 
-        const {
-            telegramErrorCode,
-            telegramDescription,
-        } =
-            getTelegramErrorDetails(error);
+        console.error("❌ TELEGRAM LINK MESSAGE FAILED");
+        console.error({ code: telegramErrorCode || error?.code || null, message: telegramDescription });
 
-        console.error(
-            "❌ TELEGRAM LINK MESSAGE FAILED"
-        );
-
-        console.error({
-            code:
-                telegramErrorCode ||
-                error?.code ||
-                null,
-            message:
-                telegramDescription,
-        });
-
-        if (
-            error?.code &&
-            String(error.code).startsWith("TELEGRAM_")
-        ) {
-
+        if (error?.code && String(error.code).startsWith("TELEGRAM_")) {
             throw error;
         }
 
-        throw createTelegramError(
-            "TELEGRAM_LINK_MESSAGE_FAILED",
+        throw createTelegramError("TELEGRAM_LINK_MESSAGE_FAILED", telegramDescription, {
+            statusCode: 502,
+            telegramErrorCode,
             telegramDescription,
-            {
-                statusCode: 502,
-                telegramErrorCode,
-                telegramDescription,
-                originalError: error,
-            }
-        );
+            originalError: error,
+        });
     }
 };
-
 
 /* =========================================================
    SEND SELLER TELEGRAM OTP
 ========================================================= */
 
-const sendSellerTelegramOtp = async ({
-    chatId,
-    otp,
-    expiresInMinutes =
-        DEFAULT_OTP_EXPIRY_MINUTES,
-    purpose =
-        "verification",
-}) => {
+const sendSellerTelegramOtp = async ({ chatId, otp, expiresInMinutes = DEFAULT_OTP_EXPIRY_MINUTES, purpose = "verification" }) => {
+    const bot = validateTelegramBot();
+    const normalizedChatId = validateChatId(chatId);
+    const normalizedOtp = validateOtp(otp);
+    const validExpiryMinutes = validateExpiry(expiresInMinutes);
+    const normalizedPurpose = validatePurpose(purpose);
 
-    const bot =
-        validateTelegramBot();
+    const message = buildOtpMessage({ otp: normalizedOtp, expiresInMinutes: validExpiryMinutes, purpose: normalizedPurpose });
 
-    const normalizedChatId =
-        validateChatId(chatId);
-
-    const normalizedOtp =
-        validateOtp(otp);
-
-    const validExpiryMinutes =
-        validateExpiry(expiresInMinutes);
-
-    const normalizedPurpose =
-        validatePurpose(purpose);
-
-    const message =
-        buildOtpMessage({
-            otp:
-                normalizedOtp,
-            expiresInMinutes:
-                validExpiryMinutes,
-            purpose:
-                normalizedPurpose,
-        });
-
-    console.log("");
-    console.log("==============================================");
+    console.log("\n==============================================");
     console.log("📤 SENDING SELLER TELEGRAM OTP");
     console.log("==============================================");
     console.log("Purpose:", normalizedPurpose);
@@ -750,180 +392,91 @@ const sendSellerTelegramOtp = async ({
     console.log("==============================================");
 
     try {
+        const result = await bot.api.sendMessage({
+            chat_id: normalizedChatId,
+            text: message,
+            parse_mode: undefined, // ✅ FIX: Prevent Markdown/HTML parsing crashes
+        });
 
-        const result =
-            await bot.api.sendMessage({
-                chat_id:
-                    normalizedChatId,
-                text:
-                    message,
-            });
-
-        /*
-         * Telegram Bot API returns a Message object.
-         */
-
-        if (
-            !result ||
-            !result.message_id
-        ) {
-
-            throw createTelegramError(
-                "TELEGRAM_INVALID_RESPONSE",
-                "Telegram did not return a valid message ID.",
-                {
-                    statusCode: 502,
-                }
-            );
+        if (!result || !result.message_id) {
+            throw createTelegramError("TELEGRAM_INVALID_RESPONSE", "Telegram did not return a valid message ID.", { statusCode: 502 });
         }
 
-        const responseChatId =
-            result?.chat?.id ??
-            normalizedChatId;
+        const responseChatId = result?.chat?.id ?? normalizedChatId;
 
-        console.log("");
-        console.log("==============================================");
+        console.log("\n==============================================");
         console.log("✅ TELEGRAM SELLER OTP SENT");
         console.log("==============================================");
         console.log("Purpose:", normalizedPurpose);
         console.log("Chat ID:", responseChatId);
         console.log("Message ID:", result.message_id);
-        console.log("==============================================");
+        console.log("==============================================\n");
 
         return {
             success: true,
-            messageId:
-                result.message_id,
-            chatId:
-                responseChatId,
+            messageId: result.message_id,
+            chatId: responseChatId,
             otpSent: true,
-            purpose:
-                normalizedPurpose,
+            purpose: normalizedPurpose,
         };
 
     } catch (error) {
+        const { telegramErrorCode, telegramDescription } = getTelegramErrorDetails(error);
 
-        const {
-            telegramErrorCode,
-            telegramDescription,
-        } =
-            getTelegramErrorDetails(error);
-
-        console.error("");
-        console.error(
-            "=============================================="
-        );
-        console.error(
-            "❌ TELEGRAM OTP SEND FAILED"
-        );
-        console.error(
-            "=============================================="
-        );
+        console.error("\n==============================================");
+        console.error("❌ TELEGRAM OTP SEND FAILED");
+        console.error("==============================================");
         console.error({
-            code:
-                telegramErrorCode ||
-                error?.code ||
-                null,
-            message:
-                telegramDescription,
-            chatId:
-                normalizedChatId,
-            purpose:
-                normalizedPurpose,
+            code: telegramErrorCode || error?.code || null,
+            message: telegramDescription,
+            chatId: normalizedChatId,
+            purpose: normalizedPurpose,
         });
-        console.error(
-            "=============================================="
-        );
+        console.error("==============================================\n");
 
-        if (
-            error?.code &&
-            String(error.code).startsWith("TELEGRAM_")
-        ) {
-
+        if (error?.code && String(error.code).startsWith("TELEGRAM_")) {
             throw error;
         }
 
-        throw createTelegramError(
-            "TELEGRAM_OTP_SEND_FAILED",
+        throw createTelegramError("TELEGRAM_OTP_SEND_FAILED", telegramDescription, {
+            statusCode: 502,
+            telegramErrorCode,
             telegramDescription,
-            {
-                statusCode: 502,
-                telegramErrorCode,
-                telegramDescription,
-                purpose:
-                    normalizedPurpose,
-                chatId:
-                    normalizedChatId,
-                originalError:
-                    error,
-            }
-        );
+            purpose: normalizedPurpose,
+            chatId: normalizedChatId,
+            originalError: error,
+        });
     }
 };
-
 
 /* =========================================================
    SELLER REGISTRATION TELEGRAM OTP
 ========================================================= */
 
-const sendSellerRegistrationTelegramOtp = async ({
-    chatId,
-    otp,
-    expiresInMinutes =
-        DEFAULT_OTP_EXPIRY_MINUTES,
-}) => {
-
-    return sendSellerTelegramOtp({
-        chatId,
-        otp,
-        expiresInMinutes,
-        purpose: "registration",
-    });
+const sendSellerRegistrationTelegramOtp = async ({ chatId, otp, expiresInMinutes = DEFAULT_OTP_EXPIRY_MINUTES }) => {
+    return sendSellerTelegramOtp({ chatId, otp, expiresInMinutes, purpose: "registration" });
 };
-
 
 /* =========================================================
    SELLER LOGIN TELEGRAM OTP
 ========================================================= */
 
-const sendSellerLoginTelegramOtp = async ({
-    chatId,
-    otp,
-    expiresInMinutes =
-        DEFAULT_OTP_EXPIRY_MINUTES,
-}) => {
-
-    return sendSellerTelegramOtp({
-        chatId,
-        otp,
-        expiresInMinutes,
-        purpose: "login",
-    });
+const sendSellerLoginTelegramOtp = async ({ chatId, otp, expiresInMinutes = DEFAULT_OTP_EXPIRY_MINUTES }) => {
+    return sendSellerTelegramOtp({ chatId, otp, expiresInMinutes, purpose: "login" });
 };
-
 
 /* =========================================================
    EXPORT
 ========================================================= */
 
 module.exports = {
-
     sendSellerTelegramOtp,
-
     sendSellerRegistrationTelegramOtp,
-
     sendSellerLoginTelegramOtp,
-
     verifySellerTelegramBot,
-
     getTelegramBotInfo,
-
     createSellerTelegramLink,
-
     buildTelegramLink,
-
     buildTelegramLinkMessage,
-
     sendTelegramLinkMessage,
-
 };

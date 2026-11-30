@@ -2,297 +2,139 @@
 
 /* =========================================================
    SJR CROWNIA
-   SELLER CATEGORY API
+   SELLER CATEGORY API (AXIOS)
    =========================================================
 
-   BASE:
-   /api/seller/categories
+   Install:  npm i axios
 
-   ENDPOINTS:
+   BASE:  /api/seller/categories
 
-   POST   /api/seller/categories
-   GET    /api/seller/categories
-   GET    /api/seller/categories/root
-   GET    /api/seller/categories/:id
-   GET    /api/seller/categories/:id/children
-   GET    /api/seller/categories/:id/hierarchy
-   GET    /api/seller/categories/:id/path
-   PUT    /api/seller/categories/:id
-   DELETE /api/seller/categories/:id
+   ENDPOINTS
+   ---------------------------------------------------------
+   createCategory            POST    /
+   getCategories             GET     /
+   getAllCategories          GET     /  (auto-paginates)
+   getRootCategories         GET     /root
+   getDeletedCategories      GET     /deleted        (admin)
+   getCategory / ById        GET     /:id
+   getCategoryChildren       GET     /:id/children
+   getCategoryHierarchy      GET     /:id/hierarchy
+   getCategoryPath           GET     /:id/path
+   getAncestors              GET     /:id/ancestors
+   getCategoryWithPath       GET     /:id/with-path  (+ fallback)
+   updateCategory            PUT     /:id
+   patchCategory             PATCH   /:id
+   deleteCategory            DELETE  /:id
+   restoreCategory           POST    /:id/restore    (admin)
+   unlockCategory            POST    /:id/unlock     (admin)
+   activateCategory          POST    /:id/activate   (admin)
+   deactivateCategory        POST    /:id/deactivate (admin)
 
-   REALTIME:
+   ABORT / TIMEOUT
+   ---------------------------------------------------------
+   Every function accepts `{ signal }` (AbortSignal).
+   Aborted calls throw an error with name "AbortError"
+   (use `isAbortError(err)`). A 30 s axios timeout throws
+   code "REQUEST_TIMEOUT".
 
-   HTTP API
-      ↓
-   Backend Socket.IO
-      ↓
-   SocketProvider
-      ↓
-   Redux categorySlice
-      ↓
-   Seller UI
+   UPLOAD PROGRESS
+   ---------------------------------------------------------
+   createCategory / updateCategory / patchCategory accept
+   `onUploadProgress` (axios progress event handler).
 
-   IMPORTANT:
-
-   Category data is NOT stored in localStorage.
-
-   Seller A creates category
-      ↓
-   Backend saves category
-      ↓
-   Backend emits category:created
-      ↓
-   All connected sellers receive event
-      ↓
-   Redux updates immediately
-
+   NOTES
+   ---------------------------------------------------------
+   • No custom Cache-Control request header is sent: the
+     backend CORS preflight only allows Content-Type,
+     Authorization and X-Request-Id, so extra headers
+     would break preflight. The backend already replies
+     with no-store.
+   • Clearing description / image is not supported (the
+     backend treats empty multipart text fields as
+     "keep existing").
+   • Category data is NOT stored in localStorage; only the
+     auth token is read from storage.
    ========================================================= */
 
+import axios from "axios";
 
 /* =========================================================
-   API BASE URL
+   CONFIG
 ========================================================= */
 
 const API_BASE_URL = String(
-  import.meta.env.VITE_API_BASE_URL ||
-    "http://localhost:5000"
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:5000"
 )
   .trim()
   .replace(/\/+$/, "");
 
-
-/* =========================================================
-   CATEGORY URL
-========================================================= */
-
-const CATEGORY_URL =
-  `${API_BASE_URL}/api/seller/categories`;
-
-
-/* =========================================================
-   TOKEN KEYS
-========================================================= */
+const CATEGORY_URL = `${API_BASE_URL}/api/seller/categories`;
 
 const TOKEN_KEYS = [
   "sjr_crownia_seller_token",
   "sellerToken",
   "seller_token",
+  "authToken",
+  "auth_token",
   "token",
 ];
 
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 
-/* =========================================================
-   IMAGE CONFIG
-========================================================= */
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+]);
 
-const MAX_IMAGE_SIZE =
-  5 * 1024 * 1024;
-
-const ALLOWED_IMAGE_TYPES =
-  new Set([
-    "image/jpeg",
-    "image/jpg",
-    "image/png",
-    "image/webp",
-    "image/gif",
-  ]);
-
-
-/* =========================================================
-   CONSTANTS
-========================================================= */
-
-const JSON_ACCEPT =
-  "application/json";
-
-const DEFAULT_SUCCESS_MESSAGE =
-  "Request completed successfully.";
-
+const JSON_ACCEPT = "application/json";
+const DEFAULT_SUCCESS_MESSAGE = "Request completed successfully.";
 const NETWORK_ERROR_MESSAGE =
   "Unable to connect to the server. Please check whether the SJR CROWNIA backend is running.";
-
+const REQUEST_TIMEOUT_MS = 30_000;
 
 /* =========================================================
-   STORAGE HELPER
+   TOKEN HELPERS
 ========================================================= */
 
-function getStorageValue(
-  storage,
-  key
-) {
+function getStorageValue(storage, key) {
   try {
-    if (!storage) {
-      return null;
-    }
-
-    const value =
-      storage.getItem(key);
-
-    if (
-      typeof value !== "string"
-    ) {
-      return null;
-    }
-
-    const trimmed =
-      value.trim();
-
+    if (!storage) return null;
+    const value = storage.getItem(key);
+    if (typeof value !== "string") return null;
+    const trimmed = value.trim();
     return trimmed || null;
   } catch {
     return null;
   }
 }
 
-
-/* =========================================================
-   GET TOKEN
-=========================================================
-
-   Priority:
-
-   1. localStorage
-   2. sessionStorage
-
-   Primary:
-
-   sjr_crownia_seller_token
-
-   Legacy:
-
-   sellerToken
-   seller_token
-   token
-
-========================================================= */
-
 function getToken() {
-  /* -------------------------------------------------------
-     LOCAL STORAGE
-  ------------------------------------------------------- */
-
-  if (
-    typeof localStorage !==
-    "undefined"
-  ) {
-    for (
-      let i = 0;
-      i < TOKEN_KEYS.length;
-      i += 1
-    ) {
-      const token =
-        getStorageValue(
-          localStorage,
-          TOKEN_KEYS[i]
-        );
-
-      if (token) {
-        return token;
-      }
+  const stores = [
+    typeof localStorage !== "undefined" ? localStorage : null,
+    typeof sessionStorage !== "undefined" ? sessionStorage : null,
+  ];
+  for (const store of stores) {
+    if (!store) continue;
+    for (const key of TOKEN_KEYS) {
+      const token = getStorageValue(store, key);
+      if (token) return token;
     }
   }
-
-
-  /* -------------------------------------------------------
-     SESSION STORAGE
-  ------------------------------------------------------- */
-
-  if (
-    typeof sessionStorage !==
-    "undefined"
-  ) {
-    for (
-      let i = 0;
-      i < TOKEN_KEYS.length;
-      i += 1
-    ) {
-      const token =
-        getStorageValue(
-          sessionStorage,
-          TOKEN_KEYS[i]
-        );
-
-      if (token) {
-        return token;
-      }
-    }
-  }
-
-
   return null;
 }
 
-
-/* =========================================================
-   AUTH HEADERS
-========================================================= */
-
 function getAuthHeaders() {
-  const headers = {
-    Accept: JSON_ACCEPT,
-  };
-
-  const token =
-    getToken();
-
-  if (token) {
-    headers.Authorization =
-      `Bearer ${token}`;
-  }
-
-  /*
-   * IMPORTANT:
-   *
-   * Do NOT set:
-   *
-   * Content-Type: multipart/form-data
-   *
-   * when using FormData.
-   *
-   * Browser automatically adds the correct boundary.
-   */
-
+  const headers = { Accept: JSON_ACCEPT };
+  const token = getToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
   return headers;
 }
 
-
 /* =========================================================
-   REQUEST OPTIONS
-========================================================= */
-
-function getRequestOptions({
-  method = "GET",
-  body,
-  signal,
-  cache = "default",
-} = {}) {
-  const options = {
-    method,
-    headers:
-      getAuthHeaders(),
-
-    credentials:
-      "include",
-
-    cache,
-  };
-
-  if (
-    body !== undefined
-  ) {
-    options.body = body;
-  }
-
-  if (signal) {
-    options.signal =
-      signal;
-  }
-
-  return options;
-}
-
-
-/* =========================================================
-   CREATE API ERROR
+   ERRORS
 ========================================================= */
 
 function createApiError({
@@ -302,505 +144,242 @@ function createApiError({
   errors = [],
   data = null,
 } = {}) {
-  const error =
-    new Error(
-      message ||
-        "Something went wrong."
-    );
-
-  error.name =
-    "CategoryApiError";
-
-  error.status =
-    status;
-
-  error.code =
-    code;
-
-  error.errors =
-    Array.isArray(errors)
-      ? errors
-      : [];
-
-  error.data =
-    data;
-
+  const error = new Error(message || "Something went wrong.");
+  error.name = "CategoryApiError";
+  error.status = status;
+  error.code = code;
+  error.errors = Array.isArray(errors) ? errors : [];
+  error.data = data;
   return error;
 }
 
-
-/* =========================================================
-   PARSE RESPONSE BODY
-========================================================= */
-
-async function parseResponseBody(
-  response
-) {
-  if (
-    response.status === 204
-  ) {
-    return null;
-  }
-
-  const contentType =
-    response.headers.get(
-      "content-type"
-    ) || "";
-
-  /*
-   * JSON
-   */
-
-  if (
-    contentType
-      .toLowerCase()
-      .includes(
-        "application/json"
-      )
-  ) {
-    try {
-      return await response.json();
-    } catch {
-      return null;
-    }
-  }
-
-
-  /*
-   * Non JSON
-   */
-
-  try {
-    const text =
-      await response.text();
-
-    if (!text) {
-      return null;
-    }
-
-    try {
-      return JSON.parse(text);
-    } catch {
-      return {
-        message: text,
-      };
-    }
-  } catch {
-    return null;
-  }
+function isAbortError(error) {
+  return error?.name === "AbortError";
 }
 
+function extractErrorMessage(result, status) {
+  const errors = Array.isArray(result?.errors) ? result.errors : [];
+  const first = errors[0];
 
-/* =========================================================
-   EXTRACT ERROR MESSAGE
-========================================================= */
-
-function extractErrorMessage(
-  result,
-  status
-) {
-  const errors =
-    Array.isArray(
-      result?.errors
-    )
-      ? result.errors
-      : [];
-
-  const firstError =
-    errors[0];
-
-  let firstErrorMessage =
-    null;
-
-  if (
-    typeof firstError ===
-    "string"
-  ) {
-    firstErrorMessage =
-      firstError;
-  } else if (
-    firstError &&
-    typeof firstError ===
-      "object"
-  ) {
-    firstErrorMessage =
-      firstError.message ||
-      null;
+  let firstMessage = null;
+  if (typeof first === "string") firstMessage = first;
+  else if (first && typeof first === "object") {
+    firstMessage = first.message || null;
   }
 
   return (
     result?.message ||
     result?.error ||
-    firstErrorMessage ||
+    firstMessage ||
     `Request failed with status ${status}.`
   );
 }
 
+function normalizeAxiosError(error) {
+  if (error?.name === "CategoryApiError") return error;
 
-/* =========================================================
-   HANDLE RESPONSE
-========================================================= */
-
-async function handleResponse(
-  response
-) {
-  /*
-   * NO CONTENT
-   */
-
-  if (
-    response.status === 204
-  ) {
-    return {
-      success: true,
-      message:
-        DEFAULT_SUCCESS_MESSAGE,
-    };
+  /* Cancelled by caller's AbortSignal */
+  if (axios.isCancel(error) || error?.code === "ERR_CANCELED") {
+    const abort = new Error("Request aborted.");
+    abort.name = "AbortError";
+    abort.code = "ERR_CANCELED";
+    return abort;
   }
 
-
-  /*
-   * BODY
-   */
-
-  const result =
-    await parseResponseBody(
-      response
-    );
-
-
-  /*
-   * ERROR RESPONSE
-   */
-
-  if (!response.ok) {
-    const errors =
-      Array.isArray(
-        result?.errors
-      )
-        ? result.errors
-        : [];
-
-    throw createApiError({
-      message:
-        extractErrorMessage(
-          result,
-          response.status
-        ),
-
-      status:
-        response.status,
-
-      code:
-        result?.code ||
-        null,
-
-      errors,
-
-      data:
-        result,
+  /* Server responded with non-2xx */
+  if (error?.response) {
+    let result = error.response.data;
+    if (typeof result === "string") {
+      result = result ? { message: result.slice(0, 300) } : null;
+    }
+    return createApiError({
+      message: extractErrorMessage(result, error.response.status),
+      status: error.response.status,
+      code: result?.code || null,
+      errors: result?.errors,
+      data: result,
     });
   }
 
+  /* Timeout */
+  if (
+    error?.code === "ECONNABORTED" ||
+    error?.code === "ETIMEDOUT"
+  ) {
+    return createApiError({
+      message: "The request took too long. Please try again.",
+      code: "REQUEST_TIMEOUT",
+      data: error,
+    });
+  }
 
-  /*
-   * SUCCESS
-   */
-
-  return (
-    result || {
-      success: true,
-      message:
-        DEFAULT_SUCCESS_MESSAGE,
-    }
-  );
+  /* No response (network down, CORS, DNS ...) */
+  return createApiError({
+    message: NETWORK_ERROR_MESSAGE,
+    code: "NETWORK_ERROR",
+    data: error,
+  });
 }
 
+/* =========================================================
+   AXIOS INSTANCE
+========================================================= */
+
+const http = axios.create({
+  baseURL: CATEGORY_URL,
+  timeout: REQUEST_TIMEOUT_MS,
+  withCredentials: true,
+  headers: { Accept: JSON_ACCEPT },
+});
+
+http.interceptors.request.use((config) => {
+  /* Fresh token on every request */
+  const auth = getAuthHeaders();
+  if (auth.Authorization) {
+    config.headers.set("Authorization", auth.Authorization);
+  }
+
+  /* Let the browser set multipart boundary for FormData */
+  if (
+    typeof FormData !== "undefined" &&
+    config.data instanceof FormData
+  ) {
+    config.headers.delete("Content-Type");
+  }
+
+  return config;
+});
 
 /* =========================================================
    CENTRAL REQUEST
 ========================================================= */
 
-async function request(
-  url,
-  options = {}
-) {
+async function request({
+  method = "GET",
+  url = "",
+  params,
+  data,
+  signal,
+  onUploadProgress,
+} = {}) {
   try {
-    const response =
-      await fetch(
-        url,
-        options
-      );
+    const response = await http.request({
+      method,
+      url,
+      params,
+      data,
+      signal,
+      onUploadProgress,
+    });
 
-    return await handleResponse(
-      response
-    );
+    if (
+      response.status === 204 ||
+      response.data === "" ||
+      response.data === null ||
+      response.data === undefined
+    ) {
+      return { success: true, message: DEFAULT_SUCCESS_MESSAGE };
+    }
+
+    return response.data;
   } catch (error) {
-
-    /* -----------------------------------------------------
-       ABORT ERROR
-    ----------------------------------------------------- */
-
-    if (
-      error?.name ===
-      "AbortError"
-    ) {
-      throw error;
-    }
-
-
-    /* -----------------------------------------------------
-       ALREADY NORMALIZED API ERROR
-    ----------------------------------------------------- */
-
-    if (
-      error?.name ===
-      "CategoryApiError"
-    ) {
-      throw error;
-    }
-
-
-    /* -----------------------------------------------------
-       NETWORK ERROR
-    ----------------------------------------------------- */
-
-    throw createApiError({
-      message:
-        NETWORK_ERROR_MESSAGE,
-
-      code:
-        "NETWORK_ERROR",
-
-      data:
-        error,
-    });
+    throw normalizeAxiosError(error);
   }
 }
 
-
 /* =========================================================
-   CATEGORY ID VALIDATION
+   VALIDATORS / NORMALIZERS
 ========================================================= */
 
-function requireCategoryId(
-  categoryId
-) {
+function requireCategoryId(categoryId) {
   if (
-    categoryId ===
-      undefined ||
+    categoryId === undefined ||
     categoryId === null ||
-    String(categoryId)
-      .trim() === ""
+    String(categoryId).trim() === ""
   ) {
     throw createApiError({
-      message:
-        "Category ID is required.",
-
-      code:
-        "CATEGORY_ID_REQUIRED",
+      message: "Category ID is required.",
+      code: "CATEGORY_ID_REQUIRED",
     });
   }
-
-  return String(
-    categoryId
-  ).trim();
+  return String(categoryId).trim();
 }
 
-
-/* =========================================================
-   CATEGORY NAME VALIDATION
-========================================================= */
-
-function requireCategoryName(
-  name
-) {
-  if (
-    typeof name !==
-      "string" ||
-    name.trim() === ""
-  ) {
+function requireCategoryName(name) {
+  if (typeof name !== "string" || name.trim() === "") {
     throw createApiError({
-      message:
-        "Category name is required.",
-
-      code:
-        "CATEGORY_NAME_REQUIRED",
+      message: "Category name is required.",
+      code: "CATEGORY_NAME_REQUIRED",
     });
   }
-
   return name.trim();
 }
 
-
-/* =========================================================
-   OPTIONAL STRING
-========================================================= */
-
-function normalizeOptionalString(
-  value
-) {
-  if (
-    value === undefined ||
-    value === null
-  ) {
-    return "";
-  }
-
-  return String(
-    value
-  ).trim();
+function normalizeOptionalString(value) {
+  if (value === undefined || value === null) return "";
+  return String(value).trim();
 }
 
-
-/* =========================================================
-   PARENT ID
-========================================================= */
-
-function normalizeParentId(
-  parentId
-) {
-  if (
-    parentId === undefined ||
-    parentId === null
-  ) {
-    return null;
-  }
-
-  const value =
-    String(parentId)
-      .trim();
-
+function normalizeParentId(parentId) {
+  if (parentId === undefined || parentId === null) return null;
+  const value = String(parentId).trim();
   return value || null;
 }
 
-
-/* =========================================================
-   BOOLEAN FILTER
-========================================================= */
-
-function normalizeBooleanFilter(
-  value
-) {
-  if (
-    value === undefined ||
-    value === null ||
-    value === ""
-  ) {
-    return null;
+function normalizeBooleanFilter(value, { allowAll = false } = {}) {
+  if (value === undefined || value === null || value === "") {
+    return undefined;
   }
-
-  if (
-    value === true ||
-    value === "true" ||
-    value === 1 ||
-    value === "1"
-  ) {
+  if (value === true || value === "true" || value === 1 || value === "1") {
     return true;
   }
-
-  if (
-    value === false ||
-    value === "false" ||
-    value === 0 ||
-    value === "0"
-  ) {
+  if (value === false || value === "false" || value === 0 || value === "0") {
     return false;
   }
-
-  return null;
+  if (
+    allowAll &&
+    typeof value === "string" &&
+    value.trim().toLowerCase() === "all"
+  ) {
+    return "all";
+  }
+  return undefined;
 }
 
+function validateImageFile(imageFile) {
+  if (!imageFile) return null;
 
-/* =========================================================
-   IMAGE VALIDATION
-========================================================= */
-
-function validateImageFile(
-  imageFile
-) {
-  /*
-   * No image
-   */
-
-  if (!imageFile) {
-    return null;
-  }
-
-
-  /*
-   * Browser File validation
-   */
-
-  if (
-    typeof File !==
-      "undefined" &&
-    !(imageFile instanceof File)
-  ) {
+  if (typeof File !== "undefined" && !(imageFile instanceof File)) {
     throw createApiError({
-      message:
-        "Invalid image file.",
-
-      code:
-        "INVALID_IMAGE_FILE",
+      message: "Invalid image file.",
+      code: "INVALID_IMAGE_FILE",
     });
   }
-
-
-  /*
-   * MIME TYPE
-   */
 
   const fileType =
-    typeof imageFile.type ===
-      "string"
-      ? imageFile.type
-          .toLowerCase()
-          .trim()
+    typeof imageFile.type === "string"
+      ? imageFile.type.toLowerCase().trim()
       : "";
 
-  if (
-    fileType &&
-    !ALLOWED_IMAGE_TYPES.has(
-      fileType
-    )
-  ) {
+  if (fileType && !ALLOWED_IMAGE_TYPES.has(fileType)) {
     throw createApiError({
-      message:
-        "Only JPG, JPEG, PNG, WEBP and GIF images are allowed.",
-
-      code:
-        "INVALID_IMAGE_TYPE",
+      message: "Only JPG, JPEG, PNG, WEBP and GIF images are allowed.",
+      code: "INVALID_IMAGE_TYPE",
     });
   }
 
-
-  /*
-   * FILE SIZE
-   */
-
-  if (
-    typeof imageFile.size ===
-      "number" &&
-    imageFile.size >
-      MAX_IMAGE_SIZE
-  ) {
+  if (typeof imageFile.size === "number" && imageFile.size > MAX_IMAGE_SIZE) {
     throw createApiError({
-      message:
-        "Image size must be less than or equal to 5 MB.",
-
-      code:
-        "IMAGE_TOO_LARGE",
+      message: "Image size must be less than or equal to 5 MB.",
+      code: "IMAGE_TOO_LARGE",
     });
   }
-
 
   return imageFile;
 }
 
-
 /* =========================================================
-   BUILD CREATE FORM DATA
+   FORM DATA BUILDERS
 ========================================================= */
 
 function buildCreateFormData({
@@ -808,84 +387,121 @@ function buildCreateFormData({
   description = "",
   parentId = null,
   imageFile = null,
+  isActive,
 } = {}) {
-  const formData =
-    new FormData();
+  const formData = new FormData();
 
+  formData.append("name", requireCategoryName(name));
 
-  /*
-   * NAME
-   */
+  const desc = normalizeOptionalString(description);
+  if (desc) formData.append("description", desc);
 
-  formData.append(
-    "name",
-    requireCategoryName(
-      name
-    )
-  );
+  const pid = normalizeParentId(parentId);
+  if (pid) formData.append("parentId", pid);
 
+  const image = validateImageFile(imageFile);
+  if (image) formData.append("image", image);
 
-  /*
-   * DESCRIPTION
-   */
-
-  const normalizedDescription =
-    normalizeOptionalString(
-      description
-    );
-
-  if (
-    normalizedDescription
-  ) {
-    formData.append(
-      "description",
-      normalizedDescription
-    );
+  /* Admin-only; ignored by backend for non-admins */
+  if (isActive === true || isActive === false) {
+    formData.append("isActive", String(isActive));
   }
-
-
-  /*
-   * PARENT
-   */
-
-  const normalizedParentId =
-    normalizeParentId(
-      parentId
-    );
-
-  if (
-    normalizedParentId
-  ) {
-    formData.append(
-      "parentId",
-      normalizedParentId
-    );
-  }
-
-
-  /*
-   * IMAGE
-   */
-
-  const validImage =
-    validateImageFile(
-      imageFile
-    );
-
-  if (validImage) {
-    formData.append(
-      "image",
-      validImage
-    );
-  }
-
 
   return formData;
 }
 
+function buildUpdateFormData({ name, description, imageFile = null } = {}) {
+  const formData = new FormData();
+  let hasField = false;
+
+  if (name !== undefined && name !== null) {
+    formData.append("name", requireCategoryName(name));
+    hasField = true;
+  }
+
+  if (description !== undefined && description !== null) {
+    formData.append("description", normalizeOptionalString(description));
+    hasField = true;
+  }
+
+  const image = validateImageFile(imageFile);
+  if (image) {
+    formData.append("image", image);
+    hasField = true;
+  }
+
+  if (!hasField) {
+    throw createApiError({
+      message: "At least one category field is required for update.",
+      code: "NO_UPDATE_FIELDS",
+    });
+  }
+
+  return formData;
+}
 
 /* =========================================================
-   CREATE CATEGORY
+   QUERY BUILDERS
+========================================================= */
+
+function buildCategoryParams({
+  parentId,
+  level,
+  search,
+  isActive,
+  isLocked,
+  includeDeleted,
+  page,
+  limit,
+} = {}) {
+  const params = {};
+
+  const pid = normalizeParentId(parentId);
+  if (pid) params.parentId = pid;
+
+  if (level !== undefined && level !== null && String(level).trim() !== "") {
+    params.level = String(level).trim();
+  }
+
+  if (typeof search === "string" && search.trim()) {
+    params.search = search.trim();
+  }
+
+  const active = normalizeBooleanFilter(isActive, { allowAll: true });
+  if (active !== undefined) params.isActive = String(active);
+
+  const locked = normalizeBooleanFilter(isLocked);
+  if (locked !== undefined) params.isLocked = String(locked);
+
+  if (normalizeBooleanFilter(includeDeleted) === true) {
+    params.includeDeleted = "true";
+  }
+
+  if (page !== undefined && page !== null && String(page).trim() !== "") {
+    const n = Number(page);
+    if (Number.isInteger(n) && n >= 1) params.page = String(n);
+  }
+
+  if (limit !== undefined && limit !== null && String(limit).trim() !== "") {
+    const n = Number(limit);
+    if (Number.isInteger(n) && n >= 1 && n <= 100) {
+      params.limit = String(n);
+    }
+  }
+
+  return params;
+}
+
+/* String form, kept for backwards compatibility */
+function buildCategoryQuery(options = {}) {
+  return new URLSearchParams(buildCategoryParams(options)).toString();
+}
+
+const idPath = (categoryId, suffix = "") =>
+  `/${encodeURIComponent(requireCategoryId(categoryId))}${suffix}`;
+
+/* =========================================================
+   PUBLIC: CREATE
 ========================================================= */
 
 export async function createCategory({
@@ -893,147 +509,23 @@ export async function createCategory({
   description = "",
   parentId = null,
   imageFile = null,
-  signal,
-} = {}) {
-  const formData =
-    buildCreateFormData({
-      name,
-      description,
-      parentId,
-      imageFile,
-    });
-
-  return request(
-    CATEGORY_URL,
-
-    getRequestOptions({
-      method: "POST",
-
-      body: formData,
-
-      signal,
-
-      cache:
-        "no-store",
-    })
-  );
-}
-
-
-/* =========================================================
-   BUILD CATEGORY QUERY
-========================================================= */
-
-function buildCategoryQuery({
-  parentId,
-  level,
-  search,
   isActive,
+  signal,
+  onUploadProgress,
 } = {}) {
-  const params =
-    new URLSearchParams();
+  const data = buildCreateFormData({
+    name,
+    description,
+    parentId,
+    imageFile,
+    isActive,
+  });
 
-
-  /*
-   * PARENT ID
-   *
-   * IMPORTANT:
-   *
-   * undefined/null
-   * = do not send parentId
-   *
-   * This allows:
-   *
-   * GET /categories
-   * = all categories
-   *
-   * while:
-   *
-   * GET /categories?parentId=xxx
-   * = children of xxx
-   */
-
-  const normalizedParentId =
-    normalizeParentId(
-      parentId
-    );
-
-  if (
-    normalizedParentId
-  ) {
-    params.set(
-      "parentId",
-      normalizedParentId
-    );
-  }
-
-
-  /*
-   * LEVEL
-   */
-
-  if (
-    level !== undefined &&
-    level !== null &&
-    String(level).trim() !== ""
-  ) {
-    params.set(
-      "level",
-      String(level).trim()
-    );
-  }
-
-
-  /*
-   * SEARCH
-   */
-
-  if (
-    typeof search ===
-      "string"
-  ) {
-    const normalizedSearch =
-      search.trim();
-
-    if (
-      normalizedSearch
-    ) {
-      params.set(
-        "search",
-        normalizedSearch
-      );
-    }
-  }
-
-
-  /*
-   * ACTIVE
-   */
-
-  const normalizedIsActive =
-    normalizeBooleanFilter(
-      isActive
-    );
-
-  if (
-    normalizedIsActive !==
-    null
-  ) {
-    params.set(
-      "isActive",
-      String(
-        normalizedIsActive
-      )
-    );
-  }
-
-
-  return params.toString();
+  return request({ method: "POST", url: "", data, signal, onUploadProgress });
 }
 
-
 /* =========================================================
-   GET ALL CATEGORIES
+   PUBLIC: READ
 ========================================================= */
 
 export async function getCategories({
@@ -1041,441 +533,374 @@ export async function getCategories({
   level,
   search,
   isActive,
+  isLocked,
+  includeDeleted,
+  page,
+  limit,
   signal,
 } = {}) {
-  const query =
-    buildCategoryQuery({
-      parentId,
-      level,
-      search,
-      isActive,
+  const params = buildCategoryParams({
+    parentId,
+    level,
+    search,
+    isActive,
+    isLocked,
+    includeDeleted,
+    page,
+    limit,
+  });
+
+  return request({ method: "GET", url: "", params, signal });
+}
+
+/* Fetches every page (limit 100) and merges the arrays.
+   Response shape is read defensively: data.categories,
+   data.items, or data itself when it is an array. */
+export async function getAllCategories({
+  signal,
+  maxPages = 50,
+  ...filters
+} = {}) {
+  const limit = 100;
+  const all = [];
+  let lastResponse = null;
+
+  for (let page = 1; page <= maxPages; page += 1) {
+    const response = await getCategories({ ...filters, page, limit, signal });
+    lastResponse = response;
+
+    const payload = response?.data;
+    const items = Array.isArray(payload?.categories)
+      ? payload.categories
+      : Array.isArray(payload?.items)
+      ? payload.items
+      : Array.isArray(payload)
+      ? payload
+      : [];
+
+    all.push(...items);
+    if (items.length < limit) break;
+  }
+
+  return {
+    success: true,
+    message: lastResponse?.message || DEFAULT_SUCCESS_MESSAGE,
+    data: { categories: all, total: all.length },
+  };
+}
+
+export async function getDeletedCategories({
+  parentId,
+  level,
+  search,
+  signal,
+} = {}) {
+  const params = buildCategoryParams({ parentId, level, search });
+  return request({ method: "GET", url: "/deleted", params, signal });
+}
+
+export async function getCategory(categoryId, { signal } = {}) {
+  return request({ method: "GET", url: idPath(categoryId), signal });
+}
+
+export async function getCategoryById(categoryId, { signal } = {}) {
+  return getCategory(categoryId, { signal });
+}
+
+export async function getRootCategories({ signal } = {}) {
+  return request({ method: "GET", url: "/root", signal });
+}
+
+export async function getCategoryChildren(categoryId, { signal } = {}) {
+  return request({
+    method: "GET",
+    url: idPath(categoryId, "/children"),
+    signal,
+  });
+}
+
+export async function getCategoryHierarchy(categoryId, { signal } = {}) {
+  return request({
+    method: "GET",
+    url: idPath(categoryId, "/hierarchy"),
+    signal,
+  });
+}
+
+export async function getCategoryPath(categoryId, { signal } = {}) {
+  return request({
+    method: "GET",
+    url: idPath(categoryId, "/path"),
+    signal,
+  });
+}
+
+export async function getAncestors(categoryId, { signal } = {}) {
+  return request({
+    method: "GET",
+    url: idPath(categoryId, "/ancestors"),
+    signal,
+  });
+}
+
+/* Seller backend has no /with-path route; falls back to
+   getCategory + getCategoryPath when it returns
+   ROUTE_NOT_FOUND. */
+export async function getCategoryWithPath(categoryId, { signal } = {}) {
+  const id = requireCategoryId(categoryId);
+
+  try {
+    return await request({
+      method: "GET",
+      url: idPath(id, "/with-path"),
+      signal,
     });
+  } catch (error) {
+    const isMissingRoute =
+      error?.code === "ROUTE_NOT_FOUND" ||
+      (error?.status === 404 &&
+        typeof error?.message === "string" &&
+        /route not found/i.test(error.message));
 
-  const url =
-    query
-      ? `${CATEGORY_URL}?${query}`
-      : CATEGORY_URL;
+    if (!isMissingRoute) throw error;
 
-  return request(
-    url,
+    const [categoryResponse, pathResponse] = await Promise.all([
+      getCategory(id, { signal }),
+      getCategoryPath(id, { signal }),
+    ]);
 
-    getRequestOptions({
-      method: "GET",
-
-      signal,
-
-      cache:
-        "no-store",
-    })
-  );
+    return {
+      success: true,
+      message: "Category with path fetched successfully.",
+      data: {
+        category: categoryResponse?.data?.category ?? null,
+        path: pathResponse?.data?.path ?? [],
+      },
+    };
+  }
 }
 
-
 /* =========================================================
-   GET SINGLE CATEGORY
+   PUBLIC: UPDATE
 ========================================================= */
 
-export async function getCategory(
+async function sendUpdate(
+  method,
   categoryId,
-  {
-    signal,
-  } = {}
+  { name, description, imageFile = null, signal, onUploadProgress } = {}
 ) {
-  const id =
-    requireCategoryId(
-      categoryId
-    );
-
-  const url =
-    `${CATEGORY_URL}/${encodeURIComponent(id)}`;
-
-  return request(
-    url,
-
-    getRequestOptions({
-      method: "GET",
-
-      signal,
-
-      cache:
-        "default",
-    })
-  );
+  const url = idPath(categoryId);
+  const data = buildUpdateFormData({ name, description, imageFile });
+  return request({ method, url, data, signal, onUploadProgress });
 }
 
+export async function updateCategory(categoryId, options = {}) {
+  return sendUpdate("PUT", categoryId, options);
+}
+
+export async function patchCategory(categoryId, options = {}) {
+  return sendUpdate("PATCH", categoryId, options);
+}
 
 /* =========================================================
-   GET CATEGORY BY ID
+   PUBLIC: DELETE
 ========================================================= */
 
-export async function getCategoryById(
-  categoryId,
-  {
+export async function deleteCategory(categoryId, { signal } = {}) {
+  return request({ method: "DELETE", url: idPath(categoryId), signal });
+}
+
+/* =========================================================
+   PUBLIC: ADMIN ACTIONS
+========================================================= */
+
+export async function restoreCategory(categoryId, { signal } = {}) {
+  return request({
+    method: "POST",
+    url: idPath(categoryId, "/restore"),
     signal,
-  } = {}
+  });
+}
+
+export async function unlockCategory(categoryId, { signal } = {}) {
+  return request({
+    method: "POST",
+    url: idPath(categoryId, "/unlock"),
+    signal,
+  });
+}
+
+export async function activateCategory(categoryId, { signal } = {}) {
+  return request({
+    method: "POST",
+    url: idPath(categoryId, "/activate"),
+    signal,
+  });
+}
+
+export async function deactivateCategory(
+  categoryId,
+  { cascade = false, signal } = {}
 ) {
-  return getCategory(
-    categoryId,
-    {
-      signal,
+  return request({
+    method: "POST",
+    url: idPath(categoryId, "/deactivate"),
+    params: cascade === true ? { cascade: "true" } : undefined,
+    signal,
+  });
+}
+
+/* =========================================================
+   TREE HELPERS
+========================================================= */
+
+export function buildCategoryTree(
+  categories = [],
+  { sortByOrder = true } = {}
+) {
+  if (!Array.isArray(categories)) return [];
+
+  const map = new Map();
+  const roots = [];
+
+  categories.forEach((category) => {
+    if (!category || category.id == null) return;
+    map.set(String(category.id), { ...category, children: [] });
+  });
+
+  categories.forEach((category) => {
+    if (!category || category.id == null) return;
+
+    const node = map.get(String(category.id));
+    const parentId =
+      category.parentId != null ? String(category.parentId) : null;
+
+    if (parentId && map.has(parentId)) {
+      map.get(parentId).children.push(node);
+    } else {
+      roots.push(node);
     }
-  );
-}
+  });
 
-
-/* =========================================================
-   GET ROOT CATEGORIES
-========================================================= */
-
-export async function getRootCategories({
-  signal,
-} = {}) {
-  return request(
-    `${CATEGORY_URL}/root`,
-
-    getRequestOptions({
-      method: "GET",
-
-      signal,
-
-      cache:
-        "no-store",
-    })
-  );
-}
-
-
-/* =========================================================
-   GET CATEGORY CHILDREN
-========================================================= */
-
-export async function getCategoryChildren(
-  categoryId,
-  {
-    signal,
-  } = {}
-) {
-  const id =
-    requireCategoryId(
-      categoryId
-    );
-
-  return request(
-    `${CATEGORY_URL}/${encodeURIComponent(id)}/children`,
-
-    getRequestOptions({
-      method: "GET",
-
-      signal,
-
-      cache:
-        "no-store",
-    })
-  );
-}
-
-
-/* =========================================================
-   GET CATEGORY HIERARCHY
-========================================================= */
-
-export async function getCategoryHierarchy(
-  categoryId,
-  {
-    signal,
-  } = {}
-) {
-  const id =
-    requireCategoryId(
-      categoryId
-    );
-
-  return request(
-    `${CATEGORY_URL}/${encodeURIComponent(id)}/hierarchy`,
-
-    getRequestOptions({
-      method: "GET",
-
-      signal,
-
-      cache:
-        "no-store",
-    })
-  );
-}
-
-
-/* =========================================================
-   GET CATEGORY PATH
-========================================================= */
-
-export async function getCategoryPath(
-  categoryId,
-  {
-    signal,
-  } = {}
-) {
-  const id =
-    requireCategoryId(
-      categoryId
-    );
-
-  return request(
-    `${CATEGORY_URL}/${encodeURIComponent(id)}/path`,
-
-    getRequestOptions({
-      method: "GET",
-
-      signal,
-
-      cache:
-        "no-store",
-    })
-  );
-}
-
-
-/* =========================================================
-   BUILD UPDATE FORM DATA
-=========================================================
-
-   Editable:
-
-   name
-   description
-   image
-
-   Protected:
-
-   id
-   parentId
-   level
-   createdBy
-   creatorId
-   sellerId
-   isLocked
-   isActive
-   role
-   isAdmin
-
-========================================================= */
-
-function buildUpdateFormData({
-  name,
-  description,
-  imageFile = null,
-} = {}) {
-  const formData =
-    new FormData();
-
-  let hasField =
-    false;
-
-
-  /*
-   * NAME
-   */
-
-  if (
-    name !== undefined &&
-    name !== null
-  ) {
-    formData.append(
-      "name",
-      requireCategoryName(
-        name
-      )
-    );
-
-    hasField = true;
+  if (sortByOrder) {
+    const compare = (a, b) => {
+      const oa = typeof a.order === "number" ? a.order : 0;
+      const ob = typeof b.order === "number" ? b.order : 0;
+      if (oa !== ob) return oa - ob;
+      const na = String(a.name || "");
+      const nb = String(b.name || "");
+      if (na !== nb) return na.localeCompare(nb);
+      return String(a.id).localeCompare(String(b.id));
+    };
+    const sortRecursive = (nodes) => {
+      nodes.sort(compare);
+      nodes.forEach((n) => {
+        if (n.children.length > 0) sortRecursive(n.children);
+      });
+    };
+    sortRecursive(roots);
   }
 
+  return roots;
+}
 
-  /*
-   * DESCRIPTION
-   */
-
-  if (
-    description !==
-      undefined &&
-    description !== null
-  ) {
-    formData.append(
-      "description",
-      normalizeOptionalString(
-        description
-      )
-    );
-
-    hasField = true;
-  }
-
-
-  /*
-   * IMAGE
-   */
-
-  const validImage =
-    validateImageFile(
-      imageFile
-    );
-
-  if (validImage) {
-    formData.append(
-      "image",
-      validImage
-    );
-
-    hasField = true;
-  }
-
-
-  /*
-   * EMPTY UPDATE
-   */
-
-  if (!hasField) {
-    throw createApiError({
-      message:
-        "At least one category field is required for update.",
-
-      code:
-        "NO_UPDATE_FIELDS",
+export function flattenCategoryTree(tree = []) {
+  const out = [];
+  const walk = (nodes, depth) => {
+    if (!Array.isArray(nodes)) return;
+    nodes.forEach((node) => {
+      const { children, ...rest } = node;
+      out.push({ ...rest, depth });
+      walk(children, depth + 1);
     });
+  };
+  walk(tree, 0);
+  return out;
+}
+
+export function findCategoryInTree(tree = [], categoryId) {
+  const target = String(categoryId);
+  const stack = Array.isArray(tree) ? [...tree] : [];
+  while (stack.length) {
+    const node = stack.shift();
+    if (String(node.id) === target) return node;
+    if (Array.isArray(node.children)) stack.push(...node.children);
   }
-
-
-  return formData;
+  return null;
 }
 
-
-/* =========================================================
-   UPDATE CATEGORY
-========================================================= */
-
-export async function updateCategory(
-  categoryId,
-  {
-    name,
-    description,
-    imageFile = null,
-    signal,
-  } = {}
-) {
-  const id =
-    requireCategoryId(
-      categoryId
-    );
-
-  const formData =
-    buildUpdateFormData({
-      name,
-      description,
-      imageFile,
-    });
-
-  return request(
-    `${CATEGORY_URL}/${encodeURIComponent(id)}`,
-
-    getRequestOptions({
-      method: "PUT",
-
-      body: formData,
-
-      signal,
-
-      cache:
-        "no-store",
-    })
-  );
+/* Convenience: fetch everything and return a ready tree */
+export async function getCategoryTree({ signal, ...filters } = {}) {
+  const response = await getAllCategories({ ...filters, signal });
+  return {
+    ...response,
+    data: {
+      ...response.data,
+      tree: buildCategoryTree(response.data.categories),
+    },
+  };
 }
 
-
 /* =========================================================
-   DELETE CATEGORY
-========================================================= */
-
-export async function deleteCategory(
-  categoryId,
-  {
-    signal,
-  } = {}
-) {
-  const id =
-    requireCategoryId(
-      categoryId
-    );
-
-  return request(
-    `${CATEGORY_URL}/${encodeURIComponent(id)}`,
-
-    getRequestOptions({
-      method: "DELETE",
-
-      signal,
-
-      cache:
-        "no-store",
-    })
-  );
-}
-
-
-/* =========================================================
-   EXPORT HELPERS
+   NAMED EXPORTS (helpers / constants)
 ========================================================= */
 
 export {
+  http,
   getToken,
-
   getAuthHeaders,
-
-  getRequestOptions,
-
   createApiError,
-
+  isAbortError,
   normalizeOptionalString,
-
   normalizeParentId,
-
   normalizeBooleanFilter,
-
   requireCategoryId,
-
   requireCategoryName,
-
   validateImageFile,
-
   buildCreateFormData,
-
   buildUpdateFormData,
+  buildCategoryParams,
+  buildCategoryQuery,
+  CATEGORY_URL,
+  API_BASE_URL,
+  MAX_IMAGE_SIZE,
+  ALLOWED_IMAGE_TYPES,
 };
-
 
 /* =========================================================
    DEFAULT EXPORT
 ========================================================= */
 
 const categoryApi = {
+  /* CRUD */
   createCategory,
-
   getCategories,
-
+  getAllCategories,
   getCategory,
-
   getCategoryById,
-
   getRootCategories,
-
   getCategoryChildren,
-
   getCategoryHierarchy,
-
   getCategoryPath,
-
+  getAncestors,
+  getCategoryWithPath,
   updateCategory,
-
+  patchCategory,
   deleteCategory,
+
+  /* Admin */
+  getDeletedCategories,
+  restoreCategory,
+  unlockCategory,
+  activateCategory,
+  deactivateCategory,
+
+  /* Helpers */
+  buildCategoryTree,
+  flattenCategoryTree,
+  findCategoryInTree,
+  getCategoryTree,
+  isAbortError,
 };
 
 export default categoryApi;

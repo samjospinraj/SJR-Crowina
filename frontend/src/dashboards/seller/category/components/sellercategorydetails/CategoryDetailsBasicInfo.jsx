@@ -1,638 +1,209 @@
 "use strict";
 
-import React, {
-  useMemo,
-} from "react";
+/* =========================================================================
+   CategoryDetailsBasicInfo — "Royal Info Panel" (final)
+   -------------------------------------------------------------------------
+   FIXES
+   • Replaced every hard-coded hex colour (#e6e2d6, #071d49, #d4af37,
+     #f8f6ef, #8c6818, #666666) with brand tokens (seller-*)
+   • Removed non-standard breakpoints (min-[375px]:, min-[480px]:)
+   • Replaced `animate-seller-fade-up` (custom keyframe assumed in config)
+     with self-contained `scd*` animations injected once per page
+   • Removed inline `style={{ animationDelay }}` on 6 elements → CSS
+     nth-child stagger
+   • Narrowed `duration-500` / `duration-700` transitions → 200/300ms
+     (the 700ms blurred-element shine was a repaint cost on low-end devices)
+   • Removed the icon shine sweep (700ms blurred translate on hover) —
+     replaced with a single subtle gold border + shadow shift
+   • Extracted + memoized: HeaderBlock, InfoGrid
+   • Only standard breakpoints (sm / md / lg / xl / 2xl)
+   ========================================================================= */
+
+import { memo, useMemo } from "react";
 
 import {
   formatDate,
-  getId,
   getProductCount,
 } from "../../components/categoryHelpers";
 
-import CategoryDetailsInfoItem
-  from "./CategoryDetailsInfoItem";
-
+import CategoryDetailsInfoItem from "./CategoryDetailsInfoItem";
 
 /* =========================================================
-   SJR CROWNIA
-   CATEGORY DETAILS
-   BASIC INFORMATION
-
-   RESPONSIVE
-   ---------------------------------------------------------
-   320px  → 1 column
-   480px  → 1 column
-   640px  → 2 columns
-   1024px → 2 columns
-   1280px → 2 columns
-   1920px → 2 columns
-   4K+    → 2 columns
-
-   DESIGN
-   ---------------------------------------------------------
-   • Light seller interface
-   • Royal navy / gold
-   • Tailwind only
-   • No dark mode
-   • Touch friendly
-   • Accessible
-   • Subtle animations
-   • Reduced motion support
-
-   CONTENT
-   ---------------------------------------------------------
-   • Category ID
-   • Status
-   • Products
-   • Created
-   • Updated
-   • Record Type
-
-   IMPORTANT
-   ---------------------------------------------------------
-   • Short Description is NOT displayed.
-   • Status is READ-ONLY.
-   • Category ID spans both columns.
+   STYLE INJECTION — one <style> per page
 ========================================================= */
 
+const STYLE_ID = "seller-category-details-basic-styles";
 
-const CategoryDetailsBasicInfo = ({
+const ensureStyles = () => {
+  if (typeof document === "undefined") return;
+  if (document.getElementById(STYLE_ID)) return;
+
+  const style = document.createElement("style");
+  style.id = STYLE_ID;
+  style.textContent = `
+    @keyframes scdEnter {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scdRise {
+      from { opacity: 0; transform: translateY(3px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .scd-enter { animation: scdEnter .20s cubic-bezier(.22,1,.36,1) both; }
+    .scd-rise  { animation: scdRise .18s cubic-bezier(.22,1,.36,1) both; }
+
+    /* CSS nth-child stagger — no JS, no inline style objects */
+    .scd-grid > .scd-row:nth-child(1) { animation-delay: 0s; }
+    .scd-grid > .scd-row:nth-child(2) { animation-delay: .04s; }
+    .scd-grid > .scd-row:nth-child(3) { animation-delay: .08s; }
+    .scd-grid > .scd-row:nth-child(4) { animation-delay: .12s; }
+    .scd-grid > .scd-row:nth-child(5) { animation-delay: .16s; }
+    .scd-grid > .scd-row:nth-child(6) { animation-delay: .20s; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scd-enter, .scd-rise {
+        animation: none !important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+};
+
+/* =========================================================
+   HEADER BLOCK — memoized
+========================================================= */
+
+const HeaderBlock = memo(function HeaderBlock() {
+  return (
+    <header className="relative z-10 mb-4 flex min-w-0 items-center gap-2.5 sm:mb-5 sm:gap-3 lg:mb-6">
+      {/* Icon bubble */}
+      <span
+        aria-hidden="true"
+        className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-seller-gold-200 bg-seller-gold-50 text-seller-gold-deep shadow-seller-xs transition-[border-color,box-shadow] duration-200 ease-out group-hover/panel:border-seller-gold/60 group-hover/panel:shadow-seller-sm motion-reduce:transition-none sm:h-11 sm:w-11 lg:h-12 lg:w-12"
+      >
+        <i className="bi bi-info-circle-fill text-sm sm:text-base lg:text-lg" />
+      </span>
+
+      {/* Copy */}
+      <div className="min-w-0 flex-1">
+        <span className="block truncate text-[10px] font-black uppercase tracking-[0.16em] text-seller-gold-deep sm:text-[11px]">
+          Category Details
+        </span>
+
+        <h3
+          id="category-basic-information-title"
+          className="mt-0.5 truncate text-sm font-black leading-tight tracking-[-0.01em] text-seller-navy sm:text-base lg:text-lg"
+        >
+          Basic Information
+        </h3>
+
+        <p className="mt-0.5 truncate text-[10px] font-medium text-seller-muted sm:text-xs">
+          Category metadata
+        </p>
+      </div>
+    </header>
+  );
+});
+
+/* =========================================================
+   MAIN COMPONENT
+========================================================= */
+
+const CategoryDetailsBasicInfo = memo(function CategoryDetailsBasicInfo({
   item,
   status,
-}) => {
+}) {
+  ensureStyles();
 
+  /* ---------------- Derived values ---------------- */
+  const productCount = useMemo(() => getProductCount(item), [item]);
 
-  /* =======================================================
-     CATEGORY ID
-  ======================================================= */
+  const createdAt = item?.createdAt ?? item?.created_at ?? null;
+  const updatedAt = item?.updatedAt ?? item?.updated_at ?? null;
 
-  const id = useMemo(
-    () => getId(item),
-    [item]
-  );
-
-
-  /* =======================================================
-     PRODUCT COUNT
-  ======================================================= */
-
-  const productCount = useMemo(
-    () => getProductCount(item),
-    [item]
-  );
-
-
-  /* =======================================================
-     DATES
-  ======================================================= */
-
-  const createdAt =
-    item?.createdAt ??
-    item?.created_at ??
-    null;
-
-  const updatedAt =
-    item?.updatedAt ??
-    item?.updated_at ??
-    null;
-
-
-  /* =======================================================
-     NORMALIZED STATUS
-  ======================================================= */
-
-  const normalizedStatus =
-    String(status ?? "")
-      .trim()
-      .toLowerCase();
-
-
-  const displayStatus =
-    normalizedStatus === "active"
-      ? "Active"
-      : "Inactive";
-
+  const displayStatus = useMemo(() => {
+    const normalized = String(status ?? "").trim().toLowerCase();
+    return normalized === "active" ? "Active" : "Inactive";
+  }, [status]);
 
   /* =======================================================
      RENDER
   ======================================================= */
-
   return (
     <section
       aria-labelledby="category-basic-information-title"
-      className="
-        group
-        relative
-        w-full
-        min-w-0
-        overflow-hidden
-
-        rounded-2xl
-        border
-        border-[#e6e2d6]
-
-        bg-white
-
-        p-3.5
-
-        shadow-[0_10px_30px_rgba(7,21,47,0.07)]
-
-        transition-[transform,box-shadow,border-color]
-        duration-500
-        ease-out
-
-        hover:-translate-y-0.5
-        hover:border-[#d4af37]/40
-        hover:shadow-[0_16px_40px_rgba(7,21,47,0.09)]
-
-        animate-seller-fade-up
-        motion-reduce:animate-none
-        motion-reduce:transform-none
-
-        min-[375px]:rounded-3xl
-        min-[375px]:p-4
-
-        min-[480px]:p-5
-
-        sm:p-6
-
-        lg:p-7
-
-        xl:p-8
-      "
+      className="scd-enter group/panel relative isolate w-full min-w-0 overflow-hidden rounded-2xl border border-seller-border bg-seller-white p-4 shadow-seller-sm transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-0.5 hover:border-seller-gold/40 hover:shadow-seller-md motion-reduce:transform-none motion-reduce:transition-none sm:rounded-3xl sm:p-5 lg:p-6 xl:p-7"
     >
-
-      {/* ===================================================
-          TOP GOLD ACCENT
-      =================================================== */}
-
-      <div
+      {/* Top gold accent */}
+      <span
         aria-hidden="true"
-        className="
-          pointer-events-none
-          absolute
-          left-0
-          right-0
-          top-0
-
-          h-[2px]
-
-          bg-gradient-to-r
-          from-transparent
-          via-[#d4af37]
-          to-transparent
-
-          opacity-70
-        "
+        className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-seller-gold to-transparent opacity-70"
       />
 
-
-      {/* ===================================================
-          SOFT BACKGROUND GLOW
-      =================================================== */}
-
-      <div
+      {/* Corner glow */}
+      <span
         aria-hidden="true"
-        className="
-          pointer-events-none
-
-          absolute
-          -right-16
-          -top-16
-
-          h-32
-          w-32
-
-          rounded-full
-
-          bg-[#d4af37]/[0.055]
-
-          blur-3xl
-
-          transition-transform
-          duration-700
-
-          group-hover:scale-125
-
-          motion-reduce:transition-none
-          motion-reduce:transform-none
-
-          sm:h-40
-          sm:w-40
-
-          lg:h-48
-          lg:w-48
-        "
+        className="pointer-events-none absolute -right-16 -top-16 h-32 w-32 rounded-full bg-seller-gold/[0.06] blur-3xl transition-transform duration-300 ease-out group-hover/panel:scale-110 motion-reduce:transform-none motion-reduce:transition-none sm:h-40 sm:w-40 lg:h-48 lg:w-48"
       />
 
-
-      {/* ===================================================
-          HEADER
-      =================================================== */}
-
-      <header
-        className="
-          relative
-          z-10
-
-          mb-4
-
-          flex
-          min-w-0
-          items-center
-          gap-2.5
-
-          sm:mb-5
-          sm:gap-3
-
-          lg:mb-6
-        "
-      >
-
-        {/* =================================================
-            HEADER ICON
-        ================================================= */}
-
-        <div
-          className="
-            relative
-            flex
-            h-10
-            w-10
-            shrink-0
-
-            items-center
-            justify-center
-
-            overflow-hidden
-
-            rounded-xl
-
-            border
-            border-[#d4af37]/30
-
-            bg-[#f8f6ef]
-
-            text-[#8c6818]
-
-            shadow-[0_5px_14px_rgba(212,175,55,0.10)]
-
-            transition-[transform,box-shadow,border-color]
-            duration-500
-
-            group-hover:scale-[1.04]
-            group-hover:border-[#d4af37]/55
-            group-hover:shadow-[0_8px_20px_rgba(212,175,55,0.16)]
-
-            motion-reduce:transition-none
-            motion-reduce:transform-none
-
-            min-[375px]:h-11
-            min-[375px]:w-11
-
-            sm:h-12
-            sm:w-12
-          "
-        >
-
-          {/* Icon shine */}
-
-          <span
-            aria-hidden="true"
-            className="
-              pointer-events-none
-
-              absolute
-              -left-8
-              top-0
-
-              h-full
-              w-5
-
-              rotate-[20deg]
-
-              bg-white/60
-
-              blur-sm
-
-              transition-transform
-              duration-700
-
-              group-hover:translate-x-20
-
-              motion-reduce:hidden
-            "
-          />
-
-          <i
-            className="
-              bi
-              bi-info-circle-fill
-
-              relative
-              z-10
-
-              text-sm
-
-              min-[375px]:text-base
-
-              sm:text-lg
-            "
-            aria-hidden="true"
-          />
-
-        </div>
-
-
-        {/* =================================================
-            HEADER TEXT
-        ================================================= */}
-
-        <div
-          className="
-            min-w-0
-            flex-1
-          "
-        >
-
-          <span
-            className="
-              block
-              truncate
-
-              text-[8px]
-              font-black
-              uppercase
-              tracking-[0.18em]
-
-              text-[#8c6818]
-
-              min-[375px]:text-[9px]
-
-              sm:text-[10px]
-            "
-          >
-            Category Details
-          </span>
-
-
-          <h3
-            id="category-basic-information-title"
-            className="
-              mt-0.5
-
-              truncate
-
-              text-sm
-              font-black
-              leading-tight
-              tracking-tight
-
-              text-[#071d49]
-
-              min-[375px]:text-base
-
-              sm:text-lg
-
-              lg:text-xl
-            "
-          >
-            Basic Information
-          </h3>
-
-
-          <p
-            className="
-              mt-0.5
-
-              truncate
-
-              text-[10px]
-              font-medium
-
-              text-[#666666]
-
-              sm:text-xs
-            "
-          >
-            Category metadata
-          </p>
-
-        </div>
-
-      </header>
-
-
-      {/* ===================================================
-          INFORMATION GRID
-      =================================================== */}
-
-      <div
-        className="
-          relative
-          z-10
-
-          grid
-          min-w-0
-
-          grid-cols-1
-
-          gap-2.5
-
-          min-[375px]:gap-3
-
-          sm:grid-cols-2
-          sm:gap-3.5
-
-          lg:gap-4
-        "
-      >
-
-        {/* =================================================
-            CATEGORY ID
-            FULL WIDTH
-        ================================================= */}
-
-        <div
-          className="
-            min-w-0
-            sm:col-span-2
-
-            animate-seller-fade-up
-            motion-reduce:animate-none
-          "
-        >
-          <CategoryDetailsInfoItem
-            icon="bi-hash"
-            label="Category ID"
-            value={
-              id ??
-              "—"
-            }
-            wide
-            mono
-          />
-        </div>
-
-
-        {/* =================================================
-            STATUS
-        ================================================= */}
-
-        <div
-          className="
-            min-w-0
-
-            animate-seller-fade-up
-            motion-reduce:animate-none
-          "
-          style={{
-            animationDelay: "60ms",
-          }}
-        >
+      <HeaderBlock />
+
+      {/* Info grid */}
+      <div className="scd-grid relative z-10 grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:gap-4">
+        {/* Status */}
+        <div className="scd-row scd-rise min-w-0">
           <CategoryDetailsInfoItem
             icon="bi-toggle-on"
             label="Status"
-            value={
-              displayStatus
-            }
+            value={displayStatus}
           />
         </div>
 
-
-        {/* =================================================
-            PRODUCTS
-        ================================================= */}
-
-        <div
-          className="
-            min-w-0
-
-            animate-seller-fade-up
-            motion-reduce:animate-none
-          "
-          style={{
-            animationDelay: "100ms",
-          }}
-        >
+        {/* Products */}
+        <div className="scd-row scd-rise min-w-0">
           <CategoryDetailsInfoItem
             icon="bi-box-seam"
             label="Products"
-            value={
-              productCount ?? 0
-            }
+            value={productCount ?? 0}
           />
         </div>
 
-
-        {/* =================================================
-            CREATED
-        ================================================= */}
-
-        <div
-          className="
-            min-w-0
-
-            animate-seller-fade-up
-            motion-reduce:animate-none
-          "
-          style={{
-            animationDelay: "140ms",
-          }}
-        >
+        {/* Created */}
+        <div className="scd-row scd-rise min-w-0">
           <CategoryDetailsInfoItem
             icon="bi-calendar-plus"
             label="Created"
-            value={
-              formatDate(
-                createdAt
-              )
-            }
+            value={formatDate(createdAt)}
           />
         </div>
 
-
-        {/* =================================================
-            UPDATED
-        ================================================= */}
-
-        <div
-          className="
-            min-w-0
-
-            animate-seller-fade-up
-            motion-reduce:animate-none
-          "
-          style={{
-            animationDelay: "180ms",
-          }}
-        >
+        {/* Updated */}
+        <div className="scd-row scd-rise min-w-0">
           <CategoryDetailsInfoItem
             icon="bi-calendar-check"
             label="Updated"
-            value={
-              formatDate(
-                updatedAt
-              )
-            }
+            value={formatDate(updatedAt)}
           />
         </div>
 
-
-        {/* =================================================
-            RECORD TYPE
-        ================================================= */}
-
-        <div
-          className="
-            min-w-0
-
-            animate-seller-fade-up
-            motion-reduce:animate-none
-          "
-          style={{
-            animationDelay: "220ms",
-          }}
-        >
+        {/* Record Type */}
+        <div className="scd-row scd-rise min-w-0">
           <CategoryDetailsInfoItem
             icon="bi-database"
             label="Record Type"
             value="Category Record"
           />
         </div>
-
       </div>
 
-
-      {/* ===================================================
-          BOTTOM ACCENT
-      =================================================== */}
-
-      <div
+      {/* Bottom accent */}
+      <span
         aria-hidden="true"
-        className="
-          pointer-events-none
-
-          absolute
-          bottom-0
-          left-1/2
-
-          h-px
-          w-1/3
-
-          -translate-x-1/2
-
-          bg-gradient-to-r
-          from-transparent
-          via-[#d4af37]/50
-          to-transparent
-        "
+        className="pointer-events-none absolute bottom-0 left-1/2 h-px w-1/3 -translate-x-1/2 bg-gradient-to-r from-transparent via-seller-gold/50 to-transparent"
       />
-
     </section>
   );
-};
-
+});
 
 export default CategoryDetailsBasicInfo;

@@ -1,2662 +1,380 @@
-
 import React, {
   useCallback,
   useEffect,
+  useRef,
   useState,
 } from "react";
 
-import {
-  Link,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
-
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import "bootstrap-icons/font/bootstrap-icons.css";
 
-import {
-  useSeller,
-} from "../../../../contexts/seller/SellerContext";
-
-import "../../../../styles/seller/auth/SellerLogin.css";
-
+import { useSeller } from "../../../../contexts/seller/SellerContext";
+import sellerAuthApi from "../../../../api/seller/sellerAuthApi";
 
 /* =========================================================
    SJR CROWNIA
-   SELLER LOGIN
+   SELLER LOGIN (2026 IMMERSIVE MODEL)
+   FILE: src/pages/seller/auth/SellerLogin.jsx
 
-   LOGIN FLOW
-
-   Email + Password + Verification Method
-              ↓
-       POST /api/seller/login
-              ↓
-       Password Verified
-              ↓
-       OTP Sent / Firebase SMS
-              ↓
-       Save Pending Login
-              ↓
-       Navigate OTP Page
-========================================================= */
-
-
-/* =========================================================
-   CONSTANTS
+   ✅ 2026 DESIGN SPEC
+   ---------------------------------------------------------
+   • Immersive, fully light-mode background.
+   • Glassmorphic floating card.
+   • Pill segmented control for verification.
+   • Fluid, responsive layout without rigid split panels.
+   • Ultra-soft shadows and micro-interactions.
+   • ✅ Added Forgot Password routing to SellerResetPassword
 ========================================================= */
 
 const EMAIL_MAX_LENGTH = 150;
-
 const PASSWORD_MIN_LENGTH = 6;
-
 const PASSWORD_MAX_LENGTH = 100;
+const PENDING_LOGIN_KEY = "sjr_crownia_seller_pending_login";
 
-const PENDING_LOGIN_KEY =
-  "sjr_crownia_seller_pending_login";
-
-const LOGIN_API =
-  "/api/seller/login";
-
-const OTP_ROUTE =
-  "/seller/login/verify-otp";
-
-const DASHBOARD_ROUTE =
-  "/seller/dashboard";
-
-const REGISTER_ROUTE =
-  "/seller/register";
-
-const FORGOT_PASSWORD_ROUTE =
-  "/seller/forgot-password";
-
-
-/* =========================================================
-   DEFAULT OTP SETTINGS
-========================================================= */
-
-const DEFAULT_MAX_ATTEMPTS = 5;
-
-const DEFAULT_LOCK_MINUTES = 5;
-
-
-/* =========================================================
-   VERIFICATION METHODS
-========================================================= */
+const OTP_ROUTE = "/seller/login/verify-otp";
+const DASHBOARD_ROUTE = "/seller/dashboard";
+const REGISTER_ROUTE = "/seller/register";
+// ✅ Corrected to point to the new Reset Password page
+const FORGOT_PASSWORD_ROUTE = "/seller/reset-password"; 
 
 const VERIFICATION_METHODS = [
-  {
-    value: "sms",
-    label: "SMS",
-    description: "Receive OTP on your phone",
-    icon: "bi-phone-fill",
-  },
-  {
-    value: "email",
-    label: "Email",
-    description: "Receive OTP by email",
-    icon: "bi-envelope-fill",
-  },
-  {
-    value: "telegram",
-    label: "Telegram",
-    description: "Receive OTP on Telegram",
-    icon: "bi-telegram",
-  },
+  { value: "email", label: "Email", icon: "bi-envelope-fill" },
+  { value: "sms", label: "SMS", icon: "bi-chat-left-text-fill" },
+  { value: "telegram", label: "Telegram", icon: "bi-telegram" },
 ];
 
+const SUPPORTED_VERIFICATION_METHODS = ["sms", "email", "telegram"];
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/* =========================================================
-   SUPPORTED VERIFICATION METHODS
-========================================================= */
+const normalizeVerificationMethod = (value) =>
+  String(value || "").trim().toLowerCase();
 
-const SUPPORTED_VERIFICATION_METHODS = [
-  "sms",
-  "email",
-  "telegram",
-];
-
-
-/* =========================================================
-   EMAIL REGEX
-========================================================= */
-
-const EMAIL_REGEX =
-  /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-
-/* =========================================================
-   NORMALIZE VERIFICATION METHOD
-========================================================= */
-
-const normalizeVerificationMethod = (
-  value
-) => {
-
-  return String(value || "")
-    .trim()
-    .toLowerCase();
-
-};
-
+const Spinner = ({ className = "" }) => (
+  <span aria-hidden="true" className={`inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white ${className}`} />
+);
 
 /* =========================================================
    COMPONENT
 ========================================================= */
-
 const SellerLogin = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { seller, loading } = useSeller();
 
-  const navigate =
-    useNavigate();
-
-  const location =
-    useLocation();
-
-
-  /* =======================================================
-     SELLER CONTEXT
-  ======================================================= */
-
-  const {
-    seller,
-    loading,
-  } = useSeller();
-
-
-  /* =======================================================
-     FORM DATA
-  ======================================================= */
-
-  const [
-    formData,
-    setFormData,
-  ] = useState({
-
+  const [formData, setFormData] = useState({
     email: "",
-
     password: "",
-
-    verificationMethod: "sms",
-
+    verificationMethod: "email",
     rememberMe: false,
-
   });
 
-
-  /* =======================================================
-     FIELD ERRORS
-  ======================================================= */
-
-  const [
-    fieldErrors,
-    setFieldErrors,
-  ] = useState({
-
+  const [fieldErrors, setFieldErrors] = useState({
     email: "",
-
     password: "",
-
     verificationMethod: "",
-
   });
 
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  /* =======================================================
-     UI STATE
-  ======================================================= */
-
-  const [
-    showPassword,
-    setShowPassword,
-  ] = useState(false);
-
-
-  const [
-    error,
-    setError,
-  ] = useState("");
-
-
-  const [
-    success,
-    setSuccess,
-  ] = useState("");
-
-
-  const [
-    submitting,
-    setSubmitting,
-  ] = useState(false);
-
-
-  /* =======================================================
-     BUSY STATE
-  ======================================================= */
-
-  const isBusy =
-    loading ||
-    submitting;
-
-
-  /* =======================================================
-     REDIRECT IF ALREADY AUTHENTICATED
-  ======================================================= */
+  const abortRef = useRef(null);
 
   useEffect(() => {
+    return () => {
+      if (abortRef.current) try { abortRef.current.abort(); } catch {}
+    };
+  }, []);
 
-    if (loading) {
+  const isBusy = loading || submitting;
+
+  useEffect(() => {
+    if (loading || !seller) return;
+    const from = location.state?.from;
+    if (from?.pathname && from.pathname !== "/seller/login") {
+      const target = `${from.pathname}${from.search || ""}${from.hash || ""}`;
+      navigate(target, { replace: true });
       return;
     }
-
-
-    if (!seller) {
-      return;
-    }
-
-
-    const from =
-      location.state?.from;
-
-
-    if (
-      from?.pathname &&
-      from.pathname !== "/seller/login"
-    ) {
-
-      const target =
-        `${from.pathname}` +
-        `${from.search || ""}` +
-        `${from.hash || ""}`;
-
-
-      navigate(
-        target,
-        {
-          replace: true,
-        }
-      );
-
-      return;
-    }
-
-
-    navigate(
-      DASHBOARD_ROUTE,
-      {
-        replace: true,
-      }
-    );
-
-  }, [
-    seller,
-    loading,
-    location.state,
-    navigate,
-  ]);
-
-
-  /* =======================================================
-     VALIDATE EMAIL
-  ======================================================= */
-
-  const validateEmail =
-    useCallback((email) => {
-
-      const value =
-        String(email || "").trim();
-
-
-      if (!value) {
-
-        return "Email address is required.";
-
-      }
-
-
-      if (
-        value.length >
-        EMAIL_MAX_LENGTH
-      ) {
-
-        return (
-          `Email address cannot exceed ` +
-          `${EMAIL_MAX_LENGTH} characters.`
-        );
-
-      }
-
-
-      if (
-        !EMAIL_REGEX.test(value)
-      ) {
-
-        return (
-          "Please enter a valid email address."
-        );
-
-      }
-
-
-      return "";
-
-    }, []);
-
-
-  /* =======================================================
-     VALIDATE PASSWORD
-  ======================================================= */
-
-  const validatePassword =
-    useCallback((password) => {
-
-      /*
-       * Do NOT trim passwords.
-       * Spaces can technically be part of a password.
-       */
-
-      if (!password) {
-
-        return "Password is required.";
-
-      }
-
-
-      if (
-        password.length <
-        PASSWORD_MIN_LENGTH
-      ) {
-
-        return (
-          `Password must contain at least ` +
-          `${PASSWORD_MIN_LENGTH} characters.`
-        );
-
-      }
-
-
-      if (
-        password.length >
-        PASSWORD_MAX_LENGTH
-      ) {
-
-        return (
-          `Password cannot exceed ` +
-          `${PASSWORD_MAX_LENGTH} characters.`
-        );
-
-      }
-
-
-      return "";
-
-    }, []);
-
-
-  /* =======================================================
-     VALIDATE VERIFICATION METHOD
-  ======================================================= */
-
-  const validateVerificationMethod =
-    useCallback((method) => {
-
-      const value =
-        normalizeVerificationMethod(
-          method
-        );
-
-
-      if (!value) {
-
-        return (
-          "Verification method is required."
-        );
-
-      }
-
-
-      if (
-        !SUPPORTED_VERIFICATION_METHODS.includes(
-          value
-        )
-      ) {
-
-        return (
-          "Please select a valid verification method."
-        );
-
-      }
-
-
-      return "";
-
-    }, []);
-
-
-  /* =======================================================
-     VALIDATE COMPLETE FORM
-  ======================================================= */
-
-  const validateForm =
-    useCallback(() => {
-
-      const emailError =
-        validateEmail(
-          formData.email
-        );
-
-
-      const passwordError =
-        validatePassword(
-          formData.password
-        );
-
-
-      const verificationMethodError =
-        validateVerificationMethod(
-          formData.verificationMethod
-        );
-
-
-      setFieldErrors({
-
-        email:
-          emailError,
-
-        password:
-          passwordError,
-
-        verificationMethod:
-          verificationMethodError,
-
-      });
-
-
-      return (
-        !emailError &&
-        !passwordError &&
-        !verificationMethodError
-      );
-
-    }, [
-      formData.email,
-      formData.password,
-      formData.verificationMethod,
-      validateEmail,
-      validatePassword,
-      validateVerificationMethod,
-    ]);
-
-
-  /* =======================================================
-     HANDLE INPUT CHANGE
-  ======================================================= */
-
-  const handleChange = (
-    event
-  ) => {
-
-    const {
-      name,
-      value,
-      type,
-      checked,
-    } = event.target;
-
-
-    /*
-     * Email:
-     * Remove leading spaces while typing.
-     *
-     * Password:
-     * Never trim.
-     */
-
-    const nextValue =
-      name === "email"
-        ? value.trimStart()
-        : value;
-
-
-    const finalValue =
-      type === "checkbox"
-        ? checked
-        : nextValue;
-
-
-    setFormData(
-      previous => ({
-
-        ...previous,
-
-        [name]:
-          finalValue,
-
-      })
-    );
-
-
-    /*
-     * Clear global messages when
-     * user starts correcting the form.
-     */
-
-    if (error) {
-
-      setError("");
-
-    }
-
-
-    if (success) {
-
-      setSuccess("");
-
-    }
-
-
-    /* =====================================================
-       EMAIL AUTOMATIC VALIDATION
-    ===================================================== */
-
-    if (
-      name === "email"
-    ) {
-
-      setFieldErrors(
-        previous => ({
-
-          ...previous,
-
-          email:
-            nextValue
-              ? validateEmail(
-                  nextValue
-                )
-              : "",
-
-        })
-      );
-
-      return;
-    }
-
-
-    /* =====================================================
-       PASSWORD AUTOMATIC VALIDATION
-    ===================================================== */
-
-    if (
-      name === "password"
-    ) {
-
-      setFieldErrors(
-        previous => ({
-
-          ...previous,
-
-          password:
-            nextValue
-              ? validatePassword(
-                  nextValue
-                )
-              : "",
-
-        })
-      );
-
-      return;
-    }
-
-
-    /* =====================================================
-       REMEMBER ME
-    ===================================================== */
-
-    if (
-      name === "rememberMe"
-    ) {
-
-      return;
-    }
-
+    navigate(DASHBOARD_ROUTE, { replace: true });
+  }, [seller, loading, location.state, navigate]);
+
+  const validateEmail = useCallback((email) => {
+    const value = String(email || "").trim();
+    if (!value) return "Email address is required.";
+    if (value.length > EMAIL_MAX_LENGTH) return `Email cannot exceed ${EMAIL_MAX_LENGTH} characters.`;
+    if (!EMAIL_REGEX.test(value)) return "Please enter a valid email address.";
+    return "";
+  }, []);
+
+  const validatePassword = useCallback((password) => {
+    if (!password) return "Password is required.";
+    if (password.length < PASSWORD_MIN_LENGTH) return `Minimum ${PASSWORD_MIN_LENGTH} characters.`;
+    if (password.length > PASSWORD_MAX_LENGTH) return `Maximum ${PASSWORD_MAX_LENGTH} characters.`;
+    return "";
+  }, []);
+
+  const validateForm = useCallback(() => {
+    const emailError = validateEmail(formData.email);
+    const passwordError = validatePassword(formData.password);
+    setFieldErrors({ email: emailError, password: passwordError, verificationMethod: "" });
+    return !emailError && !passwordError;
+  }, [formData, validateEmail, validatePassword]);
+
+  const handleChange = (event) => {
+    const { name, value, type, checked } = event.target;
+    const nextValue = name === "email" ? value.trimStart() : value;
+    const finalValue = type === "checkbox" ? checked : nextValue;
+
+    setFormData((prev) => ({ ...prev, [name]: finalValue }));
+    if (error) setError("");
+    if (success) setSuccess("");
+
+    if (name === "email") setFieldErrors((prev) => ({ ...prev, email: nextValue ? validateEmail(nextValue) : "" }));
+    else if (name === "password") setFieldErrors((prev) => ({ ...prev, password: nextValue ? validatePassword(nextValue) : "" }));
   };
 
-
-  /* =======================================================
-     HANDLE BLUR
-  ======================================================= */
-
-  const handleBlur = (
-    event
-  ) => {
-
-    const {
-      name,
-      value,
-    } = event.target;
-
-
-    /* =====================================================
-       EMAIL BLUR VALIDATION
-    ===================================================== */
-
-    if (
-      name === "email"
-    ) {
-
-      const normalizedEmail =
-        value.trim();
-
-
-      /*
-       * Remove accidental trailing spaces
-       * after the user leaves the field.
-       */
-
-      if (
-        normalizedEmail !== value
-      ) {
-
-        setFormData(
-          previous => ({
-
-            ...previous,
-
-            email:
-              normalizedEmail,
-
-          })
-        );
-
-      }
-
-
-      setFieldErrors(
-        previous => ({
-
-          ...previous,
-
-          email:
-            validateEmail(
-              normalizedEmail
-            ),
-
-        })
-      );
-
-      return;
+  const handleBlur = (event) => {
+    const { name, value } = event.target;
+    if (name === "email") {
+      const normalizedEmail = value.trim();
+      if (normalizedEmail !== value) setFormData((prev) => ({ ...prev, email: normalizedEmail }));
+      setFieldErrors((prev) => ({ ...prev, email: validateEmail(normalizedEmail) }));
+    } else if (name === "password") {
+      setFieldErrors((prev) => ({ ...prev, password: validatePassword(value) }));
     }
-
-
-    /* =====================================================
-       PASSWORD BLUR VALIDATION
-    ===================================================== */
-
-    if (
-      name === "password"
-    ) {
-
-      setFieldErrors(
-        previous => ({
-
-          ...previous,
-
-          password:
-            validatePassword(
-              value
-            ),
-
-        })
-      );
-
-    }
-
   };
 
-
-  /* =======================================================
-     HANDLE VERIFICATION METHOD
-  ======================================================= */
-
-  const handleVerificationMethodChange = (
-    method
-  ) => {
-
-    if (isBusy) {
-      return;
-    }
-
-
-    const normalizedMethod =
-      normalizeVerificationMethod(
-        method
-      );
-
-
-    if (
-      !SUPPORTED_VERIFICATION_METHODS.includes(
-        normalizedMethod
-      )
-    ) {
-
-      setFieldErrors(
-        previous => ({
-
-          ...previous,
-
-          verificationMethod:
-            "Please select a valid verification method.",
-
-        })
-      );
-
-      return;
-    }
-
-
-    setFormData(
-      previous => ({
-
-        ...previous,
-
-        verificationMethod:
-          normalizedMethod,
-
-      })
-    );
-
-
-    setFieldErrors(
-      previous => ({
-
-        ...previous,
-
-        verificationMethod:
-          validateVerificationMethod(
-            normalizedMethod
-          ),
-
-      })
-    );
-
-
-    setError("");
-
-    setSuccess("");
-
+  const handleVerificationMethodChange = (method) => {
+    if (isBusy) return;
+    setFormData((prev) => ({ ...prev, verificationMethod: method }));
+    setError(""); setSuccess("");
   };
 
-
-  /* =======================================================
-     LOGIN SUBMIT
-  ======================================================= */
-
-  const handleSubmit =
-    async (
-      event
-    ) => {
-
-      event.preventDefault();
-
-
-      /*
-       * Prevent duplicate requests.
-       */
-
-      if (isBusy) {
-        return;
-      }
-
-
-      setError("");
-
-      setSuccess("");
-
-
-      /* =====================================================
-         VALIDATE FORM
-      ===================================================== */
-
-      const valid =
-        validateForm();
-
-
-      if (!valid) {
-
-        setError(
-          "Please correct the highlighted fields."
-        );
-
-        return;
-      }
-
-
-      /* =====================================================
-         CLEAR OLD PENDING LOGIN
-      ===================================================== */
-
-      try {
-
-        sessionStorage.removeItem(
-          PENDING_LOGIN_KEY
-        );
-
-      } catch (
-        storageError
-      ) {
-
-        console.warn(
-          "Unable to clear previous pending login:",
-          storageError
-        );
-
-      }
-
-
-      try {
-
-        setSubmitting(true);
-
-
-        /* ===================================================
-           NORMALIZE FORM VALUES
-        =================================================== */
-
-        const email =
-          formData.email.trim();
-
-
-        const password =
-          formData.password;
-
-
-        const verificationMethod =
-          normalizeVerificationMethod(
-            formData.verificationMethod
-          );
-
-
-        /* ===================================================
-           REQUEST BODY
-        =================================================== */
-
-        const requestBody = {
-
-          email,
-
-          password,
-
-          verificationMethod,
-
-        };
-
-
-        /*
-         * Never log password.
-         */
-
-        console.log(
-          "Seller login request:",
-          {
-            email,
-            verificationMethod,
-          }
-        );
-
-
-        /* ===================================================
-           BACKEND LOGIN
-        =================================================== */
-
-        const response =
-          await fetch(
-            LOGIN_API,
-            {
-
-              method: "POST",
-
-              headers: {
-
-                "Content-Type":
-                  "application/json",
-
-                Accept:
-                  "application/json",
-
-              },
-
-              /*
-               * Required because backend uses req.session.
-               */
-
-              credentials:
-                "include",
-
-              body:
-                JSON.stringify(
-                  requestBody
-                ),
-
-            }
-          );
-
-
-        /* ===================================================
-           PARSE RESPONSE
-        =================================================== */
-
-        let data = null;
-
-
-        try {
-
-          data =
-            await response.json();
-
-        } catch {
-
-          data = null;
-
-        }
-
-
-        /* ===================================================
-           HTTP ERROR
-        =================================================== */
-
-        if (!response.ok) {
-
-          const backendError =
-            new Error(
-              data?.message ||
-              "Unable to login."
-            );
-
-
-          backendError.code =
-            data?.code;
-
-
-          backendError.status =
-            response.status;
-
-
-          backendError.data =
-            data;
-
-
-          throw backendError;
-
-        }
-
-
-        /* ===================================================
-           SUCCESS CHECK
-        =================================================== */
-
-        if (
-          data?.success !== true
-        ) {
-
-          const backendError =
-            new Error(
-              data?.message ||
-              "Unable to login."
-            );
-
-
-          backendError.code =
-            data?.code;
-
-
-          backendError.data =
-            data;
-
-
-          throw backendError;
-
-        }
-
-
-        /* ===================================================
-           LOGIN ID
-        =================================================== */
-
-        if (
-          !data.loginId
-        ) {
-
-          throw new Error(
-            "Login session was not created by the server."
-          );
-
-        }
-
-
-        /* ===================================================
-           SELLER ID
-        =================================================== */
-
-        if (
-          !data.sellerId
-        ) {
-
-          throw new Error(
-            "Seller ID was not received from the server."
-          );
-
-        }
-
-
-        /* ===================================================
-           EMAIL
-        =================================================== */
-
-        if (
-          !data.email
-        ) {
-
-          throw new Error(
-            "Seller email was not received from the server."
-          );
-
-        }
-
-
-        /* ===================================================
-           SERVER VERIFICATION METHOD
-        =================================================== */
-
-        const serverVerificationMethod =
-          normalizeVerificationMethod(
-            data.verificationMethod ||
-            verificationMethod
-          );
-
-
-        if (
-          !SUPPORTED_VERIFICATION_METHODS.includes(
-            serverVerificationMethod
-          )
-        ) {
-
-          const methodError =
-            new Error(
-              "The server returned an invalid verification method."
-            );
-
-
-          methodError.code =
-            "INVALID_VERIFICATION_METHOD";
-
-
-          throw methodError;
-
-        }
-
-
-        /* ===================================================
-           VERIFICATION METHOD MISMATCH
-        =================================================== */
-
-        if (
-          data.verificationMethod &&
-          serverVerificationMethod !==
-            verificationMethod
-        ) {
-
-          const mismatchError =
-            new Error(
-              "The selected verification method does not match the seller account."
-            );
-
-
-          mismatchError.code =
-            "VERIFICATION_METHOD_MISMATCH";
-
-
-          throw mismatchError;
-
-        }
-
-
-        /* ===================================================
-           SMS / FIREBASE VALIDATION
-        =================================================== */
-
-        if (
-          serverVerificationMethod === "sms"
-        ) {
-
-          if (
-            data.firebasePhoneAuth !== true
-          ) {
-
-            const firebaseError =
-              new Error(
-                "Firebase SMS authentication was not enabled by the server."
-              );
-
-
-            firebaseError.code =
-              "FIREBASE_SMS_NOT_ENABLED";
-
-
-            throw firebaseError;
-
-          }
-
-
-          if (
-            !data.firebasePhoneNumber
-          ) {
-
-            const firebaseError =
-              new Error(
-                "Firebase phone number was not received from the server."
-              );
-
-
-            firebaseError.code =
-              "FIREBASE_PHONE_NUMBER_MISSING";
-
-
-            throw firebaseError;
-
-          }
-
-        }
-
-
-        /* ===================================================
-           CREATE PENDING LOGIN
-        =================================================== */
-
-        const pendingLogin = {
-
-          loginId:
-            data.loginId,
-
-          sellerId:
-            data.sellerId,
-
-          email:
-            data.email,
-
-          verificationMethod:
-            serverVerificationMethod,
-
-          otpExpiresIn:
-            data.otpExpiresIn ??
-            null,
-
-          otpExpiresAt:
-            data.otpExpiresAt ??
-            null,
-
-          resendCooldown:
-            data.resendCooldown ??
-            null,
-
-          resendAllowedAt:
-            data.resendAllowedAt ??
-            null,
-
-          maxAttempts:
-            data.maxAttempts ??
-            DEFAULT_MAX_ATTEMPTS,
-
-          lockMinutes:
-            data.lockMinutes ??
-            DEFAULT_LOCK_MINUTES,
-
-          firebasePhoneAuth:
-            data.firebasePhoneAuth === true,
-
-          firebasePhoneNumber:
-            data.firebasePhoneNumber ||
-            "",
-
-          firebaseResendOnClient:
-            data.firebaseResendOnClient === true,
-
-          rememberMe:
-            Boolean(
-              formData.rememberMe
-            ),
-
-          createdAt:
-            new Date().toISOString(),
-
-        };
-
-
-        /* ===================================================
-           SAVE SESSION STORAGE
-        =================================================== */
-
-        try {
-
-          sessionStorage.setItem(
-
-            PENDING_LOGIN_KEY,
-
-            JSON.stringify(
-              pendingLogin
-            )
-
-          );
-
-        } catch (
-          storageError
-        ) {
-
-          console.error(
-            "Unable to save pending seller login:",
-            storageError
-          );
-
-
-          throw new Error(
-            "Unable to create the temporary login session. Please try again."
-          );
-
-        }
-
-
-        /* ===================================================
-           SUCCESS MESSAGE
-        =================================================== */
-
-        let successMessage =
-          "Password verified.";
-
-
-        if (
-          serverVerificationMethod === "sms"
-        ) {
-
-          successMessage =
-            "Password verified. Continue with SMS OTP verification.";
-
-        }
-
-
-        if (
-          serverVerificationMethod === "email"
-        ) {
-
-          successMessage =
-            "Password verified. OTP has been sent to your email.";
-
-        }
-
-
-        if (
-          serverVerificationMethod === "telegram"
-        ) {
-
-          successMessage =
-            "Password verified. OTP has been sent to your Telegram.";
-
-        }
-
-
-        setSuccess(
-          successMessage
-        );
-
-
-        /* ===================================================
-           NAVIGATE TO OTP
-        =================================================== */
-
-        navigate(
-          OTP_ROUTE,
-          {
-
-            replace: true,
-
-            state: {
-
-              from:
-                location.state?.from ||
-                null,
-
-            },
-
-          }
-        );
-
-      } catch (
-        loginError
-      ) {
-
-        console.error(
-          "Seller login error:",
-          loginError
-        );
-
-
-        /* ===================================================
-           NETWORK ERROR
-        =================================================== */
-
-        if (
-          loginError instanceof TypeError &&
-          /fetch|network|failed/i.test(
-            loginError.message
-          )
-        ) {
-
-          setError(
-            "Unable to connect to the server. Please check your connection and try again."
-          );
-
-
-          try {
-
-            sessionStorage.removeItem(
-              PENDING_LOGIN_KEY
-            );
-
-          } catch {
-
-            // Ignore storage cleanup failure.
-          }
-
-
-          return;
-        }
-
-
-        /* ===================================================
-           ERROR HANDLING
-        =================================================== */
-
-        switch (
-          loginError?.code
-        ) {
-
-          case "SELLER_ACCOUNT_INACTIVE":
-
-            setError(
-              loginError.message ||
-              "Your seller account is inactive."
-            );
-
-            break;
-
-
-          case "OTP_SEND_FAILED":
-
-            setError(
-              "Password is correct, but we could not send the OTP. Please try again."
-            );
-
-            break;
-
-
-          case "EMAIL_OTP_SEND_FAILED":
-
-            setError(
-              "Password is correct, but the email OTP could not be sent."
-            );
-
-            break;
-
-
-          case "TELEGRAM_OTP_SEND_FAILED":
-
-            setError(
-              "Password is correct, but the Telegram OTP could not be sent."
-            );
-
-            break;
-
-
-          case "SMS_OTP_SEND_FAILED":
-
-            setError(
-              "SMS OTP could not be started. Please try again."
-            );
-
-            break;
-
-
-          case "INVALID_LOGIN":
-
-            setError(
-              "Invalid seller email or password."
-            );
-
-            break;
-
-
-          case "INVALID_CREDENTIALS":
-
-            setError(
-              "Invalid seller email or password."
-            );
-
-            break;
-
-
-          case "INVALID_VERIFICATION_METHOD":
-
-            setError(
-              "Please select a valid verification method."
-            );
-
-            break;
-
-
-          case "VERIFICATION_METHOD_MISMATCH":
-
-            setError(
-              "The selected verification method does not match your seller account."
-            );
-
-            break;
-
-
-          case "FIREBASE_SMS_NOT_ENABLED":
-
-            setError(
-              "SMS verification is not available for this seller account."
-            );
-
-            break;
-
-
-          case "FIREBASE_PHONE_NUMBER_MISSING":
-
-            setError(
-              "Seller phone number is not available for SMS verification."
-            );
-
-            break;
-
-
-          case "OTP_RATE_LIMITED":
-
-            setError(
-              loginError.message ||
-              "Too many OTP requests. Please wait and try again."
-            );
-
-            break;
-
-
-          case "TOO_MANY_REQUESTS":
-
-            setError(
-              "Too many login attempts. Please wait and try again."
-            );
-
-            break;
-
-
-          case "SELLER_NOT_FOUND":
-
-            setError(
-              "Invalid seller email or password."
-            );
-
-            break;
-
-
-          default:
-
-            if (
-              loginError?.status === 429
-            ) {
-
-              setError(
-                "Too many login attempts. Please wait and try again."
-              );
-
-            } else if (
-              loginError?.status === 401
-            ) {
-
-              setError(
-                "Invalid seller email or password."
-              );
-
-            } else {
-
-              setError(
-                loginError?.message ||
-                "Unable to login. Please try again."
-              );
-
-            }
-
-        }
-
-
-        /* ===================================================
-           REMOVE PENDING LOGIN
-        =================================================== */
-
-        try {
-
-          sessionStorage.removeItem(
-            PENDING_LOGIN_KEY
-          );
-
-        } catch (
-          storageError
-        ) {
-
-          console.warn(
-            "Unable to clear pending login:",
-            storageError
-          );
-
-        }
-
-      } finally {
-
-        setSubmitting(false);
-
-      }
-
-    };
-
-
-  /* =======================================================
-     FORGOT PASSWORD
-  ======================================================= */
-
-  const handleForgotPassword =
-    () => {
-
-      if (isBusy) {
-        return;
-      }
-
-
-      navigate(
-        FORGOT_PASSWORD_ROUTE
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (isBusy) return;
+    setError(""); setSuccess("");
+
+    if (!validateForm()) {
+      setError("Please correct the highlighted fields.");
+      return;
+    }
+
+    try { sessionStorage.removeItem(PENDING_LOGIN_KEY); } catch {}
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      setSubmitting(true);
+      const email = formData.email.trim();
+      const password = formData.password;
+      const verificationMethod = normalizeVerificationMethod(formData.verificationMethod);
+
+      const data = await sellerAuthApi.loginSeller(
+        { email, password, verificationMethod, rememberMe: Boolean(formData.rememberMe) },
+        { signal: controller.signal }
       );
 
-    };
+      if (data?.success !== true) throw new Error(data?.message || "Unable to login.");
+      if (!data.loginId || !data.sellerId || !data.email) throw new Error("Incomplete login response.");
 
+      const serverMethod = normalizeVerificationMethod(data.verificationMethod || verificationMethod);
+      if (serverMethod !== verificationMethod) throw new Error("Verification method does not match.");
 
-  /* =======================================================
-     PASSWORD TOGGLE
-  ======================================================= */
-
-  const togglePassword =
-    () => {
-
-      if (isBusy) {
-        return;
+      if (serverMethod === "sms" && (data.firebasePhoneAuth !== true || !data.firebasePhoneNumber)) {
+        throw new Error("Firebase SMS authentication missing.");
       }
 
+      const pendingLogin = {
+        loginId: data.loginId, sellerId: data.sellerId, email: data.email,
+        verificationMethod: serverMethod,
+        otpExpiresIn: data.otpExpiresIn ?? null, otpExpiresAt: data.otpExpiresAt ?? null,
+        resendCooldown: data.resendCooldown ?? null, resendAllowedAt: data.resendAllowedAt ?? null,
+        maxAttempts: data.maxAttempts ?? 5, lockMinutes: data.lockMinutes ?? 5,
+        firebasePhoneAuth: data.firebasePhoneAuth === true, firebasePhoneNumber: data.firebasePhoneNumber || "",
+        rememberMe: Boolean(formData.rememberMe), createdAt: new Date().toISOString(),
+      };
 
-      setShowPassword(
-        previous =>
-          !previous
-      );
+      try { sessionStorage.setItem(PENDING_LOGIN_KEY, JSON.stringify(pendingLogin)); } catch {
+        throw new Error("Unable to create the temporary session.");
+      }
 
-    };
-
-
-  /* =======================================================
-     PAGE
-  ======================================================= */
+      setSuccess("Password verified. Redirecting...");
+      navigate(OTP_ROUTE, { replace: true, state: { from: location.state?.from || null } });
+    } catch (loginError) {
+      if (loginError?.name === "AbortError") return;
+      let msg = loginError?.message || "Unable to login. Please try again.";
+      if (loginError?.code === "NETWORK_ERROR") msg = "Unable to connect to the server.";
+      if (loginError?.code === "INVALID_CREDENTIALS" || loginError?.status === 401) msg = "Invalid seller email or password.";
+      setError(msg);
+    } finally {
+      setSubmitting(false);
+      abortRef.current = null;
+    }
+  };
 
   return (
-
-    <main
-      className="seller-login-page"
-    >
-
-      {/* =================================================
-          BACKGROUND
-      ================================================= */}
-
-      <div
-        className="seller-login-background"
-        aria-hidden="true"
-      >
-
-        <div
-          className="
-            seller-login-circle
-            seller-login-circle-one
-          "
-        />
-
-        <div
-          className="
-            seller-login-circle
-            seller-login-circle-two
-          "
-        />
-
-        <div
-          className="seller-login-pattern"
-        />
-
+    <main className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-seller-cream px-4 py-12 sm:px-6">
+      
+      {/* 2026 IMMERSIVE BACKGROUND */}
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute -left-[10%] -top-[10%] h-[40rem] w-[40rem] rounded-full bg-seller-gold-200/40 blur-[100px] animate-seller-bg-one" />
+        <div className="absolute -bottom-[10%] -right-[10%] h-[30rem] w-[30rem] rounded-full bg-seller-navy/5 blur-[80px] animate-seller-bg-two" />
+        <div aria-hidden="true" className="absolute inset-0 opacity-[0.02] seller-grid-background" />
       </div>
 
-
-      {/* =================================================
-          MAIN CONTAINER
-      ================================================= */}
-
-      <section
-        className="seller-login-container"
-        aria-label="Seller login"
-      >
-
-        {/* =================================================
-            BRAND PANEL
-        ================================================= */}
-
-        <aside
-          className="seller-login-brand-panel"
-        >
-
-          <div
-            className="seller-login-brand-content"
-          >
-
-            <div
-              className="seller-login-logo"
-            >
-
-              <div
-                className="seller-login-logo-icon"
-              >
-
-                <i
-                  className="bi bi-crown-fill"
-                  aria-hidden="true"
-                />
-
-              </div>
-
-
-              <div
-                className="seller-login-logo-text"
-              >
-
-                <strong>
-                  SJR
-                </strong>
-
-                <span>
-                  CROWNIA
-                </span>
-
-              </div>
-
-            </div>
-
-
-            <div
-              className="seller-login-brand-heading"
-            >
-
-              <span
-                className="seller-login-eyebrow"
-              >
-                SELLER PORTAL
-              </span>
-
-
-              <h1>
-                Grow Your
-                <br />
-                Business With Us.
-              </h1>
-
-
-              <p>
-                Manage your products, categories,
-                inventory and orders from one
-                powerful seller dashboard.
-              </p>
-
-            </div>
-
-
-            <div
-              className="seller-login-features"
-            >
-
-              <div
-                className="seller-login-feature"
-              >
-
-                <div
-                  className="seller-login-feature-icon"
-                >
-
-                  <i
-                    className="bi bi-box-seam-fill"
-                    aria-hidden="true"
-                  />
-
-                </div>
-
-
-                <div>
-
-                  <strong>
-                    Product Management
-                  </strong>
-
-                  <span>
-                    Add and manage your products easily.
-                  </span>
-
-                </div>
-
-              </div>
-
-
-              <div
-                className="seller-login-feature"
-              >
-
-                <div
-                  className="seller-login-feature-icon"
-                >
-
-                  <i
-                    className="bi bi-diagram-3-fill"
-                    aria-hidden="true"
-                  />
-
-                </div>
-
-
-                <div>
-
-                  <strong>
-                    Category System
-                  </strong>
-
-                  <span>
-                    Organize your complete product hierarchy.
-                  </span>
-
-                </div>
-
-              </div>
-
-
-              <div
-                className="seller-login-feature"
-              >
-
-                <div
-                  className="seller-login-feature-icon"
-                >
-
-                  <i
-                    className="bi bi-graph-up-arrow"
-                    aria-hidden="true"
-                  />
-
-                </div>
-
-
-                <div>
-
-                  <strong>
-                    Business Dashboard
-                  </strong>
-
-                  <span>
-                    Track your seller activity in one place.
-                  </span>
-
-                </div>
-
-              </div>
-
-            </div>
-
-
-            <div
-              className="seller-login-brand-footer"
-            >
-
-              <span>
-                © {new Date().getFullYear()} SJR CROWNIA
-              </span>
-
-              <span>
-                Seller Portal
-              </span>
-
-            </div>
-
-          </div>
-
-        </aside>
-
-
-        {/* =================================================
-            FORM PANEL
-        ================================================= */}
-
-        <div
-          className="seller-login-form-panel"
-        >
-
-          <div
-            className="seller-login-form-wrapper"
-          >
-
-            {/* =================================================
-                MOBILE BRAND
-            ================================================= */}
-
-            <div
-              className="seller-login-mobile-brand"
-            >
-
-              <div
-                className="seller-login-mobile-logo"
-              >
-
-                <i
-                  className="bi bi-crown-fill"
-                  aria-hidden="true"
-                />
-
-              </div>
-
-
-              <div>
-
-                <strong>
-                  SJR CROWNIA
-                </strong>
-
-                <span>
-                  SELLER PORTAL
-                </span>
-
-              </div>
-
-            </div>
-
-
-            {/* =================================================
-                HEADER
-            ================================================= */}
-
-            <header
-              className="seller-login-form-header"
-            >
-
-              <div
-                className="seller-login-welcome-icon"
-              >
-
-                <i
-                  className="bi bi-person-badge-fill"
-                  aria-hidden="true"
-                />
-
-              </div>
-
-
-              <div>
-
-                <span>
-                  WELCOME BACK
-                </span>
-
-                <h2>
-                  Seller Login
-                </h2>
-
-                <p>
-                  Sign in to access your seller dashboard.
-                </p>
-
-              </div>
-
-            </header>
-
-
-            {/* =================================================
-                ERROR ALERT
-            ================================================= */}
-
-            {error && (
-
-              <div
-                className="
-                  seller-login-alert
-                  seller-login-alert-error
-                "
-                role="alert"
-                aria-live="assertive"
-              >
-
-                <i
-                  className="bi bi-exclamation-triangle-fill"
-                  aria-hidden="true"
-                />
-
-
-                <span>
-                  {error}
-                </span>
-
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setError("")
-                  }
-                  aria-label="Close error message"
-                >
-
-                  <i
-                    className="bi bi-x"
-                    aria-hidden="true"
-                  />
-
-                </button>
-
-              </div>
-
-            )}
-
-
-            {/* =================================================
-                SUCCESS ALERT
-            ================================================= */}
-
-            {success && (
-
-              <div
-                className="
-                  seller-login-alert
-                  seller-login-alert-success
-                "
-                role="status"
-                aria-live="polite"
-              >
-
-                <i
-                  className="bi bi-check-circle-fill"
-                  aria-hidden="true"
-                />
-
-
-                <span>
-                  {success}
-                </span>
-
-              </div>
-
-            )}
-
-
-            {/* =================================================
-                FORM
-            ================================================= */}
-
-            <form
-              className="seller-login-form"
-              onSubmit={handleSubmit}
-              noValidate
-            >
-
-              {/* =================================================
-                  EMAIL
-              ================================================= */}
-
-              <div
-                className={`
-                  seller-login-field
-                  ${
-                    fieldErrors.email
-                      ? "has-error"
-                      : ""
-                  }
-                `}
-              >
-
-                <div
-                  className="seller-login-label-row"
-                >
-
-                  <label
-                    htmlFor="seller-login-email"
-                  >
-
-                    Email Address
-
-                    <span
-                      className="required-mark"
-                      aria-hidden="true"
-                    >
-                      *
-                    </span>
-
-                  </label>
-
-
-                  <small>
-                    Required (*)
-                  </small>
-
-                </div>
-
-
-                <div
-                  className="seller-login-input-wrapper"
-                >
-
-                  <i
-                    className="bi bi-envelope-fill"
-                    aria-hidden="true"
-                  />
-
-
-                  <input
-                    id="seller-login-email"
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    placeholder="Enter your seller email"
-                    autoComplete="email"
-                    inputMode="email"
-                    maxLength={EMAIL_MAX_LENGTH}
-                    disabled={isBusy}
-                    required
-                    aria-required="true"
-                    aria-invalid={
-                      Boolean(
-                        fieldErrors.email
-                      )
-                    }
-                    aria-describedby={
-                      fieldErrors.email
-                        ? "seller-email-error"
-                        : "seller-email-help"
-                    }
-                    spellCheck={false}
-                  />
-
-                </div>
-
-
-                <div
-                  id="seller-email-help"
-                  className="seller-login-field-help"
-                >
-
-                  <span>
-                    Enter a valid seller email address.
-                  </span>
-
-                  <span>
-                    {formData.email.length}/
-                    {EMAIL_MAX_LENGTH}
-                  </span>
-
-                </div>
-
-
-                {fieldErrors.email && (
-
-                  <div
-                    id="seller-email-error"
-                    className="seller-login-field-error"
-                    role="alert"
-                  >
-
-                    <i
-                      className="bi bi-exclamation-circle-fill"
-                      aria-hidden="true"
-                    />
-
-                    <span>
-                      {fieldErrors.email}
-                    </span>
-
-                  </div>
-
-                )}
-
-              </div>
-
-
-              {/* =================================================
-                  PASSWORD
-              ================================================= */}
-
-              <div
-                className={`
-                  seller-login-field
-                  ${
-                    fieldErrors.password
-                      ? "has-error"
-                      : ""
-                  }
-                `}
-              >
-
-                <div
-                  className="seller-login-label-row"
-                >
-
-                  <label
-                    htmlFor="seller-login-password"
-                  >
-
-                    Password
-
-                    <span
-                      className="required-mark"
-                      aria-hidden="true"
-                    >
-                      *
-                    </span>
-
-                  </label>
-
-
-                  <button
-                    type="button"
-                    className="seller-login-forgot-button"
-                    onClick={
-                      handleForgotPassword
-                    }
-                    disabled={isBusy}
-                  >
-                    Forgot Password?
-                  </button>
-
-                </div>
-
-
-                <div
-                  className="seller-login-input-wrapper"
-                >
-
-                  <i
-                    className="bi bi-lock-fill"
-                    aria-hidden="true"
-                  />
-
-
-                  <input
-                    id="seller-login-password"
-                    type={
-                      showPassword
-                        ? "text"
-                        : "password"
-                    }
-                    name="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    onBlur={handleBlur}
-                    placeholder="Enter your password"
-                    autoComplete="current-password"
-                    minLength={PASSWORD_MIN_LENGTH}
-                    maxLength={PASSWORD_MAX_LENGTH}
-                    disabled={isBusy}
-                    required
-                    aria-required="true"
-                    aria-invalid={
-                      Boolean(
-                        fieldErrors.password
-                      )
-                    }
-                    aria-describedby={
-                      fieldErrors.password
-                        ? "seller-password-error"
-                        : "seller-password-help"
-                    }
-                  />
-
-
-                  <button
-                    type="button"
-                    className="seller-login-password-toggle"
-                    onClick={togglePassword}
-                    disabled={isBusy}
-                    aria-label={
-                      showPassword
-                        ? "Hide password"
-                        : "Show password"
-                    }
-                  >
-
-                    <i
-                      className={
-                        showPassword
-                          ? "bi bi-eye-slash-fill"
-                          : "bi bi-eye-fill"
-                      }
-                      aria-hidden="true"
-                    />
-
-                  </button>
-
-                </div>
-
-
-                <div
-                  id="seller-password-help"
-                  className="seller-login-field-help"
-                >
-
-                  <span>
-                    Minimum {PASSWORD_MIN_LENGTH} characters
-                  </span>
-
-                  <span>
-                    {formData.password.length}/
-                    {PASSWORD_MAX_LENGTH}
-                  </span>
-
-                </div>
-
-
-                {fieldErrors.password && (
-
-                  <div
-                    id="seller-password-error"
-                    className="seller-login-field-error"
-                    role="alert"
-                  >
-
-                    <i
-                      className="bi bi-exclamation-circle-fill"
-                      aria-hidden="true"
-                    />
-
-                    <span>
-                      {fieldErrors.password}
-                    </span>
-
-                  </div>
-
-                )}
-
-              </div>
-
-
-              {/* =================================================
-                  VERIFICATION METHOD
-              ================================================= */}
-
-              <div
-                className={`
-                  seller-login-field
-                  ${
-                    fieldErrors.verificationMethod
-                      ? "has-error"
-                      : ""
-                  }
-                `}
-              >
-
-                <div
-                  className="seller-login-label-row"
-                >
-
-                  <label
-                    htmlFor="seller-login-verification"
-                  >
-
-                    Verification Method
-
-                    <span
-                      className="required-mark"
-                      aria-hidden="true"
-                    >
-                      *
-                    </span>
-
-                  </label>
-
-
-                  <small>
-                    Required (*)
-                  </small>
-
-                </div>
-
-
-                <div
-                  id="seller-login-verification"
-                  className="seller-login-verification-methods"
-                  role="radiogroup"
-                  aria-label="Verification method"
-                  aria-required="true"
-                  aria-invalid={
-                    Boolean(
-                      fieldErrors.verificationMethod
-                    )
-                  }
-                >
-
-                  {VERIFICATION_METHODS.map(
-                    method => {
-
-                      const selected =
-                        formData.verificationMethod ===
-                        method.value;
-
-
-                      return (
-
-                        <button
-                          key={
-                            method.value
-                          }
-                          type="button"
-                          className={`
-                            seller-login-verification-option
-                            ${
-                              selected
-                                ? "active"
-                                : ""
-                            }
-                          `}
-                          onClick={() =>
-                            handleVerificationMethodChange(
-                              method.value
-                            )
-                          }
-                          disabled={isBusy}
-                          role="radio"
-                          aria-checked={
-                            selected
-                          }
-                          aria-label={
-                            `${method.label}: ${method.description}`
-                          }
-                        >
-
-                          <span
-                            className="seller-login-verification-icon"
-                          >
-
-                            <i
-                              className={`bi ${method.icon}`}
-                              aria-hidden="true"
-                            />
-
-                          </span>
-
-
-                          <span
-                            className="seller-login-verification-content"
-                          >
-
-                            <strong>
-                              {method.label}
-                            </strong>
-
-                            <small>
-                              {method.description}
-                            </small>
-
-                          </span>
-
-
-                          <span
-                            className="seller-login-verification-check"
-                            aria-hidden="true"
-                          >
-
-                            <i
-                              className="bi bi-check-circle-fill"
-                            />
-
-                          </span>
-
-                        </button>
-
-                      );
-
-                    }
-                  )}
-
-                </div>
-
-
-                <div
-                  className="seller-login-field-help"
-                >
-
-                  <span>
-                    Select where you want to receive your login OTP.
-                  </span>
-
-                </div>
-
-
-                {fieldErrors.verificationMethod && (
-
-                  <div
-                    className="seller-login-field-error"
-                    role="alert"
-                  >
-
-                    <i
-                      className="bi bi-exclamation-circle-fill"
-                      aria-hidden="true"
-                    />
-
-                    <span>
-                      {
-                        fieldErrors
-                          .verificationMethod
-                      }
-                    </span>
-
-                  </div>
-
-                )}
-
-              </div>
-
-
-              {/* =================================================
-                  REMEMBER ME
-              ================================================= */}
-
-              <div
-                className="seller-login-options"
-              >
-
-                <label
-                  className="seller-login-checkbox"
-                >
-
-                  <input
-                    type="checkbox"
-                    name="rememberMe"
-                    checked={
-                      formData.rememberMe
-                    }
-                    onChange={handleChange}
-                    disabled={isBusy}
-                  />
-
-
-                  <span
-                    className="seller-login-checkbox-mark"
-                    aria-hidden="true"
-                  >
-
-                    <i
-                      className="bi bi-check"
-                    />
-
-                  </span>
-
-
-                  <span>
-                    Remember me
-                  </span>
-
-                </label>
-
-              </div>
-
-
-              {/* =================================================
-                  SUBMIT BUTTON
-              ================================================= */}
-
-              <button
-                type="submit"
-                className="seller-login-submit"
-                disabled={isBusy}
-                aria-disabled={isBusy}
-              >
-
-                {isBusy ? (
-
-                  <>
-
-                    <span
-                      className="seller-login-spinner"
-                      aria-hidden="true"
-                    />
-
-                    <span>
-                      Sending OTP...
-                    </span>
-
-                  </>
-
-                ) : (
-
-                  <>
-
-                    <span>
-                      Continue
-                    </span>
-
-                    <i
-                      className="bi bi-arrow-right"
-                      aria-hidden="true"
-                    />
-
-                  </>
-
-                )}
-
-              </button>
-
-            </form>
-
-
-            {/* =================================================
-                REGISTER
-            ================================================= */}
-
-            <div
-              className="seller-login-register"
-            >
-
-              <span>
-                Don't have a seller account?
-              </span>
-
-
-              <Link
-                to={REGISTER_ROUTE}
-              >
-
-                Create Seller Account
-
-                <i
-                  className="bi bi-arrow-up-right"
-                  aria-hidden="true"
-                />
-
-              </Link>
-
-            </div>
-
-
-            {/* =================================================
-                SECURITY
-            ================================================= */}
-
-            <div
-              className="seller-login-security"
-            >
-
-              <div
-                className="seller-login-security-icon"
-              >
-
-                <i
-                  className="bi bi-shield-lock-fill"
-                  aria-hidden="true"
-                />
-
-              </div>
-
-
-              <div>
-
-                <strong>
-                  Secure Seller Access
-                </strong>
-
-                <span>
-                  Password verification is followed by OTP verification.
-                </span>
-
-              </div>
-
-            </div>
-
-
-            {/* =================================================
-                BACK TO STORE
-            ================================================= */}
-
-            <Link
-              to="/"
-              className="seller-login-home-link"
-            >
-
-              <i
-                className="bi bi-arrow-left"
-                aria-hidden="true"
-              />
-
-              Back to Store
-
-            </Link>
-
-          </div>
-
+      {/* TOP BRAND (Floating) */}
+      <div className="mb-10 flex flex-col items-center justify-center animate-seller-fade-up">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-seller-gold-200 bg-white p-2 shadow-sm">
+          <img src="/images/sjr-crownia.png" alt="Logo" className="h-full w-full object-contain" onError={(e) => { e.target.style.display = 'none'; e.target.nextSibling.style.display = 'block'; }} />
+          <i className="bi bi-crown-fill hidden text-2xl text-seller-gold-500" />
         </div>
+        <h1 className="mt-4 text-lg font-bold tracking-widest text-seller-navy">SJR CROWNIA</h1>
+        <span className="text-[10px] font-semibold tracking-[0.2em] text-seller-gold-600">SELLER PORTAL</span>
+      </div>
 
-      </section>
+      {/* GLASSMORPHIC CARD */}
+      <div className="w-full max-w-md overflow-hidden rounded-3xl border border-white/60 bg-white/80 shadow-[0_8px_40px_rgb(0,0,0,0.04)] backdrop-blur-xl animate-seller-fade-up" style={{ animationDelay: "100ms" }}>
+        <div className="p-6 sm:p-8">
+          
+          <div className="mb-8 text-center">
+            <h2 className="text-2xl font-semibold text-seller-navy">Welcome back</h2>
+            <p className="mt-1 text-sm text-seller-muted">Sign in to access your seller dashboard.</p>
+          </div>
 
+          {/* ALERTS */}
+          {error && (
+            <div role="alert" className="mb-6 flex items-start gap-3 rounded-xl border border-seller-danger-200 bg-seller-danger-50 px-4 py-3 text-sm text-seller-danger-700 animate-seller-shake">
+              <i className="bi bi-exclamation-triangle-fill mt-0.5 shrink-0" />
+              <span className="flex-1">{error}</span>
+              <button type="button" onClick={() => setError("")} className="shrink-0 text-seller-danger-400 hover:text-seller-danger-600">
+                <i className="bi bi-x text-base" />
+              </button>
+            </div>
+          )}
+
+          {success && (
+            <div role="status" className="mb-6 flex items-start gap-3 rounded-xl border border-seller-success-200 bg-seller-success-50 px-4 py-3 text-sm text-seller-success-700 animate-seller-slide-down">
+              <i className="bi bi-check-circle-fill mt-0.5 shrink-0" />
+              <span>{success}</span>
+            </div>
+          )}
+
+          <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-5">
+            
+            {/* EMAIL */}
+            <div>
+              <label htmlFor="seller-login-email" className="mb-1.5 block text-sm font-medium text-seller-text-secondary">
+                Email Address <span className="text-seller-danger-500">*</span>
+              </label>
+              <div className={`flex min-h-[48px] items-center gap-2.5 rounded-xl border bg-white px-3.5 py-2.5 transition-all duration-200 focus-within:ring-1 focus-within:ring-offset-0 ${
+                fieldErrors.email ? "border-seller-danger-300 focus-within:border-seller-danger-500 focus-within:ring-seller-danger-500" : "border-seller-border focus-within:border-seller-gold-500 focus-within:ring-seller-gold-500"
+              }`}>
+                <i className="bi bi-envelope-fill shrink-0 text-seller-text-faint" />
+                <input
+                  id="seller-login-email" type="email" name="email" value={formData.email}
+                  onChange={handleChange} onBlur={handleBlur} placeholder="seller@example.com"
+                  autoComplete="email" inputMode="email" maxLength={EMAIL_MAX_LENGTH} disabled={isBusy} required
+                  className="w-full bg-transparent text-sm text-seller-navy outline-none placeholder:text-seller-text-faint focus:ring-0 focus:outline-none disabled:opacity-60"
+                />
+              </div>
+              {fieldErrors.email && <small className="mt-1.5 flex items-center gap-1.5 text-xs text-seller-danger-600"><i className="bi bi-exclamation-circle-fill" />{fieldErrors.email}</small>}
+            </div>
+
+            {/* PASSWORD */}
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <label htmlFor="seller-login-password" className="text-sm font-medium text-seller-text-secondary">
+                  Password <span className="text-seller-danger-500">*</span>
+                </label>
+                <button type="button" onClick={() => !isBusy && navigate(FORGOT_PASSWORD_ROUTE)} disabled={isBusy} className="text-xs font-semibold text-seller-gold-600 hover:text-seller-gold-700 transition disabled:opacity-50">
+                  Forgot?
+                </button>
+              </div>
+              <div className={`flex min-h-[48px] items-center gap-2.5 rounded-xl border bg-white px-3.5 py-2.5 transition-all duration-200 focus-within:ring-1 focus-within:ring-offset-0 ${
+                fieldErrors.password ? "border-seller-danger-300 focus-within:border-seller-danger-500 focus-within:ring-seller-danger-500" : "border-seller-border focus-within:border-seller-gold-500 focus-within:ring-seller-gold-500"
+              }`}>
+                <i className="bi bi-lock-fill shrink-0 text-seller-text-faint" />
+                <input
+                  id="seller-login-password" type={showPassword ? "text" : "password"} name="password"
+                  value={formData.password} onChange={handleChange} onBlur={handleBlur}
+                  placeholder="••••••••" autoComplete="current-password" maxLength={PASSWORD_MAX_LENGTH} disabled={isBusy} required
+                  className="w-full bg-transparent text-sm text-seller-navy outline-none placeholder:text-seller-text-faint focus:ring-0 focus:outline-none disabled:opacity-60"
+                />
+                <button type="button" onClick={() => !isBusy && setShowPassword(!showPassword)} disabled={isBusy} className="shrink-0 text-seller-text-faint transition hover:text-seller-navy disabled:cursor-not-allowed focus:outline-none">
+                  <i className={showPassword ? "bi bi-eye-slash-fill" : "bi bi-eye-fill"} />
+                </button>
+              </div>
+              {fieldErrors.password && <small className="mt-1.5 flex items-center gap-1.5 text-xs text-seller-danger-600"><i className="bi bi-exclamation-circle-fill" />{fieldErrors.password}</small>}
+            </div>
+
+            {/* VERIFICATION METHOD (2026 PILL SWITCHER) */}
+            <div className="mt-2">
+              <label className="mb-1.5 block text-sm font-medium text-seller-text-secondary">
+                Verification Method
+              </label>
+              <div className="grid grid-cols-3 gap-1 rounded-xl bg-seller-ivory-dark/60 p-1.5" role="radiogroup">
+                {VERIFICATION_METHODS.map((method) => {
+                  const selected = formData.verificationMethod === method.value;
+                  return (
+                    <button
+                      key={method.value} type="button" onClick={() => handleVerificationMethodChange(method.value)}
+                      disabled={isBusy} role="radio" aria-checked={selected}
+                      className={`flex items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-sm font-medium transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none ${
+                        selected ? "bg-white text-seller-navy shadow-sm ring-1 ring-black/5" : "text-seller-muted hover:text-seller-navy"
+                      }`}
+                    >
+                      <i className={`bi ${method.icon} ${selected ? "text-seller-gold-600" : "text-seller-text-faint"}`} />
+                      <span className="hidden sm:inline">{method.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* REMEMBER ME */}
+            <div className="mt-1">
+              <label className="flex cursor-pointer items-center gap-3 text-sm text-seller-muted">
+                <input type="checkbox" name="rememberMe" checked={formData.rememberMe} onChange={handleChange} disabled={isBusy} className="peer sr-only" />
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md border border-seller-border-medium text-transparent transition-colors peer-checked:border-seller-gold-500 peer-checked:bg-seller-gold-500 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-seller-gold-200">
+                  <i className="bi bi-check text-sm" />
+                </span>
+                <span>Remember me for 30 days</span>
+              </label>
+            </div>
+
+            {/* SUBMIT BUTTON */}
+            <button
+              type="submit" disabled={isBusy}
+              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-seller-navy px-5 py-3.5 text-sm font-semibold text-white shadow-[0_4px_14px_0_rgb(7,29,73,0.2)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-seller-navy-hover hover:shadow-[0_6px_20px_rgb(7,29,73,0.3)] active:translate-y-0 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 focus:outline-none focus:ring-2 focus:ring-seller-navy focus:ring-offset-2"
+            >
+              {isBusy ? <><Spinner /> Sending OTP...</> : <>Continue to Verification <i className="bi bi-arrow-right" /></>}
+            </button>
+          </form>
+
+          {/* REGISTER LINK */}
+          <div className="mt-8 text-center text-sm text-seller-muted">
+            Don't have a seller account?{" "}
+            <Link to={REGISTER_ROUTE} className="font-semibold text-seller-gold-700 transition hover:text-seller-gold-800">
+              Sign up
+            </Link>
+          </div>
+        </div>
+      </div>
+      
+      {/* FOOTER */}
+      <div className="mt-10 flex w-full max-w-md items-center justify-between text-xs text-seller-text-faint animate-seller-fade-up" style={{ animationDelay: "200ms" }}>
+        <Link to="/" className="flex items-center gap-1.5 transition hover:text-seller-navy">
+          <i className="bi bi-arrow-left" /> Back to Store
+        </Link>
+        <span>© {new Date().getFullYear()} SJR CROWNIA</span>
+      </div>
+      
     </main>
-
   );
-
 };
-
 
 export default SellerLogin;

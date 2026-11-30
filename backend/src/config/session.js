@@ -6,390 +6,147 @@
 
    FILE:
    src/config/session.js
-
-   RESPONSIBILITY
-   ---------------------------------------------------------
-   ✅ Configure express-session
-   ✅ Store sessions in MySQL through Sequelize
-   ✅ Create / initialize Sessions table
-   ✅ Configure session cookie
-   ✅ Support localhost development
-   ✅ Support production HTTPS
-   ✅ Automatically remove expired sessions
-   ✅ Export session middleware and store
-
-   SESSION FLOW
-   ---------------------------------------------------------
-   Client
-      ↓
-   Express Session
-      ↓
-   Sequelize Session Store
-      ↓
-   MySQL
 ========================================================= */
-
 
 /* =========================================================
    PACKAGES
-========================================================= */
+   ========================================================= */
 
 const session = require("express-session");
-
-const SequelizeStoreFactory =
-    require("connect-session-sequelize");
-
+const SequelizeStoreFactory = require("connect-session-sequelize");
 
 /* =========================================================
    CREATE SEQUELIZE SESSION STORE CLASS
-========================================================= */
+   ========================================================= */
 
-const SequelizeStore =
-    SequelizeStoreFactory(session.Store);
-
+const SequelizeStore = SequelizeStoreFactory(session.Store);
 
 /* =========================================================
-   DATABASE
-========================================================= */
+   DATABASE & ENV
+   ========================================================= */
 
-const {
-    sequelize,
-} = require("./db");
-
-
-/* =========================================================
-   ENVIRONMENT
-========================================================= */
-
+const { sequelize } = require("./db");
 const env = require("./env");
-
 
 /* =========================================================
    VALIDATION
-========================================================= */
+   ========================================================= */
 
 if (!sequelize) {
-    throw new Error(
-        "❌ Sequelize instance is required for session store."
-    );
+    throw new Error("❌ Sequelize instance is required for session store.");
 }
-
 
 if (!env.sessionSecret) {
-    throw new Error(
-        "❌ SESSION_SECRET is missing."
-    );
+    throw new Error("❌ SESSION_SECRET is missing.");
 }
 
-
-if (
-    env.nodeEnv === "production" &&
-    env.sessionSecret === "change-this-session-secret"
-) {
-    throw new Error(
-        "❌ A strong SESSION_SECRET is required in production."
-    );
+if (env.nodeEnv === "production" && env.sessionSecret === "change-this-session-secret") {
+    throw new Error("❌ A strong SESSION_SECRET is required in production.");
 }
-
 
 /* =========================================================
    SESSION CONSTANTS
-========================================================= */
+   ========================================================= */
 
-const SESSION_COOKIE_NAME =
-    "sjr_crownia_session";
+const SESSION_COOKIE_NAME = "sjr_crownia_session";
+const SESSION_MAX_AGE = 24 * 60 * 60 * 1000; // 24 hours
+const SESSION_CHECK_INTERVAL = 15 * 60 * 1000; // 15 minutes
+const SESSION_TABLE_NAME = "Sessions";
 
-
-const SESSION_MAX_AGE =
-    24 * 60 * 60 * 1000; // 24 hours
-
-
-const SESSION_CHECK_INTERVAL =
-    15 * 60 * 1000; // 15 minutes
-
-
-const SESSION_TABLE_NAME =
-    "Sessions";
-
+const isProduction = env.nodeEnv === "production";
 
 /* =========================================================
    SESSION STORE
-========================================================= */
+   ========================================================= */
 
-const sessionStore =
-    new SequelizeStore({
-
-        /* ---------------------------------------------------
-           Sequelize database connection
-        --------------------------------------------------- */
-
-        db: sequelize,
-
-
-        /* ---------------------------------------------------
-           MySQL table name
-
-           IMPORTANT:
-           Must match the table queried by Sequelize.
-        --------------------------------------------------- */
-
-        tableName:
-            SESSION_TABLE_NAME,
-
-
-        /* ---------------------------------------------------
-           Automatically check expired sessions
-        --------------------------------------------------- */
-
-        checkExpirationInterval:
-            SESSION_CHECK_INTERVAL,
-
-
-        /* ---------------------------------------------------
-           Session expiration
-        --------------------------------------------------- */
-
-        expiration:
-            SESSION_MAX_AGE,
-
-
-        /* ---------------------------------------------------
-           Allow session touch/update
-        --------------------------------------------------- */
-
-        disableTouch:
-            false,
-
-    });
-
+const sessionStore = new SequelizeStore({
+    db: sequelize,
+    tableName: SESSION_TABLE_NAME,
+    checkExpirationInterval: SESSION_CHECK_INTERVAL,
+    expiration: SESSION_MAX_AGE,
+    disableTouch: false,
+});
 
 /* =========================================================
    SESSION STORE ERROR HANDLER
-========================================================= */
+   ========================================================= */
 
-sessionStore.on(
-    "error",
-    (error) => {
-
-        console.error(
-            "❌ Session store error:",
-            error?.message || error
-        );
-
-    }
-);
-
+sessionStore.on("error", (error) => {
+    console.error("❌ Session store error:", error?.message || error);
+});
 
 /* =========================================================
    INITIALIZE SESSION TABLE
    ---------------------------------------------------------
-   This is the important part for:
-
-   Table 'sjr_crownia.sessions' doesn't exist
-
-   Calling sync() here creates the Sessions table if it
-   does not already exist.
+   ✅ FIX: Explicitly pass { alter: false } to prevent
+   MySQL crashes if the table schema changes.
 ========================================================= */
 
 const initializeSessionStore = async () => {
-
     try {
-
-        /* -----------------------------------------------
-           Make sure database connection is available
-        ----------------------------------------------- */
-
         await sequelize.authenticate();
+        console.log("✅ Database connection available for sessions.");
 
-        console.log(
-            "✅ Database connection available for sessions."
-        );
+        // ✅ FIX: Explicitly avoid altering the table
+        await sessionStore.sync({ alter: false });
 
-
-        /* -----------------------------------------------
-           Create Sessions table if it doesn't exist
-        ----------------------------------------------- */
-
-        await sessionStore.sync();
-
-        console.log(
-            `✅ ${SESSION_TABLE_NAME} table is ready.`
-        );
-
-
+        console.log(`✅ ${SESSION_TABLE_NAME} table is ready.`);
         return sessionStore;
 
     } catch (error) {
-
-        console.error(
-            "❌ Failed to initialize session store."
-        );
-
-        console.error(
-            error?.message || error
-        );
-
+        console.error("❌ Failed to initialize session store.");
+        console.error(error?.message || error);
         throw error;
-
     }
-
 };
-
 
 /* =========================================================
    COOKIE CONFIGURATION
+   ---------------------------------------------------------
+   ✅ FIX: Added support for cookie.domain to enable
+   cross-subdomain WebSocket authentication in production.
 ========================================================= */
 
-const isProduction =
-    env.nodeEnv === "production";
-
-
 const cookieOptions = {
+    httpOnly: true,
+    secure: isProduction, // Requires HTTPS in production
+    
+    // ✅ FIX: Allow cross-origin cookies for WebSockets
+    sameSite: isProduction ? "none" : "lax",
+    
+    // ✅ FIX: If API is on api.domain.com and frontend is
+    // on app.domain.com, set COOKIE_DOMAIN=.domain.com in .env
+    domain: process.env.COOKIE_DOMAIN || undefined,
 
-    /* -----------------------------------------------------
-       Prevent JavaScript access to session cookie
-    ----------------------------------------------------- */
-
-    httpOnly:
-        true,
-
-
-    /* -----------------------------------------------------
-       HTTPS only in production
-    ----------------------------------------------------- */
-
-    secure:
-        isProduction,
-
-
-    /* -----------------------------------------------------
-       SameSite
-       
-       Development:
-          lax
-
-       Production:
-          none
-    ----------------------------------------------------- */
-
-    sameSite:
-        isProduction
-            ? "none"
-            : "lax",
-
-
-    /* -----------------------------------------------------
-       Session lifetime
-    ----------------------------------------------------- */
-
-    maxAge:
-        SESSION_MAX_AGE,
-
-
-    /* -----------------------------------------------------
-       Cookie available to entire application
-    ----------------------------------------------------- */
-
-    path:
-        "/",
-
+    maxAge: SESSION_MAX_AGE,
+    path: "/",
 };
-
 
 /* =========================================================
    SESSION MIDDLEWARE
-========================================================= */
+   ========================================================= */
 
-const sessionMiddleware =
-    session({
-
-        /* -------------------------------------------------
-           Cookie name
-        ------------------------------------------------- */
-
-        name:
-            SESSION_COOKIE_NAME,
-
-
-        /* -------------------------------------------------
-           Secret
-        ------------------------------------------------- */
-
-        secret:
-            env.sessionSecret,
-
-
-        /* -------------------------------------------------
-           Do not save unchanged sessions
-        ------------------------------------------------- */
-
-        resave:
-            false,
-
-
-        /* -------------------------------------------------
-           Do not create empty sessions
-        ------------------------------------------------- */
-
-        saveUninitialized:
-            false,
-
-
-        /* -------------------------------------------------
-           Refresh expiration when session is used
-        ------------------------------------------------- */
-
-        rolling:
-            true,
-
-
-        /* -------------------------------------------------
-           Sequelize / MySQL store
-        ------------------------------------------------- */
-
-        store:
-            sessionStore,
-
-
-        /* -------------------------------------------------
-           Cookie
-        ------------------------------------------------- */
-
-        cookie:
-            cookieOptions,
-
-    });
-
+const sessionMiddleware = session({
+    name: SESSION_COOKIE_NAME,
+    secret: env.sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    rolling: true,
+    store: sessionStore,
+    cookie: cookieOptions,
+});
 
 /* =========================================================
    EXPORT
-========================================================= */
+   ========================================================= */
 
 module.exports = {
-
-    /* Express middleware */
     sessionMiddleware,
-
-
-    /* Sequelize session store */
     sessionStore,
-
-
-    /* Initialize Sessions table */
     initializeSessionStore,
-
-
-    /* Cookie configuration */
     cookieOptions,
-
-
-    /* Constants */
     SESSION_COOKIE_NAME,
-
     SESSION_MAX_AGE,
-
     SESSION_CHECK_INTERVAL,
-
     SESSION_TABLE_NAME,
-
 };

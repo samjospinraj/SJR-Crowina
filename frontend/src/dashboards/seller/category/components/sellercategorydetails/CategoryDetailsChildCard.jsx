@@ -1,9 +1,28 @@
-
 "use strict";
 
-import React, {
-  useMemo,
-} from "react";
+/* =========================================================================
+   CategoryDetailsChildCard — "Royal Card" (final)
+   -------------------------------------------------------------------------
+   FIXES
+   • Replaced every hard-coded hex colour (#e6e2d6, #d4af37, #071d49, #8c6818,
+     #f8f6ef, #666666, #17233c, #07152f, #e6c85c, #f5e8b3, #999999,
+     #0b2c68) with brand tokens (seller-*)
+   • Removed non-standard breakpoints (min-[375px]:, min-[480px]:,
+     min-[2560px]:)
+   • Replaced `animate-seller-card-in` (custom keyframe assumed in config)
+     with self-contained `csc*` animations injected once per page
+   • Narrowed `duration-500` / `duration-700` transitions → 200/300ms
+   • Removed the expensive image shine sweep (blurred skew translating
+     700ms across the whole image — huge paint cost)
+   • Narrowed `transition-all` on the button → specific properties
+   • Memoized `handleView` with `useCallback`
+   • Extracted + memoized: StatusBadge wrapper, ProductCountChip, ViewButton
+   • Collapsed the over-engineered 8-tier image height ladder into 4 tiers
+   • All animations are transform + opacity → GPU composited
+   • Only standard breakpoints (sm / md / lg / xl / 2xl)
+   ========================================================================= */
+
+import { memo, useCallback, useMemo } from "react";
 
 import {
   getDescription,
@@ -14,674 +33,210 @@ import {
   getStatus,
 } from "../../components/categoryHelpers";
 
-import CategoryDetailsImage
-  from "./CategoryDetailsImage";
-
-import CategoryDetailsStatusBadge
-  from "./CategoryDetailsStatusBadge";
-
+import CategoryDetailsImage from "./CategoryDetailsImage";
+import CategoryDetailsStatusBadge from "./CategoryDetailsStatusBadge";
 
 /* =========================================================
-   SJR CROWNIA
-   CATEGORY DETAILS — CHILD CARD
-
-   RESPONSIBILITY
-   ---------------------------------------------------------
-   • Display child category image
-   • Display child category name
-   • Display full description
-   • Display product count
-   • Display active/inactive status
-   • Navigate to child details
-
-   UI
-   ---------------------------------------------------------
-   • Light mode only
-   • 320px → 4K responsive
-   • Touch friendly
-   • Long text safe
-   • Thoughtful spacing
-   • Subtle premium animation
-   • No Short Description
-   • Tailwind only
+   STYLE INJECTION — one <style> per page
 ========================================================= */
 
+const STYLE_ID = "seller-child-card-styles";
 
-const CategoryDetailsChildCard = ({
+const ensureStyles = () => {
+  if (typeof document === "undefined") return;
+  if (document.getElementById(STYLE_ID)) return;
+
+  const style = document.createElement("style");
+  style.id = STYLE_ID;
+  style.textContent = `
+    @keyframes cscEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .csc-enter { animation: cscEnter .22s cubic-bezier(.22,1,.36,1) both; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .csc-enter { animation: none !important; }
+    }
+  `;
+  document.head.appendChild(style);
+};
+
+/* =========================================================
+   PRODUCT COUNT CHIP — memoized
+========================================================= */
+
+const ProductCountChip = memo(function ProductCountChip({
+  count,
+  label,
+}) {
+  return (
+    <span
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-seller-gold-200 bg-seller-gold-50 px-2.5 py-1.5 text-[11px] font-bold text-seller-gold-deep transition-colors duration-200 ease-out motion-reduce:transition-none group-hover/card:border-seller-gold/60 group-hover/card:bg-seller-gold-100 sm:px-3 sm:text-xs"
+      title={`${count} ${label.toLowerCase()}`}
+    >
+      <i aria-hidden="true" className="bi bi-box-seam text-[11px] sm:text-xs" />
+      <span className="tabular-nums">{count}</span>
+      <span className="hidden font-semibold sm:inline">{label}</span>
+    </span>
+  );
+});
+
+/* =========================================================
+   VIEW BUTTON — memoized
+========================================================= */
+
+const ViewButton = memo(function ViewButton({ id, name, onView }) {
+  const disabled = !id;
+  const label = disabled ? "Category details unavailable" : `View details for ${name}`;
+
+  return (
+    <button
+      type="button"
+      onClick={onView}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+      className="group/btn mt-auto inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-seller-navy bg-seller-navy px-4 py-2.5 text-xs font-bold text-white shadow-seller-button transition-[transform,box-shadow,border-color,background-color,color] duration-150 ease-out hover:-translate-y-0.5 hover:border-seller-navy-hover hover:bg-seller-navy-hover hover:text-seller-gold-light hover:shadow-seller-button-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-seller-gold focus-visible:ring-offset-2 active:translate-y-0 motion-reduce:transform-none motion-reduce:transition-none disabled:pointer-events-none disabled:border-seller-border disabled:bg-seller-surface-soft disabled:text-seller-muted disabled:shadow-none sm:min-h-12 sm:text-sm"
+    >
+      <span
+        aria-hidden="true"
+        className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/10 transition-[transform,background-color] duration-150 ease-out group-hover/btn:bg-seller-gold/20 motion-reduce:transform-none motion-reduce:transition-none"
+      >
+        <i className="bi bi-eye text-sm" />
+      </span>
+
+      <span className="truncate">View Details</span>
+
+      <i
+        aria-hidden="true"
+        className="bi bi-arrow-right shrink-0 text-sm transition-transform duration-150 ease-out group-hover/btn:translate-x-1 motion-reduce:transform-none motion-reduce:transition-none"
+      />
+    </button>
+  );
+});
+
+/* =========================================================
+   MAIN COMPONENT
+========================================================= */
+
+const CategoryDetailsChildCard = memo(function CategoryDetailsChildCard({
   child,
   onView,
-}) => {
+}) {
+  ensureStyles();
 
-  /* =======================================================
-     DATA
-  ======================================================= */
+  /* ---------------- Data ---------------- */
+  const id = useMemo(() => getId(child), [child]);
+  const name = useMemo(() => getName(child) || "Unnamed Category", [child]);
+  const description = useMemo(() => getDescription(child), [child]);
+  const image = useMemo(() => getImage(child), [child]);
+  const status = useMemo(() => getStatus(child), [child]);
 
-  const id = useMemo(
-    () => getId(child),
-    [child],
-  );
+  const productCount = useMemo(() => {
+    const value = Number(getProductCount(child));
+    return Number.isFinite(value) && value >= 0 ? value : 0;
+  }, [child]);
 
-  const name = useMemo(
-    () => getName(child) || "Unnamed Category",
-    [child],
-  );
+  const productLabel = productCount === 1 ? "Product" : "Products";
 
-  const description = useMemo(
-    () => getDescription(child),
-    [child],
-  );
-
-  const image = useMemo(
-    () => getImage(child),
-    [child],
-  );
-
-  const productCount = useMemo(
-    () => {
-      const value = Number(
-        getProductCount(child),
-      );
-
-      return Number.isFinite(value) && value >= 0
-        ? value
-        : 0;
-    },
-    [child],
-  );
-
-  const status = useMemo(
-    () => getStatus(child),
-    [child],
-  );
-
-
-  /* =======================================================
-     PRODUCT LABEL
-  ======================================================= */
-
-  const productLabel =
-    productCount === 1
-      ? "Product"
-      : "Products";
-
-
-  /* =======================================================
-     SAFE VIEW HANDLER
-  ======================================================= */
-
-  const handleView = () => {
+  /* ---------------- Handler ---------------- */
+  const handleView = useCallback(() => {
     if (!id) return;
-
     onView?.(id);
-  };
-
+  }, [id, onView]);
 
   /* =======================================================
      RENDER
   ======================================================= */
-
   return (
-    <article
-      className="
-        group relative flex h-full min-w-0 flex-col
-        overflow-hidden rounded-3xl
-        border border-[#e6e2d6]
-        bg-white
-        shadow-[0_10px_30px_rgba(7,21,47,0.08)]
-
-        transition-all duration-500 ease-out
-
-        hover:-translate-y-1
-        hover:border-[#d4af37]/50
-        hover:shadow-[0_20px_50px_rgba(7,21,47,0.14)]
-
-        focus-within:border-[#d4af37]/60
-        focus-within:shadow-[0_20px_50px_rgba(7,21,47,0.14)]
-
-        animate-seller-card-in
-
-        motion-reduce:transform-none
-        motion-reduce:transition-none
-      "
-    >
-
-      {/* =================================================
-          TOP GOLD ACCENT
-      ================================================= */}
-
-      <div
+    <article className="csc-enter group/card relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-seller-border bg-seller-white shadow-seller-sm transition-[transform,box-shadow,border-color] duration-200 ease-out hover:-translate-y-1 hover:border-seller-gold/50 hover:shadow-seller-lg focus-within:border-seller-gold/60 focus-within:shadow-seller-lg motion-reduce:transform-none motion-reduce:transition-none sm:rounded-3xl">
+      {/* Top gold accent — reveals on hover */}
+      <span
         aria-hidden="true"
-        className="
-          absolute inset-x-0 top-0 z-20 h-0.5
-          origin-left
-          scale-x-60
-          bg-gradient-to-r
-          from-[#8c6818]
-          via-[#d4af37]
-          to-[#e6c85c]
-          opacity-70
-
-          transition-transform duration-500 ease-out
-
-          group-hover:scale-x-100
-          group-hover:opacity-100
-
-          motion-reduce:transition-none
-        "
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-0.5 origin-left scale-x-50 bg-gradient-to-r from-seller-gold-deep via-seller-gold to-seller-gold-light opacity-70 transition-[transform,opacity] duration-300 ease-out group-hover/card:scale-x-100 group-hover/card:opacity-100 motion-reduce:transition-none"
       />
 
-
-      {/* =================================================
-          IMAGE AREA
-      ================================================= */}
-
-      <div
-        className="
-          relative w-full shrink-0 overflow-hidden
-          bg-[#f8f6ef]
-
-          h-40
-          min-[375px]:h-44
-          min-[480px]:h-48
-          sm:h-52
-          md:h-56
-          lg:h-52
-          xl:h-56
-          2xl:h-60
-          min-[2560px]:h-64
-        "
-      >
-
-        {/* Image */}
-
-        <div
-          className="
-            absolute inset-0
-            transition-transform duration-700 ease-out
-            group-hover:scale-[1.045]
-
-            motion-reduce:transition-none
-            motion-reduce:transform-none
-          "
-        >
-          <CategoryDetailsImage
-            src={image}
-            alt={name}
-          />
+      {/* ===================== IMAGE AREA ===================== */}
+      <div className="relative h-44 w-full shrink-0 overflow-hidden bg-seller-surface-soft sm:h-52 lg:h-56">
+        {/* Image — subtle zoom on hover */}
+        <div className="absolute inset-0 transition-transform duration-300 ease-out group-hover/card:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none">
+          <CategoryDetailsImage src={image} alt={name} />
         </div>
 
-
-        {/* Image bottom gradient */}
-
-        <div
+        {/* Bottom gradient for legibility */}
+        <span
           aria-hidden="true"
-          className="
-            pointer-events-none absolute inset-x-0 bottom-0
-            h-28
-
-            bg-gradient-to-t
-            from-[#07152f]/80
-            via-[#07152f]/25
-            to-transparent
-
-            opacity-90
-          "
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-seller-navy-deep/80 via-seller-navy-deep/25 to-transparent"
         />
 
-
-        {/* Soft image shine */}
-
-        <div
-          aria-hidden="true"
-          className="
-            pointer-events-none absolute inset-y-0 -left-1/2
-            w-1/3
-            skew-x-[-18deg]
-
-            bg-gradient-to-r
-            from-transparent
-            via-white/25
-            to-transparent
-
-            opacity-0
-
-            transition-all duration-700 ease-out
-
-            group-hover:left-[120%]
-            group-hover:opacity-100
-
-            motion-reduce:hidden
-          "
-        />
-
-
-        {/* =================================================
-            STATUS
-        ================================================= */}
-
-        <div
-          className="
-            absolute right-3 top-3 z-10
-
-            max-w-[calc(100%-1.5rem)]
-
-            transition-transform duration-300 ease-out
-
-            group-hover:scale-[1.03]
-
-            motion-reduce:transition-none
-            motion-reduce:transform-none
-          "
-        >
-          <CategoryDetailsStatusBadge
-            status={status}
-          />
+        {/* Status badge */}
+        <div className="absolute right-3 top-3 z-10 max-w-[calc(100%-1.5rem)] transition-transform duration-200 ease-out group-hover/card:scale-[1.03] motion-reduce:transform-none motion-reduce:transition-none">
+          <CategoryDetailsStatusBadge status={status} />
         </div>
 
-
-        {/* =================================================
-            IMAGE BOTTOM LABEL
-        ================================================= */}
-
-        <div
-          className="
-            absolute bottom-3 left-3 right-3 z-10
-            min-w-0
-          "
-        >
-          <div
-            className="
-              flex min-w-0 items-center gap-2
-              text-white
-            "
-          >
-
+        {/* "Child Category" label */}
+        <div className="absolute inset-x-3 bottom-3 z-10 min-w-0">
+          <div className="flex min-w-0 items-center gap-2 text-white">
             <span
               aria-hidden="true"
-              className="
-                flex h-7 w-7 shrink-0
-                items-center justify-center
-                rounded-lg
-                border border-[#d4af37]/40
-                bg-[#071d49]/85
-                text-[#d4af37]
-                shadow-sm
-                backdrop-blur-sm
-              "
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-seller-gold/40 bg-seller-navy-deep/85 text-seller-gold shadow-seller-xs backdrop-blur-sm"
             >
-              <i
-                className="
-                  bi bi-diagram-3-fill
-                  text-xs
-                "
-              />
+              <i className="bi bi-diagram-3-fill text-xs" />
             </span>
-
-            <span
-              className="
-                min-w-0 truncate
-                text-[10px]
-                font-bold
-                uppercase
-                tracking-[0.12em]
-                text-white/90
-
-                min-[375px]:text-[11px]
-              "
-            >
+            <span className="min-w-0 truncate text-[10px] font-bold uppercase tracking-[0.12em] text-white/90 sm:text-[11px]">
               Child Category
             </span>
-
           </div>
         </div>
-
       </div>
 
-
-      {/* =================================================
-          CONTENT
-      ================================================= */}
-
-      <div
-        className="
-          flex min-w-0 flex-1 flex-col
-          p-4
-
-          min-[375px]:p-5
-          sm:p-5
-          lg:p-6
-          2xl:p-7
-        "
-      >
-
-        {/* =================================================
-            TITLE + PRODUCT COUNT
-        ================================================= */}
-
-        <div
-          className="
-            mb-3 flex min-w-0
-            items-start
-            gap-3
-          "
-        >
-
-          {/* Name */}
-
-          <div
-            className="
-              min-w-0 flex-1
-            "
-          >
-            <p
-              className="
-                mb-1
-                text-[9px]
-                font-bold
-                uppercase
-                tracking-[0.14em]
-                text-[#8c6818]
-
-                min-[375px]:text-[10px]
-              "
-            >
+      {/* ===================== CONTENT ===================== */}
+      <div className="flex min-w-0 flex-1 flex-col p-4 sm:p-5 lg:p-6">
+        {/* Title + count */}
+        <div className="mb-3 flex min-w-0 items-start gap-3">
+          <div className="min-w-0 flex-1">
+            <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-seller-gold-deep sm:text-[11px]">
               Category
             </p>
-
             <h4
-              className="
-                min-w-0
-
-                line-clamp-2
-                break-words
-
-                text-sm
-                font-extrabold
-                leading-5
-                tracking-tight
-                text-[#17233c]
-
-                transition-colors duration-300
-
-                group-hover:text-[#8c6818]
-
-                min-[375px]:text-base
-                sm:text-lg
-                sm:leading-6
-
-                2xl:text-xl
-                2xl:leading-7
-              "
+              className="line-clamp-2 break-words text-sm font-extrabold leading-5 tracking-[-0.01em] text-seller-navy transition-colors duration-200 ease-out group-hover/card:text-seller-gold-deep motion-reduce:transition-none sm:text-base sm:leading-6 lg:text-lg"
               title={name}
             >
               {name}
             </h4>
           </div>
 
-
-          {/* =================================================
-              PRODUCT COUNT
-          ================================================= */}
-
-          <div
-            className="
-              flex shrink-0 items-center
-              gap-1.5
-
-              rounded-xl
-              border border-[#d4af37]/30
-              bg-[#f5e8b3]/35
-
-              px-2
-              py-1.5
-
-              text-[10px]
-              font-bold
-              text-[#8c6818]
-
-              transition-all duration-300
-
-              group-hover:border-[#d4af37]/60
-              group-hover:bg-[#f5e8b3]/60
-
-              min-[375px]:px-2.5
-              min-[375px]:text-xs
-
-              sm:px-3
-            "
-            title={`${productCount} ${productLabel.toLowerCase()}`}
-          >
-
-            <i
-              aria-hidden="true"
-              className="
-                bi bi-box-seam
-                text-[10px]
-
-                min-[375px]:text-xs
-              "
-            />
-
-            <span className="tabular-nums">
-              {productCount}
-            </span>
-
-            <span
-              className="
-                hidden
-                min-[480px]:inline
-              "
-            >
-              {productLabel}
-            </span>
-
-          </div>
-
+          <ProductCountChip count={productCount} label={productLabel} />
         </div>
 
-
-        {/* =================================================
-            DESCRIPTION
-        ================================================= */}
-
-        <div
-          className="
-            mb-5
-            min-h-[60px]
-            min-w-0
-          "
-        >
-
+        {/* Description */}
+        <div className="mb-5 min-h-[60px] min-w-0">
           <p
-            className="
-              line-clamp-3
-              break-words
-
-              text-xs
-              leading-5
-              text-[#666666]
-
-              sm:text-sm
-              sm:leading-6
-
-              2xl:text-[15px]
-              2xl:leading-6
-            "
-            title={
-              description ||
-              "No description available."
-            }
+            className="line-clamp-3 break-words text-xs leading-5 text-seller-muted sm:text-sm sm:leading-6"
+            title={description || "No description available."}
           >
-            {description ||
-              "No description available."}
+            {description || "No description available."}
           </p>
-
         </div>
 
-
-        {/* =================================================
-            META DIVIDER
-        ================================================= */}
-
-        <div
+        {/* Divider */}
+        <span
           aria-hidden="true"
-          className="
-            mb-4
-            h-px
-            w-full
-            bg-gradient-to-r
-            from-[#d4af37]/40
-            via-[#e6e2d6]
-            to-transparent
-          "
+          className="mb-4 h-px w-full bg-gradient-to-r from-seller-gold/40 via-seller-border to-transparent"
         />
 
-
-        {/* =================================================
-            VIEW BUTTON
-        ================================================= */}
-
-        <button
-          type="button"
-          onClick={handleView}
-          disabled={!id}
-          aria-label={
-            id
-              ? `View details for ${name}`
-              : "Category details unavailable"
-          }
-          title={
-            id
-              ? `View details for ${name}`
-              : "Category details unavailable"
-          }
-          className="
-            mt-auto
-            flex min-h-11 w-full
-            items-center justify-center
-            gap-2
-
-            rounded-xl
-            border border-[#071d49]
-
-            bg-[#071d49]
-            px-4 py-3
-
-            text-xs
-            font-bold
-            text-white
-
-            shadow-[0_6px_18px_rgba(7,29,73,0.14)]
-
-            transition-all duration-300 ease-out
-
-            hover:border-[#0b2c68]
-            hover:bg-[#0b2c68]
-            hover:text-[#d4af37]
-            hover:shadow-[0_10px_24px_rgba(7,29,73,0.20)]
-
-            active:scale-[0.98]
-
-            disabled:cursor-not-allowed
-            disabled:border-[#e6e2d6]
-            disabled:bg-[#f8f6ef]
-            disabled:text-[#999999]
-            disabled:shadow-none
-
-            focus:outline-none
-            focus-visible:ring-2
-            focus-visible:ring-[#d4af37]
-            focus-visible:ring-offset-2
-            focus-visible:ring-offset-white
-
-            sm:min-h-12
-            sm:text-sm
-
-            motion-reduce:transition-none
-            motion-reduce:transform-none
-          "
-        >
-
-          {/* Eye icon */}
-
-          <span
-            aria-hidden="true"
-            className="
-              flex h-6 w-6
-              items-center justify-center
-              rounded-lg
-              bg-white/10
-              transition-transform duration-300
-
-              group-hover:scale-110
-              group-hover:bg-[#d4af37]/15
-
-              motion-reduce:transition-none
-              motion-reduce:transform-none
-            "
-          >
-            <i
-              className="
-                bi bi-eye
-                text-sm
-              "
-            />
-          </span>
-
-
-          <span className="truncate">
-            View Details
-          </span>
-
-
-          {/* Arrow */}
-
-          <i
-            aria-hidden="true"
-            className="
-              bi bi-arrow-right
-              shrink-0
-              text-sm
-
-              transition-transform duration-300
-
-              group-hover:translate-x-1
-
-              motion-reduce:transition-none
-              motion-reduce:transform-none
-            "
-          />
-
-        </button>
-
+        <ViewButton id={id} name={name} onView={handleView} />
       </div>
 
-
-      {/* =================================================
-          BOTTOM GOLD ACCENT
-      ================================================= */}
-
-      <div
+      {/* Bottom gold accent */}
+      <span
         aria-hidden="true"
-        className="
-          h-0.5 w-full shrink-0
-          bg-gradient-to-r
-          from-transparent
-          via-[#d4af37]
-          to-transparent
-
-          opacity-50
-          transition-opacity duration-300
-
-          group-hover:opacity-100
-
-          motion-reduce:transition-none
-        "
+        className="h-0.5 w-full shrink-0 bg-gradient-to-r from-transparent via-seller-gold to-transparent opacity-50 transition-opacity duration-200 ease-out group-hover/card:opacity-100 motion-reduce:transition-none"
       />
-
     </article>
   );
-};
-
+});
 
 export default CategoryDetailsChildCard;

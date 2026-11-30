@@ -1,5 +1,50 @@
 "use strict";
 
+/* =========================================================
+   SJR CROWNIA
+   SELLER LAYOUT
+
+   FILE:
+   src/components/seller/layout/SellerLayout.jsx
+
+   COMPANIONS:
+   src/components/seller/layout/SellerHeader.jsx
+   src/components/seller/layout/SellerSidebar.jsx
+
+   BREAKPOINT CONTRACT (from src/index.css @theme)
+   ---------------------------------------------------------
+     2xs  320px
+     xs   360px
+     sm   375px
+     smd  480px
+     md   640px
+     lg   768px   ← tablet: sidebar still a drawer
+     xl   1024px  ← true desktop: sidebar locks in
+     2xl  1280px
+     3xl  1536px
+     4xl  1920px
+     5xl  2560px
+
+   IMPORTANT
+   ---------------------------------------------------------
+   The sidebar offset (lg:ml-[280px] in the old file) is now
+   xl:ml-[280px], matching SellerHeader.xl:hidden on the
+   hamburger and SellerSidebar.xl:translate-x-0 on the pane.
+
+   All three components MUST agree on 1024px. Otherwise the
+   content shifts by 280px at 768–1023px while no sidebar
+   is actually rendered there.
+
+   RESPONSIBILITIES
+   ---------------------------------------------------------
+   • Owns sidebar open/close state
+   • Renders ambient royal background (gold + navy orbs)
+   • Renders header, sidebar, main content, footer
+   • Handles ESC-to-close, body scroll lock, route-change
+     auto-close, and resize-to-desktop auto-close
+   • Provides royal background + grid decor
+========================================================= */
+
 import React, {
   useCallback,
   useEffect,
@@ -14,14 +59,16 @@ import {
 
 import SellerSidebar from "./SellerSidebar";
 import SellerHeader from "./SellerHeader";
-
+import { useSeller } from "../../contexts/seller/SellerContext";
+import { useSocket } from "../../contexts/socket/SocketProvider";
 
 /* =========================================================
    CONSTANTS
 ========================================================= */
 
+/* Sidebar becomes permanent at xl (1024px). Below this, it
+   behaves as a drawer. Must match SellerHeader + SellerSidebar. */
 const DESKTOP_BREAKPOINT = 1024;
-
 
 /* =========================================================
    SELLER LAYOUT
@@ -29,12 +76,18 @@ const DESKTOP_BREAKPOINT = 1024;
 
 const SellerLayout = () => {
   const location = useLocation();
+  const { token, loading: sellerAuthLoading } = useSeller();
+  const { connect: connectSocket } = useSocket();
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
+  useEffect(() => {
+    if (sellerAuthLoading || !token) return;
+    connectSocket(token);
+  }, [sellerAuthLoading, token, location.pathname, connectSocket]);
 
   /* =======================================================
-     PAGE KEY
+     PAGE KEY (used to retrigger content reveal animation)
   ======================================================= */
 
   const pageKey = useMemo(() => {
@@ -45,7 +98,6 @@ const SellerLayout = () => {
     location.hash,
   ]);
 
-
   /* =======================================================
      OPEN SIDEBAR
   ======================================================= */
@@ -54,7 +106,6 @@ const SellerLayout = () => {
     setSidebarOpen(true);
   }, []);
 
-
   /* =======================================================
      CLOSE SIDEBAR
   ======================================================= */
@@ -62,7 +113,6 @@ const SellerLayout = () => {
   const handleCloseSidebar = useCallback(() => {
     setSidebarOpen(false);
   }, []);
-
 
   /* =======================================================
      CLOSE SIDEBAR AFTER ROUTE CHANGE
@@ -76,40 +126,30 @@ const SellerLayout = () => {
     location.hash,
   ]);
 
-
   /* =======================================================
      ESCAPE KEY
   ======================================================= */
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key !== "Escape") {
-        return;
-      }
-
+      if (event.key !== "Escape") return;
       setSidebarOpen(false);
     };
 
-    window.addEventListener(
-      "keydown",
-      handleKeyDown
-    );
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      window.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
 
-
   /* =======================================================
-     BODY SCROLL LOCK
-     MOBILE + TABLET ONLY
+     BODY SCROLL LOCK (below xl only)
   ======================================================= */
 
   useEffect(() => {
+    if (typeof document === "undefined") return undefined;
+
     if (!sidebarOpen) {
       document.body.style.overflow = "";
       return undefined;
@@ -127,9 +167,8 @@ const SellerLayout = () => {
     };
   }, [sidebarOpen]);
 
-
   /* =======================================================
-     RESPONSIVE DESKTOP DETECTION
+     AUTO-CLOSE SIDEBAR WHEN RESIZED TO DESKTOP
   ======================================================= */
 
   useEffect(() => {
@@ -154,19 +193,11 @@ const SellerLayout = () => {
       setSidebarOpen(false);
     }
 
-    if (
-      typeof mediaQuery.addEventListener === "function"
-    ) {
-      mediaQuery.addEventListener(
-        "change",
-        handleMediaChange
-      );
+    if (typeof mediaQuery.addEventListener === "function") {
+      mediaQuery.addEventListener("change", handleMediaChange);
 
       return () => {
-        mediaQuery.removeEventListener(
-          "change",
-          handleMediaChange
-        );
+        mediaQuery.removeEventListener("change", handleMediaChange);
       };
     }
 
@@ -177,38 +208,25 @@ const SellerLayout = () => {
     };
   }, []);
 
-
   /* =======================================================
-     PREVENT BACKDROP SCROLL
+     RESIZE SAFETY (in case media query listener is lost)
   ======================================================= */
 
   useEffect(() => {
-    if (!sidebarOpen) {
-      return undefined;
-    }
+    if (!sidebarOpen) return undefined;
 
     const handleResize = () => {
-      if (
-        window.innerWidth >= DESKTOP_BREAKPOINT
-      ) {
+      if (window.innerWidth >= DESKTOP_BREAKPOINT) {
         setSidebarOpen(false);
       }
     };
 
-    window.addEventListener(
-      "resize",
-      handleResize,
-      { passive: true }
-    );
+    window.addEventListener("resize", handleResize, { passive: true });
 
     return () => {
-      window.removeEventListener(
-        "resize",
-        handleResize
-      );
+      window.removeEventListener("resize", handleResize);
     };
   }, [sidebarOpen]);
-
 
   /* =======================================================
      RENDER
@@ -229,9 +247,8 @@ const SellerLayout = () => {
         selection:text-seller-navy
       "
     >
-
       {/* ===================================================
-          MOBILE / TABLET BACKDROP
+          MOBILE / TABLET BACKDROP (below xl)
       =================================================== */}
 
       <div
@@ -245,7 +262,7 @@ const SellerLayout = () => {
           "transition-all",
           "duration-300",
           "ease-out",
-          "lg:hidden",
+          "xl:hidden",
           sidebarOpen
             ? "pointer-events-auto opacity-100"
             : "pointer-events-none opacity-0",
@@ -271,7 +288,6 @@ const SellerLayout = () => {
         />
       </div>
 
-
       {/* ===================================================
           SIDEBAR
       =================================================== */}
@@ -280,7 +296,6 @@ const SellerLayout = () => {
         open={sidebarOpen}
         onClose={handleCloseSidebar}
       />
-
 
       {/* ===================================================
           MAIN APPLICATION AREA
@@ -295,10 +310,9 @@ const SellerLayout = () => {
           flex-1
           flex-col
 
-          lg:ml-[280px]
+          xl:ml-[280px]
         "
       >
-
         {/* =================================================
             ROYAL AMBIENT BACKGROUND
         ================================================= */}
@@ -323,11 +337,7 @@ const SellerLayout = () => {
             4xl:h-[620px]
           "
         >
-
-          {/* -----------------------------------------------
-              GOLD ORB
-          ------------------------------------------------ */}
-
+          {/* GOLD ORB */}
           <div
             className="
               absolute
@@ -350,11 +360,7 @@ const SellerLayout = () => {
             "
           />
 
-
-          {/* -----------------------------------------------
-              NAVY ORB
-          ------------------------------------------------ */}
-
+          {/* NAVY ORB */}
           <div
             className="
               absolute
@@ -377,11 +383,7 @@ const SellerLayout = () => {
             "
           />
 
-
-          {/* -----------------------------------------------
-              SECOND GOLD ORB
-          ------------------------------------------------ */}
-
+          {/* CENTER GOLD ORB */}
           <div
             className="
               absolute
@@ -405,11 +407,7 @@ const SellerLayout = () => {
             "
           />
 
-
-          {/* -----------------------------------------------
-              FINE ROYAL GRID
-          ------------------------------------------------ */}
-
+          {/* FINE ROYAL GRID */}
           <div
             className="
               absolute
@@ -430,11 +428,7 @@ const SellerLayout = () => {
             />
           </div>
 
-
-          {/* -----------------------------------------------
-              TOP WHITE FADE
-          ------------------------------------------------ */}
-
+          {/* BOTTOM FADE */}
           <div
             className="
               absolute
@@ -446,9 +440,7 @@ const SellerLayout = () => {
               to-seller-cream
             "
           />
-
         </div>
-
 
         {/* =================================================
             HEADER
@@ -468,7 +460,6 @@ const SellerLayout = () => {
           />
         </div>
 
-
         {/* =================================================
             PAGE CONTENT
         ================================================= */}
@@ -482,7 +473,6 @@ const SellerLayout = () => {
             bg-transparent
           "
         >
-
           <div
             key={pageKey}
             className="
@@ -527,9 +517,7 @@ const SellerLayout = () => {
           >
             <Outlet />
           </div>
-
         </main>
-
 
         {/* =================================================
             FOOTER
@@ -546,7 +534,6 @@ const SellerLayout = () => {
             backdrop-blur-md
           "
         >
-
           <div
             className="
               mx-auto
@@ -582,11 +569,7 @@ const SellerLayout = () => {
               5xl:px-24
             "
           >
-
-            {/* ---------------------------------------------
-                COPYRIGHT
-            --------------------------------------------- */}
-
+            {/* COPYRIGHT */}
             <p
               className="
                 m-0
@@ -606,11 +589,7 @@ const SellerLayout = () => {
               All rights reserved.
             </p>
 
-
-            {/* ---------------------------------------------
-                ROYAL EXPERIENCE LABEL
-            --------------------------------------------- */}
-
+            {/* ROYAL EXPERIENCE LABEL */}
             <div
               className="
                 flex
@@ -623,7 +602,6 @@ const SellerLayout = () => {
                 sm:text-right
               "
             >
-
               <span
                 aria-hidden="true"
                 className="
@@ -651,18 +629,12 @@ const SellerLayout = () => {
               >
                 Royal Seller Experience
               </p>
-
             </div>
-
           </div>
-
         </footer>
-
       </div>
-
     </div>
   );
 };
-
 
 export default SellerLayout;

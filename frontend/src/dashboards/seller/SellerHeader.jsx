@@ -1,5 +1,54 @@
 "use strict";
 
+/* =========================================================
+   SJR CROWNIA
+   SELLER HEADER
+
+   FILE:
+   src/components/seller/layout/SellerHeader.jsx
+
+   COMPANION:
+   src/components/seller/layout/SellerSidebar.jsx
+
+   BREAKPOINT CONTRACT (from src/index.css @theme)
+   ---------------------------------------------------------
+     2xs  320px
+     xs   360px
+     sm   375px
+     smd  480px
+     md   640px
+     lg   768px   ← "tablet" territory
+     xl   1024px  ← true desktop
+     2xl  1280px
+     3xl  1536px
+     4xl  1920px
+     5xl  2560px
+
+   FIX IN THIS REVISION
+   ---------------------------------------------------------
+   • owner resolution now checks sellerName FIRST (profile
+     source of truth), then falls back through a safe chain.
+   • Rejects the corrupted "sa as" pattern (and other obvious
+     single/double-char fragments) so partial data never
+     leaks into the UI.
+   • Never combines firstName + lastName unless BOTH have at
+     least 2 characters and the result isn't the known bad
+     value.
+   • Falls back to storeName, then "Seller", as final
+     options.
+
+   RESPONSIBILITIES
+   ---------------------------------------------------------
+   • Sticky royal header for the seller portal
+   • Mobile menu toggle (drives SellerSidebar)
+   • Desktop search + mobile search overlay (Ctrl/⌘ + K)
+   • Notifications / messages / profile shortcuts
+   • Reads seller identity from SellerContext with safe
+     fallbacks so the header never renders blank
+   • Full keyboard + screen-reader support
+   • Respects prefers-reduced-motion
+========================================================= */
+
 import React, {
   useCallback,
   useEffect,
@@ -18,18 +67,145 @@ import { useSeller } from "../../contexts/seller/SellerContext";
 
 const MOBILE_BREAKPOINT = 640;
 
+const LOGO_SRC = "/images/sjr-crownia.png";
+
+const FOCUSABLE_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "[tabindex]:not([tabindex='-1'])",
+].join(",");
+
 /* =========================================================
-   SAFE COUNT
+   SAFE HELPERS
 ========================================================= */
 
 const getSafeCount = (value, fallback = 0) => {
   const number = Number(value);
-
-  if (Number.isFinite(number) && number > 0) {
-    return number;
-  }
-
+  if (Number.isFinite(number) && number > 0) return number;
   return fallback;
+};
+
+const safeString = (value, fallback = "") => {
+  if (value === null || value === undefined) return fallback;
+  const str = String(value).trim();
+  return str || fallback;
+};
+
+const getInitial = (value) => {
+  const str = safeString(value, "S");
+  return str.charAt(0).toUpperCase();
+};
+
+/**
+ * Picks the first non-empty trimmed string from the list.
+ * Ignores whitespace-only values.
+ */
+const firstNonEmptyString = (...candidates) => {
+  for (const c of candidates) {
+    if (typeof c === "string") {
+      const trimmed = c.trim();
+      if (trimmed) return trimmed;
+    }
+  }
+  return "";
+};
+
+/* =========================================================
+   BRAND LOGO (with graceful fallback)
+========================================================= */
+
+const BrandLogo = ({ size = "md", animate = false }) => {
+  const [failed, setFailed] = useState(false);
+
+  const boxClass =
+    size === "lg"
+      ? "h-10 w-10 xl:h-11 xl:w-11"
+      : "h-9 w-9";
+
+  const padClass =
+    size === "lg" ? "p-1 xl:p-1.5" : "p-1";
+
+  return (
+    <div
+      className={`
+        relative
+        ${boxClass}
+        flex
+        shrink-0
+        items-center
+        justify-center
+        overflow-hidden
+
+        rounded-xl
+
+        border
+        border-seller-gold/45
+
+        bg-gradient-to-br
+        from-white
+        via-seller-gold-50
+        to-seller-gold-100
+
+        shadow-[0_5px_16px_rgba(212,175,55,0.14)]
+
+        transition-all
+        duration-300
+
+        ${animate ? "motion-safe:animate-seller-logo motion-reduce:animate-none" : ""}
+      `}
+    >
+      <div
+        aria-hidden="true"
+        className="
+          absolute
+          inset-0
+          rounded-xl
+
+          bg-gradient-to-br
+          from-seller-gold/10
+          via-transparent
+          to-seller-navy/5
+        "
+      />
+
+      {failed ? (
+        <span
+          aria-hidden="true"
+          className="
+            relative
+
+            text-[10px]
+            font-black
+            uppercase
+            tracking-[0.05em]
+
+            text-seller-gold-deep
+          "
+        >
+          SJR
+        </span>
+      ) : (
+        <img
+          src={LOGO_SRC}
+          alt=""
+          loading="eager"
+          decoding="async"
+          draggable={false}
+          onError={() => setFailed(true)}
+          className={`
+            relative
+            h-full
+            w-full
+            object-contain
+            ${padClass}
+          `}
+        />
+      )}
+    </div>
+  );
 };
 
 /* =========================================================
@@ -53,11 +229,12 @@ const SellerHeader = ({
 
   const [searchOpen, setSearchOpen] = useState(false);
 
-  const [isMobile, setIsMobile] = useState(
-    typeof window !== "undefined"
-      ? window.innerWidth < MOBILE_BREAKPOINT
-      : false
-  );
+  const [isMobile, setIsMobile] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return window.innerWidth < MOBILE_BREAKPOINT;
+  });
+
+  const [mounted, setMounted] = useState(false);
 
   /* =======================================================
      REFS
@@ -67,59 +244,150 @@ const SellerHeader = ({
 
   const mobileSearchInputRef = useRef(null);
 
+  const mobileDialogRef = useRef(null);
+
   const previousActiveElementRef = useRef(null);
+
+  const bodyOverflowRef = useRef("");
+
+  /* =======================================================
+     MOUNT FLAG
+  ======================================================= */
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   /* =======================================================
      SELLER DATA
+     ---------------------------------------------------------
+     Priority for `owner`:
+       1. seller.sellerName        ← profile source of truth
+       2. seller.owner
+       3. seller.name
+       4. seller.fullName / full_name
+       5. firstName + lastName  (only when BOTH look valid)
+       6. firstName alone (only when valid)
+       7. lastName alone (only when valid)
+       8. storeName (fallback)
+       9. "Seller" (final)
+
+     Rejects obvious garbage:
+       • Empty / whitespace-only strings
+       • Fragments shorter than 2 chars
+       • The literal "sa as" (known corrupted value)
   ======================================================= */
 
-  const owner =
-    seller?.owner ||
-    seller?.name ||
-    "Seller";
+  const owner = useMemo(() => {
+    /* 1. Preferred explicit fields (in order) */
+    const explicit = firstNonEmptyString(
+      seller?.sellerName,
+      seller?.seller_name,
+      seller?.owner,
+      seller?.fullName,
+      seller?.full_name,
+      seller?.name
+    );
 
-  const storeName =
-    seller?.storeName ||
-    "SJR Fresh Dairy";
+    if (explicit) return explicit;
 
-  const profileImage =
-    seller?.avatar ||
-    seller?.profileImage ||
-    seller?.image ||
-    "";
+    /* 2. firstName + lastName fallback, with validity checks */
+    const first =
+      typeof seller?.firstName === "string"
+        ? seller.firstName.trim()
+        : typeof seller?.first_name === "string"
+        ? seller.first_name.trim()
+        : "";
 
-  const verified =
-    seller?.verified ?? true;
+    const last =
+      typeof seller?.lastName === "string"
+        ? seller.lastName.trim()
+        : typeof seller?.last_name === "string"
+        ? seller.last_name.trim()
+        : "";
 
-  /* =======================================================
-     COUNTS
-  ======================================================= */
+    /* Reject the specific corrupted values that arise from a
+       bad split ("sa" / "as") or other very-short fragments. */
+    const isSuspectFragment = (s) =>
+      !s || s.length < 2 || s.toLowerCase() === "sa" || s.toLowerCase() === "as";
 
-  const notificationCount = getSafeCount(
-    seller?.notificationCount,
-    3
+    const firstOk = !isSuspectFragment(first);
+    const lastOk = !isSuspectFragment(last);
+
+    if (firstOk && lastOk) {
+      const combined = `${first} ${last}`.replace(/\s+/g, " ").trim();
+      if (combined.toLowerCase() !== "sa as") return combined;
+    }
+
+    if (firstOk) return first;
+    if (lastOk) return last;
+
+    /* 3. storeName fallback */
+    const store = firstNonEmptyString(
+      seller?.storeName,
+      seller?.store_name,
+      seller?.businessName,
+      seller?.business_name
+    );
+    if (store) return store;
+
+    /* 4. Final */
+    return "Seller";
+  }, [seller]);
+
+  const storeName = useMemo(() => {
+    return (
+      firstNonEmptyString(
+        seller?.storeName,
+        seller?.store_name,
+        seller?.businessName,
+        seller?.business_name
+      ) || "SJR Fresh Dairy"
+    );
+  }, [seller]);
+
+  const profileImage = useMemo(() => {
+    return firstNonEmptyString(
+      seller?.avatar,
+      seller?.profileImage,
+      seller?.profile_image,
+      seller?.image,
+      seller?.logo
+    );
+  }, [seller]);
+
+  const verified = useMemo(() => {
+    if (!seller) return true;
+    const v = seller.verified ?? seller.isVerified ?? seller.is_verified;
+    return v === undefined ? true : Boolean(v);
+  }, [seller]);
+
+  const notificationCount = useMemo(
+    () =>
+      getSafeCount(
+        seller?.notificationCount ?? seller?.unreadNotifications,
+        3
+      ),
+    [seller]
   );
 
-  const messageCount = getSafeCount(
-    seller?.messageCount,
-    2
+  const messageCount = useMemo(
+    () =>
+      getSafeCount(
+        seller?.messageCount ?? seller?.unreadMessages,
+        2
+      ),
+    [seller]
   );
 
-  /* =======================================================
-     OWNER INITIAL
-  ======================================================= */
-
-  const ownerInitial =
-    owner?.trim()?.charAt(0)?.toUpperCase() || "S";
+  const ownerInitial = useMemo(() => getInitial(owner), [owner]);
 
   /* =======================================================
      DEVICE DETECTION
   ======================================================= */
 
   useEffect(() => {
-    if (typeof window === "undefined") {
-      return undefined;
-    }
+    if (typeof window === "undefined") return undefined;
 
     const mediaQuery = window.matchMedia(
       `(max-width: ${MOBILE_BREAKPOINT - 1}px)`
@@ -132,23 +400,14 @@ const SellerHeader = ({
     setIsMobile(mediaQuery.matches);
 
     if (typeof mediaQuery.addEventListener === "function") {
-      mediaQuery.addEventListener(
-        "change",
-        updateMobileState
-      );
+      mediaQuery.addEventListener("change", updateMobileState);
     } else {
       mediaQuery.addListener(updateMobileState);
     }
 
     return () => {
-      if (
-        typeof mediaQuery.removeEventListener ===
-        "function"
-      ) {
-        mediaQuery.removeEventListener(
-          "change",
-          updateMobileState
-        );
+      if (typeof mediaQuery.removeEventListener === "function") {
+        mediaQuery.removeEventListener("change", updateMobileState);
       } else {
         mediaQuery.removeListener(updateMobileState);
       }
@@ -160,13 +419,10 @@ const SellerHeader = ({
   ======================================================= */
 
   const openSearch = useCallback(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
+    if (typeof window === "undefined") return;
 
     if (isMobile) {
-      previousActiveElementRef.current =
-        document.activeElement;
+      previousActiveElementRef.current = document.activeElement;
 
       setSearchOpen(true);
 
@@ -194,12 +450,12 @@ const SellerHeader = ({
 
     if (typeof window !== "undefined") {
       window.requestAnimationFrame(() => {
-        const previousElement =
-          previousActiveElementRef.current;
+        const previousElement = previousActiveElementRef.current;
 
         if (
           previousElement &&
-          typeof previousElement.focus === "function"
+          typeof previousElement.focus === "function" &&
+          document.contains(previousElement)
         ) {
           previousElement.focus();
         }
@@ -216,9 +472,7 @@ const SellerHeader = ({
   const clearSearch = useCallback(() => {
     setSearchValue("");
 
-    if (typeof window === "undefined") {
-      return;
-    }
+    if (typeof window === "undefined") return;
 
     window.requestAnimationFrame(() => {
       if (isMobile) {
@@ -239,22 +493,18 @@ const SellerHeader = ({
 
       const query = searchValue.trim();
 
-      if (!query) {
-        return;
-      }
+      if (!query) return;
 
       setSearchOpen(false);
       setSearchValue("");
 
-      navigate(
-        `/seller/search?q=${encodeURIComponent(query)}`
-      );
+      navigate(`/seller/search?q=${encodeURIComponent(query)}`);
     },
     [navigate, searchValue]
   );
 
   /* =======================================================
-     KEYBOARD SHORTCUT
+     KEYBOARD SHORTCUT (Ctrl/⌘ + K)
   ======================================================= */
 
   useEffect(() => {
@@ -263,25 +513,17 @@ const SellerHeader = ({
         (event.ctrlKey || event.metaKey) &&
         event.key.toLowerCase() === "k";
 
-      if (!isShortcut) {
-        return;
-      }
+      if (!isShortcut) return;
 
       event.preventDefault();
 
       openSearch();
     };
 
-    window.addEventListener(
-      "keydown",
-      handleKeyDown
-    );
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      window.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [openSearch]);
 
@@ -291,9 +533,7 @@ const SellerHeader = ({
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key !== "Escape") {
-        return;
-      }
+      if (event.key !== "Escape") return;
 
       if (searchOpen) {
         closeSearch();
@@ -303,16 +543,10 @@ const SellerHeader = ({
       desktopSearchInputRef.current?.blur();
     };
 
-    window.addEventListener(
-      "keydown",
-      handleKeyDown
-    );
+    window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      window.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [searchOpen, closeSearch]);
 
@@ -321,23 +555,63 @@ const SellerHeader = ({
   ======================================================= */
 
   useEffect(() => {
-    if (typeof document === "undefined") {
-      return undefined;
-    }
+    if (typeof document === "undefined") return undefined;
 
     if (searchOpen && isMobile) {
+      bodyOverflowRef.current = document.body.style.overflow;
       document.body.style.overflow = "hidden";
     } else {
-      document.body.style.overflow = "";
+      document.body.style.overflow = bodyOverflowRef.current || "";
     }
 
     return () => {
-      document.body.style.overflow = "";
+      document.body.style.overflow = bodyOverflowRef.current || "";
     };
   }, [searchOpen, isMobile]);
 
   /* =======================================================
-     CLOSE SEARCH AFTER RESIZE
+     MOBILE FOCUS TRAP
+  ======================================================= */
+
+  useEffect(() => {
+    if (!searchOpen || !isMobile) return undefined;
+
+    const handleTab = (event) => {
+      if (event.key !== "Tab") return;
+
+      const container = mobileDialogRef.current;
+      if (!container) return;
+
+      const focusable = Array.from(
+        container.querySelectorAll(FOCUSABLE_SELECTOR)
+      ).filter((el) => !el.hasAttribute("disabled"));
+
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+        return;
+      }
+
+      if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener("keydown", handleTab);
+
+    return () => {
+      window.removeEventListener("keydown", handleTab);
+    };
+  }, [searchOpen, isMobile]);
+
+  /* =======================================================
+     CLOSE SEARCH AFTER RESIZE TO DESKTOP
   ======================================================= */
 
   useEffect(() => {
@@ -347,7 +621,7 @@ const SellerHeader = ({
   }, [isMobile, searchOpen]);
 
   /* =======================================================
-     MENU
+     MENU TOGGLE
   ======================================================= */
 
   const handleMenuToggle = useCallback(() => {
@@ -356,26 +630,19 @@ const SellerHeader = ({
     } else {
       onMenuClick?.();
     }
-  }, [
-    sidebarOpen,
-    onCloseSidebar,
-    onMenuClick,
-  ]);
+  }, [sidebarOpen, onCloseSidebar, onMenuClick]);
 
   /* =======================================================
-     PLATFORM SHORTCUT
+     PLATFORM SHORTCUT LABEL
   ======================================================= */
 
   const shortcutKey = useMemo(() => {
     if (
       typeof navigator !== "undefined" &&
-      /Mac|iPhone|iPad|iPod/i.test(
-        navigator.platform
-      )
+      /Mac|iPhone|iPad|iPod/i.test(navigator.platform || "")
     ) {
       return "⌘";
     }
-
     return "Ctrl";
   }, []);
 
@@ -429,10 +696,7 @@ const SellerHeader = ({
           motion-reduce:animate-none
         "
       >
-        {/* ===================================================
-            TOP ROYAL LINE
-        =================================================== */}
-
+        {/* TOP ROYAL LINE */}
         <div
           aria-hidden="true"
           className="
@@ -464,10 +728,7 @@ const SellerHeader = ({
           />
         </div>
 
-        {/* ===================================================
-            HEADER INNER
-        =================================================== */}
-
+        {/* HEADER INNER */}
         <div
           className="
             relative
@@ -484,18 +745,15 @@ const SellerHeader = ({
             min-[360px]:gap-2
             min-[360px]:px-3
 
-            min-[375px]:gap-2.5
-            min-[375px]:px-4
+            min-[400px]:gap-2.5
+            min-[400px]:px-4
 
-            sm:h-[68px]
-            sm:gap-3
-            sm:px-5
+            md:h-[68px]
+            md:gap-3
+            md:px-5
 
-            md:px-6
-
-            lg:px-8
-
-            xl:px-10
+            xl:gap-3
+            xl:px-8
 
             2xl:px-12
 
@@ -517,12 +775,11 @@ const SellerHeader = ({
               shrink-0
               items-center
               gap-2
+
+              xl:gap-2.5
             "
           >
-            {/* ===============================================
-                MOBILE MENU
-            =============================================== */}
-
+            {/* MENU BUTTON */}
             <button
               type="button"
               onClick={handleMenuToggle}
@@ -567,7 +824,7 @@ const SellerHeader = ({
                 focus-visible:ring-seller-gold
                 focus-visible:ring-offset-2
 
-                lg:hidden
+                xl:hidden
 
                 motion-reduce:transition-none
                 motion-reduce:active:scale-100
@@ -583,144 +840,89 @@ const SellerHeader = ({
               />
             </button>
 
-            {/* ===============================================
-                MOBILE BRAND
-            =============================================== */}
-
-            <div
+            {/* COMPACT BRAND (below xl) */}
+            <button
+              type="button"
+              onClick={goToSellerHome}
+              aria-label="Go to seller home"
               className="
                 flex
-                min-w-0
                 items-center
-                gap-1.5
+                gap-2
 
-                sm:hidden
+                rounded-xl
+
+                px-0.5
+                py-0.5
+
+                transition-all
+                duration-200
+
+                active:scale-95
+
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-seller-gold
+                focus-visible:ring-offset-2
+
+                xl:hidden
+
+                motion-reduce:transition-none
+                motion-reduce:active:scale-100
               "
             >
-              <div
-                className="
-                  relative
-                  flex
-                  h-9
-                  w-9
-                  shrink-0
-                  items-center
-                  justify-center
-                  overflow-hidden
-
-                  rounded-xl
-
-                  border
-                  border-seller-gold/45
-
-                  bg-gradient-to-br
-                  from-white
-                  via-seller-gold-50
-                  to-seller-gold-100
-
-                  shadow-[0_5px_16px_rgba(212,175,55,0.14)]
-
-                  motion-safe:animate-seller-logo
-                  motion-reduce:animate-none
-                "
-              >
-                <div
-                  aria-hidden="true"
-                  className="
-                    absolute
-                    inset-0
-                    rounded-xl
-
-                    bg-gradient-to-br
-                    from-seller-gold/10
-                    via-transparent
-                    to-seller-navy/5
-                  "
-                />
-
-                <img
-                  src="/images/logo.png"
-                  alt="SJR CROWNIA"
-                  className="
-                    relative
-                    h-full
-                    w-full
-                    object-contain
-                    p-1
-                  "
-                />
-              </div>
+              <BrandLogo size="md" animate />
 
               <div
                 className="
                   hidden
                   min-w-0
 
-                  min-[360px]:block
+                  min-[380px]:block
                 "
               >
                 <p
                   className="
                     m-0
-                    max-w-[100px]
-                    truncate
 
                     text-[9px]
                     font-black
                     uppercase
                     tracking-[0.14em]
+                    leading-none
 
                     text-seller-navy
                   "
                 >
-                  SJR CROWNIA
+                  SJR
                 </p>
 
-                <div
+                <p
                   className="
+                    m-0
                     mt-0.5
-                    flex
-                    items-center
-                    gap-1
+
+                    text-[8px]
+                    font-bold
+                    uppercase
+                    tracking-[0.12em]
+                    leading-none
+
+                    text-seller-gold-deep
                   "
                 >
-                  <span
-                    className="
-                      h-1.5
-                      w-1.5
-                      rounded-full
-                      bg-seller-success-500
-
-                      motion-safe:animate-seller-status-pulse
-                      motion-reduce:animate-none
-                    "
-                  />
-
-                  <span
-                    className="
-                      text-[8px]
-                      font-bold
-                      uppercase
-                      tracking-[0.12em]
-
-                      text-seller-gold-deep
-                    "
-                  >
-                    Seller
-                  </span>
-                </div>
+                  Seller
+                </p>
               </div>
-            </div>
+            </button>
 
-            {/* ===============================================
-                DESKTOP BRAND
-            =============================================== */}
-
+            {/* FULL DESKTOP BRAND (xl+) */}
             <button
               type="button"
               onClick={goToSellerHome}
               aria-label="Go to seller home"
               className="
+                group
                 hidden
                 items-center
                 gap-2.5
@@ -730,7 +932,7 @@ const SellerHeader = ({
                 px-1.5
                 py-1
 
-                sm:flex
+                xl:flex
 
                 focus-visible:outline-none
                 focus-visible:ring-2
@@ -740,55 +942,9 @@ const SellerHeader = ({
                 motion-reduce:transition-none
               "
             >
-              <div
-                className="
-                  relative
-                  flex
-                  h-10
-                  w-10
-                  shrink-0
-                  items-center
-                  justify-center
-                  overflow-hidden
+              <BrandLogo size="lg" />
 
-                  rounded-xl
-
-                  border
-                  border-seller-gold/40
-
-                  bg-gradient-to-br
-                  from-white
-                  via-seller-gold-50
-                  to-seller-gold-100
-
-                  shadow-[0_6px_18px_rgba(212,175,55,0.13)]
-
-                  transition-all
-                  duration-300
-
-                  group-hover:shadow-seller-gold
-                "
-              >
-                <img
-                  src="/images/logo.png"
-                  alt="SJR CROWNIA"
-                  className="
-                    h-full
-                    w-full
-                    object-contain
-                    p-1
-                  "
-                />
-              </div>
-
-              <div
-                className="
-                  hidden
-                  min-w-0
-
-                  md:block
-                "
-              >
+              <div className="min-w-0">
                 <div
                   className="
                     flex
@@ -854,7 +1010,8 @@ const SellerHeader = ({
           </div>
 
           {/* =================================================
-              DESKTOP SEARCH
+              DESKTOP SEARCH (md+)
+              Ctrl K chip only at xl+ (1024px+)
           ================================================= */}
 
           <form
@@ -865,7 +1022,7 @@ const SellerHeader = ({
               min-w-0
               flex-1
 
-              sm:block
+              md:block
             "
           >
             <div
@@ -874,19 +1031,17 @@ const SellerHeader = ({
                 mx-auto
                 w-full
 
-                sm:max-w-[200px]
-
                 md:max-w-[260px]
 
                 lg:max-w-[320px]
 
                 xl:max-w-[380px]
 
-                2xl:max-w-[440px]
+                2xl:max-w-[460px]
 
-                3xl:max-w-[520px]
+                3xl:max-w-[560px]
 
-                4xl:max-w-[620px]
+                4xl:max-w-[680px]
               "
             >
               <div
@@ -906,24 +1061,19 @@ const SellerHeader = ({
                   text-seller-muted
                 "
               >
-                <i
-                  className="
-                    bi
-                    bi-search
-                    text-sm
-                  "
-                />
+                <i className="bi bi-search text-sm" />
               </div>
 
               <input
                 ref={desktopSearchInputRef}
                 type="search"
                 value={searchValue}
-                onChange={(event) =>
-                  setSearchValue(event.target.value)
-                }
+                onChange={(event) => setSearchValue(event.target.value)}
                 placeholder="Search products, orders..."
                 aria-label="Search seller portal"
+                autoComplete="off"
+                spellCheck="false"
+                enterKeyHint="search"
                 className="
                   h-10
                   w-full
@@ -936,7 +1086,7 @@ const SellerHeader = ({
                   bg-seller-surface-soft
 
                   pl-10
-                  pr-20
+                  pr-10
 
                   text-sm
                   text-seller-text
@@ -959,6 +1109,8 @@ const SellerHeader = ({
                   focus:ring-seller-gold/10
                   focus:shadow-seller-gold
 
+                  xl:pr-20
+
                   motion-reduce:transition-none
                 "
               />
@@ -968,9 +1120,10 @@ const SellerHeader = ({
                   type="button"
                   onClick={clearSearch}
                   aria-label="Clear search"
+                  tabIndex={-1}
                   className="
                     absolute
-                    right-11
+                    right-2
                     top-1/2
 
                     flex
@@ -996,22 +1149,18 @@ const SellerHeader = ({
                     focus-visible:ring-2
                     focus-visible:ring-seller-gold
 
+                    xl:right-11
+
                     motion-reduce:transition-none
                     motion-reduce:active:scale-100
                   "
                 >
-                  <i
-                    className="
-                      bi
-                      bi-x
-                      text-base
-                    "
-                    aria-hidden="true"
-                  />
+                  <i className="bi bi-x text-base" aria-hidden="true" />
                 </button>
               )}
 
               <span
+                aria-hidden="true"
                 className="
                   absolute
                   right-2
@@ -1038,7 +1187,7 @@ const SellerHeader = ({
 
                   shadow-sm
 
-                  sm:flex
+                  xl:flex
                 "
               >
                 {shortcutKey} K
@@ -1046,16 +1195,8 @@ const SellerHeader = ({
             </div>
           </form>
 
-          {/* =================================================
-              FLEX SPACER
-          ================================================= */}
-
-          <div
-            className="
-              min-w-0
-              flex-1
-            "
-          />
+          {/* FLEX SPACER */}
+          <div className="min-w-0 flex-1" />
 
           {/* =================================================
               HEADER ACTIONS
@@ -1071,19 +1212,15 @@ const SellerHeader = ({
 
               min-[360px]:gap-1.5
 
-              min-[375px]:gap-2
-
-              sm:gap-2
+              min-[400px]:gap-2
             "
           >
-            {/* ===============================================
-                MOBILE SEARCH
-            =============================================== */}
-
+            {/* MOBILE SEARCH BUTTON */}
             <button
               type="button"
               onClick={openSearch}
               aria-label="Open search"
+              aria-haspopup="dialog"
               className="
                 flex
                 h-9
@@ -1118,32 +1255,22 @@ const SellerHeader = ({
                 focus-visible:ring-seller-gold
                 focus-visible:ring-offset-2
 
-                sm:hidden
+                md:hidden
 
                 motion-reduce:transition-none
                 motion-reduce:active:scale-100
               "
             >
-              <i
-                className="
-                  bi
-                  bi-search
-                  text-sm
-                "
-                aria-hidden="true"
-              />
+              <i className="bi bi-search text-sm" aria-hidden="true" />
             </button>
 
-            {/* ===============================================
-                NOTIFICATIONS
-            =============================================== */}
-
+            {/* NOTIFICATIONS */}
             <button
               type="button"
               onClick={goToNotifications}
               aria-label={
                 notificationCount > 0
-                  ? `${notificationCount} notifications`
+                  ? `${notificationCount} unread notifications`
                   : "Notifications"
               }
               className="
@@ -1238,23 +1365,18 @@ const SellerHeader = ({
                     motion-reduce:animate-none
                   "
                 >
-                  {notificationCount > 99
-                    ? "99+"
-                    : notificationCount}
+                  {notificationCount > 99 ? "99+" : notificationCount}
                 </span>
               )}
             </button>
 
-            {/* ===============================================
-                MESSAGES
-            =============================================== */}
-
+            {/* MESSAGES (md+) */}
             <button
               type="button"
               onClick={goToMessages}
               aria-label={
                 messageCount > 0
-                  ? `${messageCount} messages`
+                  ? `${messageCount} unread messages`
                   : "Messages"
               }
               className="
@@ -1294,7 +1416,7 @@ const SellerHeader = ({
                 focus-visible:ring-seller-gold
                 focus-visible:ring-offset-2
 
-                min-[375px]:flex
+                md:flex
 
                 motion-reduce:transition-none
                 motion-reduce:active:scale-100
@@ -1351,17 +1473,12 @@ const SellerHeader = ({
                     motion-reduce:animate-none
                   "
                 >
-                  {messageCount > 99
-                    ? "99+"
-                    : messageCount}
+                  {messageCount > 99 ? "99+" : messageCount}
                 </span>
               )}
             </button>
 
-            {/* ===============================================
-                PROFILE
-            =============================================== */}
-
+            {/* PROFILE */}
             <button
               type="button"
               onClick={goToProfile}
@@ -1389,15 +1506,12 @@ const SellerHeader = ({
                 focus-visible:ring-seller-gold
                 focus-visible:ring-offset-2
 
-                sm:gap-2
+                xl:gap-2
 
                 motion-reduce:transition-none
               "
             >
-              {/* =============================================
-                  AVATAR
-              ============================================= */}
-
+              {/* AVATAR */}
               <div
                 className="
                   relative
@@ -1405,70 +1519,93 @@ const SellerHeader = ({
                   w-9
                   shrink-0
 
-                  overflow-hidden
+                  overflow-visible
 
                   rounded-full
-
-                  border-2
-                  border-seller-gold/50
-
-                  bg-gradient-to-br
-                  from-seller-navy
-                  to-seller-navy-light
-
-                  shadow-[0_5px_18px_rgba(7,29,73,0.16)]
 
                   transition-all
                   duration-300
 
-                  group-hover:border-seller-gold
-                  group-hover:shadow-seller-gold
-
-                  sm:h-10
-                  sm:w-10
+                  xl:h-10
+                  xl:w-10
 
                   motion-reduce:transition-none
                 "
               >
-                {profileImage ? (
-                  <img
-                    src={profileImage}
-                    alt=""
-                    className="
-                      h-full
-                      w-full
-                      object-cover
-                    "
-                  />
-                ) : (
-                  <div
-                    className="
-                      flex
-                      h-full
-                      w-full
-                      items-center
-                      justify-center
+                <div
+                  className="
+                    relative
+                    h-full
+                    w-full
+                    overflow-hidden
 
-                      bg-gradient-to-br
-                      from-seller-navy
-                      to-seller-navy-light
+                    rounded-full
 
-                      text-xs
-                      font-black
+                    border-2
+                    border-seller-gold/50
 
-                      text-seller-gold
-                    "
-                  >
-                    {ownerInitial}
-                  </div>
-                )}
+                    bg-gradient-to-br
+                    from-seller-navy
+                    to-seller-navy-light
+
+                    shadow-[0_5px_18px_rgba(7,29,73,0.16)]
+
+                    transition-all
+                    duration-300
+
+                    group-hover:border-seller-gold
+                    group-hover:shadow-seller-gold
+
+                    motion-reduce:transition-none
+                  "
+                >
+                  {profileImage && mounted ? (
+                    <img
+                      src={profileImage}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      onError={(event) => {
+                        event.currentTarget.style.display = "none";
+                      }}
+                      className="
+                        h-full
+                        w-full
+                        object-cover
+                      "
+                    />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="
+                        flex
+                        h-full
+                        w-full
+                        items-center
+                        justify-center
+
+                        bg-gradient-to-br
+                        from-seller-navy
+                        to-seller-navy-light
+
+                        text-xs
+                        font-black
+
+                        text-seller-gold
+                      "
+                    >
+                      {ownerInitial}
+                    </div>
+                  )}
+                </div>
 
                 {verified && (
                   <span
                     className="
+                      pointer-events-none
                       absolute
-                      bottom-0
-                      right-0
+                      -bottom-0.5
+                      -right-0.5
 
                       flex
                       h-3.5
@@ -1487,6 +1624,7 @@ const SellerHeader = ({
                       shadow-sm
                     "
                     title="Verified seller"
+                    aria-label="Verified seller"
                   >
                     <i
                       className="
@@ -1494,9 +1632,7 @@ const SellerHeader = ({
                         bi-check
 
                         text-[7px]
-                        font-black
-
-                        text-seller-navy
+                        font-black                        text-seller-navy
                       "
                       aria-hidden="true"
                     />
@@ -1504,23 +1640,20 @@ const SellerHeader = ({
                 )}
               </div>
 
-              {/* =============================================
-                  PROFILE INFORMATION
-              ============================================= */}
-
+              {/* PROFILE INFO — xl+ only */}
               <div
                 className="
                   hidden
                   min-w-0
-                  max-w-[145px]
+                  max-w-[160px]
 
                   text-left
 
-                  sm:block
+                  xl:block
 
-                  lg:max-w-[170px]
+                  2xl:max-w-[200px]
 
-                  xl:max-w-[190px]
+                  3xl:max-w-[220px]
                 "
               >
                 <div
@@ -1578,17 +1711,13 @@ const SellerHeader = ({
                 </p>
               </div>
 
-              {/* =============================================
-                  DROPDOWN ICON
-              ============================================= */}
-
+              {/* CHEVRON — xl+ only */}
               <i
                 className="
                   bi
                   bi-chevron-down
 
                   hidden
-
                   text-[9px]
                   text-seller-muted
 
@@ -1598,7 +1727,7 @@ const SellerHeader = ({
                   group-hover:translate-y-0.5
                   group-hover:text-seller-navy
 
-                  md:block
+                  xl:block
 
                   motion-reduce:transition-none
                 "
@@ -1608,10 +1737,7 @@ const SellerHeader = ({
           </div>
         </div>
 
-        {/* ===================================================
-            BOTTOM GOLD ACCENT
-        =================================================== */}
-
+        {/* BOTTOM GOLD ACCENT */}
         <div
           aria-hidden="true"
           className="
@@ -1630,8 +1756,17 @@ const SellerHeader = ({
           MOBILE SEARCH OVERLAY
       ===================================================== */}
 
-      {searchOpen && (
+      {searchOpen && isMobile && (
         <div
+          ref={mobileDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Seller search"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeSearch();
+            }
+          }}
           className="
             fixed
             inset-0
@@ -1649,27 +1784,14 @@ const SellerHeader = ({
             min-[360px]:px-3
             min-[360px]:pt-3
 
-            min-[375px]:px-4
-            min-[375px]:pt-4
+            min-[400px]:px-4
+            min-[400px]:pt-4
 
             backdrop-blur-md
-
-            sm:hidden
 
             motion-safe:animate-seller-fade-in
             motion-reduce:animate-none
           "
-          role="dialog"
-          aria-modal="true"
-          aria-label="Seller search"
-          onMouseDown={(event) => {
-            if (
-              event.target ===
-              event.currentTarget
-            ) {
-              closeSearch();
-            }
-          }}
         >
           <div
             className="
@@ -1691,10 +1813,7 @@ const SellerHeader = ({
               motion-reduce:animate-none
             "
           >
-            {/* ===============================================
-                MOBILE SEARCH HEADER
-            =============================================== */}
-
+            {/* MOBILE SEARCH HEADER */}
             <div
               className="
                 relative
@@ -1733,6 +1852,7 @@ const SellerHeader = ({
               />
 
               <div
+                aria-hidden="true"
                 className="
                   flex
                   h-9
@@ -1753,21 +1873,10 @@ const SellerHeader = ({
                   shadow-sm
                 "
               >
-                <i
-                  className="
-                    bi
-                    bi-search
-                  "
-                  aria-hidden="true"
-                />
+                <i className="bi bi-search" />
               </div>
 
-              <div
-                className="
-                  min-w-0
-                  flex-1
-                "
-              >
+              <div className="min-w-0 flex-1">
                 <p
                   className="
                     m-0
@@ -1792,8 +1901,7 @@ const SellerHeader = ({
                     text-seller-muted
                   "
                 >
-                  Products, orders, customers
-                  and more
+                  Products, orders, customers and more
                 </p>
               </div>
 
@@ -1830,21 +1938,11 @@ const SellerHeader = ({
                   motion-reduce:active:scale-100
                 "
               >
-                <i
-                  className="
-                    bi
-                    bi-x-lg
-                    text-sm
-                  "
-                  aria-hidden="true"
-                />
+                <i className="bi bi-x-lg text-sm" aria-hidden="true" />
               </button>
             </div>
 
-            {/* ===============================================
-                SEARCH FORM
-            =============================================== */}
-
+            {/* MOBILE SEARCH FORM */}
             <form
               role="search"
               onSubmit={handleSearchSubmit}
@@ -1854,11 +1952,7 @@ const SellerHeader = ({
                 min-[360px]:p-4
               "
             >
-              <div
-                className="
-                  relative
-                "
-              >
+              <div className="relative">
                 <div
                   aria-hidden="true"
                   className="
@@ -1873,25 +1967,19 @@ const SellerHeader = ({
                     text-seller-muted
                   "
                 >
-                  <i
-                    className="
-                      bi
-                      bi-search
-                    "
-                  />
+                  <i className="bi bi-search" />
                 </div>
 
                 <input
                   ref={mobileSearchInputRef}
                   type="search"
                   value={searchValue}
-                  onChange={(event) =>
-                    setSearchValue(
-                      event.target.value
-                    )
-                  }
+                  onChange={(event) => setSearchValue(event.target.value)}
                   placeholder="Search..."
                   aria-label="Search seller portal"
+                  autoComplete="off"
+                  spellCheck="false"
+                  enterKeyHint="search"
                   className="
                     h-12
                     w-full
@@ -1931,6 +2019,7 @@ const SellerHeader = ({
                     type="button"
                     onClick={clearSearch}
                     aria-label="Clear search"
+                    tabIndex={-1}
                     className="
                       absolute
                       right-2
@@ -1965,21 +2054,12 @@ const SellerHeader = ({
                       motion-reduce:active:scale-100
                     "
                   >
-                    <i
-                      className="
-                        bi
-                        bi-x
-                      "
-                      aria-hidden="true"
-                    />
+                    <i className="bi bi-x" aria-hidden="true" />
                   </button>
                 )}
               </div>
 
-              {/* =============================================
-                  SEARCH BUTTONS
-              ============================================= */}
-
+              {/* SEARCH BUTTONS */}
               <div
                 className="
                   mt-3
@@ -2105,25 +2185,16 @@ const SellerHeader = ({
                   />
 
                   <i
-                    className="
-                      bi
-                      bi-search
-                      relative
-                    "
+                    className="bi bi-search relative"
                     aria-hidden="true"
                   />
 
-                  <span className="relative">
-                    Search
-                  </span>
+                  <span className="relative">Search</span>
                 </button>
               </div>
             </form>
 
-            {/* ===============================================
-                SEARCH FOOTER
-            =============================================== */}
-
+            {/* MOBILE SEARCH FOOTER */}
             <div
               className="
                 border-t
